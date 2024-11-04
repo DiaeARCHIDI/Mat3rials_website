@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Web Basique</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Styles pour la barre de navigation */
+        .navbar {
+            background-color: green;
+            color: white;
+            padding: 1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+        /* Centrage du formulaire de connexion */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            max-width: 300px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .login-form label,
+        .login-form input {
+            margin-bottom: 10px;
+        }
+        .welcome-message {
+            text-align: center;
+            color: green;
+            font-size: 1.5em;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <div class="navbar">
+        <div>
+            <a href="#">Accueil</a>
+            <a href="#">Se connecter</a>
+            <a href="#">Mon Profil</a>
+        </div>
+    </div>
+
+    <!-- En-tête -->
+    <header>
+        <h1>Bienvenue sur mon site web</h1>
+        <p>test de site</p>
+    </header>
+
+    <!-- Affichage du message de bienvenue si l'utilisateur est connecté -->
+    {% if welcome_message %}
+        <div class="welcome-message">{{ welcome_message }}</div>
+    {% else %}
+        <!-- Formulaire de connexion -->
+        <main>
+            <div class="login-form">
+                <h2>Connexion</h2>
+                <form action="/login" method="POST">
+                    <label for="username">Identifiant :</label>
+                    <input type="text" id="username" name="username" required><br>
+                    <label for="password">Mot de passe :</label>
+                    <input type="password" id="password" name="password" required>
+                    <button type="submit">Se connecter</button>
+                </form>
+            </div>
+            
+        </main>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
