@@ -5,45 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Site Web Basique</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        /* Styles pour la barre de navigation */
-        .navbar {
-            background-color: green;
-            color: white;
-            padding: 1em;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .navbar a {
-            color: white;
-            margin: 0 10px;
-            text-decoration: none;
-        }
-        .navbar a:hover {
-            text-decoration: underline;
-        }
-        /* Centrage du formulaire de connexion */
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            max-width: 300px;
-            margin: 50px auto;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-        .login-form label,
-        .login-form input {
-            margin-bottom: 10px;
-        }
-        .welcome-message {
-            text-align: center;
-            color: green;
-            font-size: 1.5em;
-            margin-top: 20px;
-        }
-    </style>
+
 </head>
 <body>
     <!-- Barre de navigation -->
@@ -80,7 +42,7 @@
             
         </main>
     {% endif %}
-
+    
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

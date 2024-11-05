@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Site Basique</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>Bienvenue sur Mon Site</h1>
+    <p>Ceci est une page web simple.</p>
+  </header>
+  <main>
+    <section>
+      <h2>À propos</h2>
+      <p>Cette section contient des informations de base sur le site.</p>
+    </section>
+
+    <button onclick="afficherMessage()">Cliquez ici</button>
+    <p id="message"></p>
+
+    <nav>
+      <a href="{{ url_for('upload') }}">Upload une Vidéo</a>
+    </nav>
+
+    {% if video_url %}
+      <section>
+        <h2>Vidéo Téléchargée</h2>
+        <video width="320" height="240" controls>
+          <source src="{{ video_url }}" type="video/mp4">
+          Votre navigateur ne supporte pas la lecture de vidéos.
+        </video>
+      </section>
+    {% else %}
+      <p>Aucune vidéo n'a été téléchargée.</p>
+    {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html> 
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Vidéo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>Upload une Vidéo</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Envoyer votre vidéo</h2>
+      <form id="uploadForm" enctype="multipart/form-data" method="POST" action="{{ url_for('upload_video') }}">
+        <label for="video">Choisir un fichier vidéo :</label>
+        <input type="file" id="video" name="video" accept="video/*" required />
+        <button type="submit">Envoyer</button>
+      </form>
+      <p id="uploadMessage"></p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
