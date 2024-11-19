@@ -1,38 +1,74 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 import os
 
 app = Flask(__name__)
-app.secret_key = "votre_cle_secrete"  # Necessary for `flash`
+app.secret_key = "votre_cle_secrete"
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+# Configuration de Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
 
-# Make login required before accessing other pages
-def login_required(f):
-    def decorated_function(*args, **kwargs):
-        if 'logged_in' not in session:
-            flash("Vous devez être connecté pour accéder à cette page.")
-            return redirect(url_for("login"))
-        return f(*args, **kwargs)
-    decorated_function.__name__ = f.__name__
-    return decorated_function
+# Modèle utilisateur
+class User(UserMixin):
+    def __init__(self, username):
+        self.id = username
+        self.name = username
 
-# Login page as the main page
+# Simuler une base de données d'utilisateurs (remplacer cette base par une vraie base de données en production)
+users_db = {}
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User(user_id) if user_id in users_db else None
+
+# Routes
 @app.route('/')
-def login():
+def index():
     return render_template("index.html")
 
-@app.route("/login", methods=["POST"])
-def authenticate():
-    username = request.form.get("username")
-    password = request.form.get("password")
-    if username.isalpha() and password.isdigit() and len(password) == 8:
-        session['logged_in'] = True
-        session['username'] = username
-        return redirect(url_for("home"))
-    else:
-        flash("Identifiant ou mot de passe incorrect (8 chiffres pour le mot de passe)")
-        return redirect(url_for("login"))
+@app.route('/login', methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        
+        # Vérification des identifiants
+        if username in users_db and users_db[username] == password:
+            user = User(username)
+            login_user(user)
+            return redirect(url_for("home"))
+        else:
+            flash("Identifiant ou mot de passe incorrect.")
+            return redirect(url_for("login"))
+    return render_template("login.html")
+
+@app.route('/signup', methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+        
+        # Vérification de la validité
+        if username in users_db:
+            flash("Cet identifiant existe déjà.")
+            return redirect(url_for("signup"))
+        elif password != confirm_password:
+            flash("Les mots de passe ne correspondent pas.")
+            return redirect(url_for("signup"))
+        elif len(password) < 8:
+            flash("Le mot de passe doit contenir au moins 8 caractères.")
+            return redirect(url_for("signup"))
+        else:
+            # Ajouter l'utilisateur à la base de données
+            users_db[username] = password
+            flash("Inscription réussie. Veuillez vous connecter.")
+            return redirect(url_for("login"))
+    return render_template("signup.html")
 
 @app.route('/home')
 @login_required
@@ -42,6 +78,7 @@ def home():
     if os.path.exists(video_path):
         video_url = url_for('static', filename='uploads/uploaded_video.mp4')
     return render_template('accueil.html', video_url=video_url)
+
 
 @app.route('/upload')
 @login_required
