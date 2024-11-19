@@ -1,69 +1,91 @@
-/* Style de base pour le corps */
+/* Style général */
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Roboto', sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f4f4f4;
+    background-color: #f9f9f9;
     color: #333;
     text-align: center;
 }
 
-/* Style de l'en-tête */
-header {
-    background-color: #4CAF50;
+/* Barre de navigation */
+.navbar {
+    background-color: #007BFF;
     color: white;
-    padding: 20px;
+    padding: 10px 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: center;
 }
 
-/* Style du bouton */
+.navbar .nav-links a {
+    color: white;
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.navbar .nav-links a:hover {
+    color: #FFD700;
+    text-decoration: underline;
+}
+
+/* En-tête */
+.hero {
+    background: linear-gradient(135deg, #007BFF, #00C6FF);
+    color: white;
+    padding: 60px 20px;
+    border-bottom-left-radius: 50% 10%;
+    border-bottom-right-radius: 50% 10%;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.hero h1 {
+    font-size: 2.5em;
+    margin: 0;
+}
+
+.hero p {
+    font-size: 1.2em;
+    margin: 10px 0 0;
+}
+
+/* Message de bienvenue */
+.welcome-message {
+    margin: 30px auto;
+    font-size: 1.2em;
+    color: #555;
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 600px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Pied de page */
+.footer {
+    background-color: #007BFF;
+    color: white;
+    padding: 10px;
+    font-size: 0.9em;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+/* Boutons */
 button {
-    background-color: #4CAF50;
+    background-color: #007BFF;
     color: white;
     border: none;
     padding: 10px 20px;
-    margin-top: 20px;
+    border-radius: 20px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
 }
 
 button:hover {
-    background-color: #45a049;
-}
-
-
-.navbar {
-    background-color: green;
-    color: white;
-    padding: 1em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.navbar a {
-    color: white;
-    margin: 0 10px;
-    text-decoration: none;
-}
-.navbar a:hover {
-    text-decoration: underline;
-}
-/* Centrage du formulaire de connexion */
-.login-form {
-    display: flex;
-    flex-direction: column;
-    max-width: 300px;
-    margin: 50px auto;
-    padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-}
-.login-form label,
-.login-form input {
-    margin-bottom: 10px;
-}
-.welcome-message {
-    text-align: center;
-    color: green;
-    font-size: 1.5em;
-    margin-top: 20px;
+    background-color: #0056b3;
 }
