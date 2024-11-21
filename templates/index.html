@@ -5,44 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Site Web Basique</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
 </head>
 <body>
     <!-- Barre de navigation -->
-    <div class="navbar">
-        <div>
-            <a href="#">Accueil</a>
-            <a href="#">Se connecter</a>
-            <a href="#">Mon Profil</a>
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Accueil</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
+                <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
+    
+                <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
+                {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+                    <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                    <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                {% endif %}
+    
+                <a href="{{ url_for('logout') }}">Déconnexion</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Connexion</a>
+                <a href="{{ url_for('signup') }}">Inscription</a>
+            {% endif %}
         </div>
-    </div>
+      </nav>
+    
+    
 
     <!-- En-tête -->
     <header>
         <h1>Bienvenue sur mon site web</h1>
-        <p>test de site</p>
+        <p>Test de site</p>
     </header>
 
-    <!-- Affichage du message de bienvenue si l'utilisateur est connecté -->
-    {% if welcome_message %}
-        <div class="welcome-message">{{ welcome_message }}</div>
+    <!-- Section pour afficher les vidéos de l'utilisateur (si connecté) -->
+    {% if current_user.is_authenticated %}
+        <div class="video-section">
+            <h2>Mes vidéos téléchargées</h2>
+            <ul>
+                {% for video in videos %}
+                    <li>
+                        <a href="{{ url_for('static', filename='uploads/' + video.filename) }}" target="_blank">
+                            {{ video.title }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
     {% else %}
-        <!-- Formulaire de connexion -->
-        <main>
-            <div class="login-form">
-                <h2>Connexion</h2>
-                <form action="/login" method="POST">
-                    <label for="username">Identifiant :</label>
-                    <input type="text" id="username" name="username" required><br>
-                    <label for="password">Mot de passe :</label>
-                    <input type="password" id="password" name="password" required>
-                    <button type="submit">Se connecter</button>
-                </form>
-            </div>
-            
-        </main>
+        <p>Veuillez vous connecter pour voir vos vidéos.</p>
     {% endif %}
-    
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
