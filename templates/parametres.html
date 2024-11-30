@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres de Composition du Plafond</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 500px;
+        }
+        label {
+            font-weight: bold;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        button {
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Paramètres pour la Composition du Plafond</h1>
+    <form id="parametresForm" action="composition.html" method="POST">
+        <!-- Épaisseur -->
+        <div class="form-group">
+            <label for="epaisseur">Épaisseur (mm) :</label>
+            <input type="number" id="epaisseur" name="epaisseur" min="10" max="500" required>
+        </div>
+
+        <!-- Type d'isolant -->
+        <div class="form-group">
+            <label for="isolant">Type d'isolant :</label>
+            <select id="isolant" name="isolant" required>
+                <option value="laine_de_verre">Laine de verre</option>
+                <option value="laine_de_roche">Laine de roche</option>
+                <option value="polystyrene">Polystyrène</option>
+                <option value="aucun">Aucun</option>
+            </select>
+        </div>
+
+        <!-- Isolation acoustique -->
+        <div class="form-group">
+            <label for="isolationAcoustique">Isolation acoustique :</label>
+            <select id="isolationAcoustique" name="isolationAcoustique" required>
+                <option value="faible">Faible</option>
+                <option value="moderee">Modérée</option>
+                <option value="forte">Forte</option>
+            </select>
+        </div>
+
+        <!-- Texture visuelle -->
+        <div class="form-group">
+            <label for="texture">Texture visuelle :</label>
+            <select id="texture" name="texture" required>
+                <option value="lisse">Lisse</option>
+                <option value="rugueux">Rugueux</option>
+                <option value="granuleux">Granuleux</option>
+                <option value="mixte">Mixte</option>
+            </select>
+        </div>
+
+        <!-- Couleur dominante -->
+        <div class="form-group">
+            <label for="couleur">Couleur dominante :</label>
+            <select id="couleur" name="couleur" required>
+                <option value="blanc">Blanc</option>
+                <option value="gris_clair">Gris clair</option>
+                <option value="beige">Beige</option>
+                <option value="ivoire">Ivoire</option>
+                <option value="aucune">Aucune couleur spécifique</option>
+            </select>
+        </div>
+
+        <!-- Nombre d'images extraites -->
+        <div class="form-group">
+            <label for="nombreImages">Nombre d'images extraites :</label>
+            <input type="number" id="nombreImages" name="nombreImages" min="1" max="20" value="10" required>
+        </div>
+
+        <!-- Bouton de soumission -->
+        <button type="submit">Calculer la Composition</button>
+    </form>
+</body>
+</html>
