@@ -370,6 +370,32 @@ def logout():
     flash("Déconnecté avec succès.")
     return redirect(url_for("login"))
 
+@app.route('/parametres', methods=['GET'])
+@login_required
+def parametres():
+    return render_template('parametres.html')
+@app.route('/calcul_composition', methods=['POST'])
+@login_required
+def calcul_composition():
+    try:
+        # Récupération des paramètres depuis le formulaire (sinon on prend les valeurs par défaut)
+        epaisseur = int(request.form.get("epaisseur", 0)) 
+        isolant = request.form.get("isolant", "aucun")
+        isolation_acoustique = request.form.get("isolationAcoustique", "faible")
+        texture = request.form.get("texture", "lisse")
+        couleur = request.form.get("couleur", "aucune")
+        nombre_images = int(request.form.get("nombreImages", 10))  # Nombre d'images entre 1 et 20
+
+        # Logique de calcul de la composition (fonction graine)
+        composition = []
+        # Retourner les résultats (dans la même page ou une autre page)
+        return render_template('parametres.html', composition=composition)
+
+    except ValueError:
+        flash("Erreur dans les données saisies. Veuillez vérifier.")
+        return redirect(url_for('parametres'))
+
+
 # Création des tables
 with app.app_context():
     db.create_all()
