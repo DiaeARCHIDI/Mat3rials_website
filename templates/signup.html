@@ -5,20 +5,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>S'inscrire</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <h2>Inscription</h2>
-    <form method="POST">
-        <label for="username">Identifiant :</label>
-        <input type="text" name="username" required>
-        <label for="password">Mot de passe :</label>
-        <input type="password" name="password" required>
-        <label for="confirm_password">Confirmer le mot de passe :</label>
-        <input type="password" name="confirm_password" required>
-        <br> <p> Le mot de passe doit contenir au moins 8 caractères.</p>
-        <button type="submit">S'inscrire</button>
-    </form>
-    <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
+    <header>
+        <h1>Inscription</h1>
+    </header>
+    
+    <main>
+        <form method="POST">
+            <label for="username">Identifiant :</label>
+            <input type="text" name="username" required>
+            <br>
+            <label for="password">Mot de passe :</label>
+            <input type="password" name="password" required>
+            <br>
+            <label for="confirm_password">Confirmer le mot de passe :</label>
+            <input type="password" name="confirm_password" required>
+            <br>
+            <p>Le mot de passe doit contenir au moins 8 caractères.</p>
+            <button type="submit">S'inscrire</button>
+        </form>
+
+        {% if error %}
+        <div class="error">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
+    </main>
+
+    <footer>
+        <p>© 2024 Mon Site</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
 
