@@ -69,13 +69,6 @@ with app.app_context():
         admin1_role = Admin(user_id=admin1.id, role='SuperAdmin')
         db.session.add(admin1_role)
 
-    if not User.query.filter_by(username='meryem').first():
-        admin2 = User(username='meryem', password='12345678')
-        db.session.add(admin2)
-        db.session.commit()
-        admin2_role = Admin(user_id=admin2.id, role='SuperAdmin')
-        db.session.add(admin2_role)
-
     if not User.query.filter_by(username='fatima-zahrae').first():
         admin3 = User(username='fatima-zahrae', password='12345678')
         db.session.add(admin3)
