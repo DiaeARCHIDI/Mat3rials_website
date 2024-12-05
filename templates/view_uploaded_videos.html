@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voir mes vidéos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <nav class="navbar">
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">Accueil</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
+            <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
+
+            <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
+            {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}">Déconnexion</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Connexion</a>
+            <a href="{{ url_for('signup') }}">Inscription</a>
+        {% endif %}
+    </div>
+  </nav>
+  <a href="{{ url_for('parametres') }}">Configurer les paramètres</a>
+  
+
+  <!-- En-tête principale -->
+  <header>
+    <h1>Vidéos téléchargées</h1>
+  </header>
+
+  <main>
+    <!-- Affichage des vidéos si disponibles -->
+    {% if videos %}
+      <h2>Vidéos téléchargées</h2>
+      <ul>
+        {% for video in videos %}
+          <li>
+            <h3>{{ video.title }}</h3>
+            <video width="320" height="240" controls>
+              <source src="{{ url_for('static', filename='uploads/' + video.filename) }}" type="video/mp4">
+              Votre navigateur ne supporte pas la lecture de vidéos.
+            </video>
+            <p><strong>Date de téléchargement :</strong> {{ video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</p>
+
+            <!-- Lien vers les images extraites -->
+            <a href="{{ url_for('view_images', video_id=video.id) }}" class="button">Voir les Images Extraites</a>
+
+            <!-- Bouton de suppression -->
+            <form action="{{ url_for('delete_video', video_id=video.id) }}" method="post" style="display:inline;">
+              <button type="submit" class="button delete">Supprimer</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucune vidéo téléchargée.</p>
+    {% endif %}
+  </main>
+
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

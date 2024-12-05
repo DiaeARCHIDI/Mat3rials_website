@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panneau de gestion des SuperAdmins</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}">Accueil</a>
+    <a href="{{ url_for('logout') }}">Déconnexion</a>
+  </nav>
+
+  <!-- En-tête principale -->
+  <header>
+    <h1>Panneau de gestion des SuperAdmins</h1>
+    <p>Gérez les administrateurs avec un rôle SuperAdmin.</p>
+  </header>
+
+  <main>
+    <!-- Messages flash (seulement pour les erreurs) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            {% if category == 'danger' %}
+              <li class="flash-{{ category }}">{{ message }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    
+
+    <!-- Liste des SuperAdmins -->
+    <section>
+      <h2>Liste des SuperAdmins</h2>
+      <ul>
+        {% for admin in superadmins %}
+          <li>
+            <strong>Nom d'utilisateur :</strong> {{ admin.username }}<br>
+            <strong>Date de création :</strong> {{ admin.admin.created_at.strftime('%d/%m/%Y %H:%M') }}
+            {% if admin.id != current_user.id %}
+              <!-- Bouton de suppression pour les autres admins -->
+              <form action="{{ url_for('delete_superadmin', user_id=admin.id) }}" method="POST" style="display:inline;">
+                <button type="submit" class="delete-button">Supprimer</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <!-- Formulaire pour ajouter un SuperAdmin -->
+    <section>
+      <h2>Ajouter un SuperAdmin</h2>
+      <form action="{{ url_for('add_superadmin') }}" method="POST">
+        <label for="username">Nom d'utilisateur :</label>
+        <input type="text" name="username" id="username" required />
+
+        <label for="password">Mot de passe :</label>
+        <input type="password" name="password" id="password" required />
+
+        <button type="submit">Ajouter</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

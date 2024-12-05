@@ -89,3 +89,17 @@ button {
 button:hover {
     background-color: #0056b3;
 }
+
+.button.delete {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  
+  .button.delete:hover {
+    background-color: #c0392b;
+  }
+  

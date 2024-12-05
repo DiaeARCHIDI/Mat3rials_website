@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Images Extraites</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <nav class="navbar">
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">Accueil</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
+            <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
+
+            <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
+            {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}">Déconnexion</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Connexion</a>
+            <a href="{{ url_for('signup') }}">Inscription</a>
+        {% endif %}
+    </div>
+  </nav>
+
+  <a href="{{ url_for('parametres') }}">Configurer les paramètres</a>
+  
+
+  <!-- En-tête principale -->
+  <header>
+    <h1>Images Extraites</h1>
+    <p>Voici les images extraites de votre vidéo : <strong>{{ video_title }}</strong>.</p>
+  </header>
+
+  <main>
+    <!-- Affichage des messages flash -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          <ul>
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Galerie d'images extraites -->
+    {% if image_urls %}
+      <section>
+        <h2>Galerie d'Images</h2>
+        <div class="image-gallery">
+          {% for image_url in image_urls %}
+            <div class="image-card">
+              <img src="{{ image_url }}" alt="Image extraite" />
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <p>Aucune image n'a pu être extraite de cette vidéo.</p>
+    {% endif %}
+
+    <!-- Lien pour retourner à la liste des vidéos -->
+    <footer>
+      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Retour à Mes Vidéos</a>
+    </footer>
+  </main>
+
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
