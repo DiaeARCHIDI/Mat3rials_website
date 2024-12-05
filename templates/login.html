@@ -21,6 +21,26 @@
             <br>
             <button type="submit">Se connecter</button>
         </form>
+<<<<<<< HEAD
+=======
+
+        {% if error %}
+        <div class="error">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
+    </main>
+
+    <footer>
+        <p>© 2024 Mon Site</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+>>>>>>> 9178e7dcf475875b0956547d24cc37e9782984b4
 
         {% if error %}
         <div class="error">
