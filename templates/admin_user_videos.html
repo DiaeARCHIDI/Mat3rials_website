@@ -1,55 +1,3 @@
-<!--
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vidéos de {{ user.username }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="nav-links">
-            <a href="{{ url_for('admin_users') }}">Retour à la liste des utilisateurs</a>
-            <a href="{{ url_for('logout') }}">Déconnexion</a>
-        </div>
-    </nav>
-
-    <header>
-        <h1>Vidéos de {{ user.username }}</h1>
-        <p>Voici toutes les vidéos uploadées par cet utilisateur.</p>
-    </header>
-
-    <main>
-        {% if videos %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Titre</th>
-                        <th>Date d'upload</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for video in videos %}
-                        <tr>
-                            <td>{{ video.title }}</td>
-                            <td>{{ video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</td>
-                            <td>
-                                <a href="{{ url_for('view_images', video_id=video.id) }}" class="button">Voir les Images</a>
-                                <a href="{{ url_for('delete_video', video_id=video.id) }}" class="button danger">Supprimer</a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>Aucune vidéo disponible pour cet utilisateur.</p>
-        {% endif %}
-    </main>
-</body>
-</html>
--->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -115,8 +63,6 @@
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
-<<<<<<< HEAD
+
 </html>
-=======
-</html>
->>>>>>> 9178e7dcf475875b0956547d24cc37e9782984b4
+
