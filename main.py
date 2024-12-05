@@ -7,7 +7,8 @@ import cv2
 import random
 import time
 
-
+# Importing the initialization script
+from init_db import initialize_database
 
 app = Flask(__name__)
 app.secret_key = "votre_cle_secrete"
@@ -67,31 +68,9 @@ class Composition(db.Model):
     material_id = db.Column(db.Integer, db.ForeignKey('material.id'), nullable=False)
     quantity = db.Column(db.Float, nullable=False)
 
+# Initialize the database and default data
 with app.app_context():
-    db.create_all()  # Crée toutes les tables
-    # Création des utilisateurs administrateurs par défaut
-    if not User.query.filter_by(username='diae').first():
-        admin1 = User(username='diae', password='12345678')
-        db.session.add(admin1)
-        db.session.commit()
-        admin1_role = Admin(user_id=admin1.id, role='SuperAdmin')
-        db.session.add(admin1_role)
-
-    if not User.query.filter_by(username='meryem').first():
-        admin2 = User(username='meryem', password='12345678')
-        db.session.add(admin2)
-        db.session.commit()
-        admin2_role = Admin(user_id=admin2.id, role='SuperAdmin')
-        db.session.add(admin2_role)
-
-    if not User.query.filter_by(username='fatima-zahrae').first():
-        admin3 = User(username='fatima-zahrae', password='12345678')
-        db.session.add(admin3)
-        db.session.commit()
-        admin3_role = Admin(user_id=admin3.id, role='SuperAdmin')
-        db.session.add(admin3_role)
-
-    db.session.commit()
+    initialize_database()
 
 
 @login_manager.user_loader
