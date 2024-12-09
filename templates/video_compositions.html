@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compositions de la Vidéo</title>
+</head>
+<body>
+    <h1>Compositions de la Vidéo : {{ video.title }}</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Matériau</th>
+                <th>Pourcentage</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for composition in compositions %}
+            <tr>
+                <td>{{ composition.material.name }}</td>
+                <td>{{ composition.quantity }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('view_uploaded_videos') }}">Retour à mes vidéos</a>
+</body>
+</html>

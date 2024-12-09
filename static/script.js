@@ -3,7 +3,6 @@ document.getElementById('myButton').addEventListener('click', function() {
     document.getElementById('message').textContent = "Merci d'avoir cliqué !";
 });
 
-
 document.getElementById('reconstruction_form').addEventListener('submit', function(e) {
     e.preventDefault(); // Empêche le rechargement de la page
     
