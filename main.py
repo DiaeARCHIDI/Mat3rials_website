@@ -3,10 +3,14 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from flask_sqlalchemy import SQLAlchemy
 import os
 import cv2
+import numpy as np
+import open3d as o3d
+import random
 
 app = Flask(__name__)
 app.secret_key = "votre_cle_secrete"
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+#app.config['UPLOAD_FOLDER'] = 'static/uploads'
+app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -333,6 +337,68 @@ def view_images(video_id):
     image_files = os.listdir(output_folder)
     image_urls = [url_for('static', filename=f"uploads/frames_video_{video_id}/{img}") for img in image_files]
     return render_template('view_images.html', video_title=video.title, image_urls=image_urls)
+
+#######
+def get_random_frame_from_extracted(saved_frames_folder):
+    if not os.path.exists(saved_frames_folder):
+        raise FileNotFoundError(f"Le dossier '{saved_frames_folder}' n'existe pas.")
+    
+    saved_frames = os.listdir(saved_frames_folder)
+    if saved_frames:
+        random_frame = random.choice(saved_frames)
+        return os.path.join(saved_frames_folder, random_frame)
+    else:
+        return None
+
+def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
+    if not os.path.exists(image_path):
+        raise FileNotFoundError(f"Le fichier image '{image_path}' n'existe pas.")
+
+    # Charger l'image en niveaux de gris
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    if image is None:
+        raise ValueError("Impossible de lire l'image. Vérifiez qu'il s'agit d'un fichier image valide.")
+
+    # Redimensionner l'image
+    image = cv2.resize(image, resize_dim)
+
+    # Générer les coordonnées 3D (X, Y, Z)
+    h, w = image.shape
+    x, y = np.meshgrid(np.arange(w), np.arange(h))
+    z = image.astype(float)
+
+    # Créer un nuage de points
+    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
+
+    # Retourner les points sous forme de JSON
+    return points.tolist()
+
+@app.route('/reconstruction_3d', methods=['GET', 'POST'])
+@login_required
+def reconstruction_3d():
+    if request.method == 'POST':
+        try:
+            # Chemin de l'image source
+            image_path = os.path.join(app.root_path, 'static', 'uploads', 'frames_video_3', 'frame_0.jpg')
+            if not os.path.exists(image_path):
+                flash("Le fichier d'image source n'existe pas : vérifiez le chemin.", "danger")
+                return redirect(url_for('view_uploaded_videos'))
+
+            # Générer le nuage de points 3D
+            points = generate_3d_point_cloud(image_path)
+            flash("Reconstruction 3D générée avec succès.", "success")
+        except FileNotFoundError as e:
+            flash(str(e), "danger")
+            return redirect(url_for('view_uploaded_videos'))
+        except Exception as e:
+            flash(f"Erreur lors de la génération de la reconstruction 3D : {str(e)}", "danger")
+            return redirect(url_for('home'))
+
+        # Retourner les points pour être utilisés côté client
+        return render_template('reconstruction_3d.html', points=points)
+
+    return render_template('reconstruction_3d.html', points=None)
+#######
 
 @app.route('/delete_video/<int:video_id>', methods=['POST'])
 @login_required

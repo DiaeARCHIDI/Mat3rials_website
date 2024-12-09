@@ -4,7 +4,7 @@ import numpy as np
 import open3d as o3d
 
 # Charger l'image
-image_path = "C:\\Users\\merye\\Desktop\\reconstruction3d\\TE.jpeg"
+image_path = "C:\\Users\\merye\\Downloads\\frames_output\\frame_63.png"
 image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
 
 # Redimensionner pour réduire la complexité (optionnel)

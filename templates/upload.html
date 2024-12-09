@@ -4,31 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Vidéo</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
   <!-- Barre de navigation -->
-  <nav class="navbar">
+  <nav class="top-nav">
     <div class="nav-links">
-        <a href="{{ url_for('index') }}">Accueil</a>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
-            <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
-
-            <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
-            {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
-                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
-                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
-            {% endif %}
-
-            <a href="{{ url_for('logout') }}">Déconnexion</a>
-        {% else %}
-            <a href="{{ url_for('login') }}">Connexion</a>
-            <a href="{{ url_for('signup') }}">Inscription</a>
+      <a href="{{ url_for('home') }}">Accueil</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+        {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+          <a href="{{ url_for('admin_panel') }}" class="button">Panneau Admin</a>
+          <a href="{{ url_for('admin_users') }}" class="button">Gérer les Utilisateurs</a>
         {% endif %}
+        <a href="{{ url_for('logout') }}" class="button">Déconnexion</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="button">Connexion</a>
+        <a href="{{ url_for('signup') }}" class="button">Inscription</a>
+      {% endif %}
     </div>
   </nav>
-
 
   <!-- En-tête principale -->
   <header>
@@ -49,29 +44,40 @@
     {% endwith %}
 
     <!-- Formulaire d'upload -->
-    <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data">
-      <label for="title">Titre :</label>
-      <input type="text" name="title" id="title" required />
+    <div class="form-container">
+      <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound()">
+        <label for="title">Titre :</label>
+        <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
 
-      <label for="video">Choisir une vidéo :</label>
-      <input type="file" name="video" id="video" accept="video/mp4" required />
-
-      <button type="submit">Uploader</button>
-    </form>
+        <label for="video">Choisir une vidéo :</label>
+        <input type="file" name="video" id="video" accept="video/mp4" required />
+        
+        <button type="submit" class="upload-btn">Uploader</button>
+      </form>
+    </div>
 
     <!-- Affichage de la vidéo uploadée -->
     {% if video_filename %}
-      <h2>Visionnez votre Vidéo</h2>
-      <video width="640" height="360" controls>
-        <source src="{{ url_for('static', filename='uploads/' + video_filename) }}" type="video/mp4">
-        Votre navigateur ne supporte pas la lecture de vidéos.
-      </video>
-      <!-- Lien vers les images extraites -->
-      <a href="{{ url_for('view_images', video_id=video.id) }}">Voir les images extraites</a>
+      <section class="video-preview">
+        <h2>Visionnez votre Vidéo</h2>
+        <video width="640" height="360" controls>
+          <source src="{{ url_for('static', filename='uploads/' + video_filename) }}" type="video/mp4">
+          Votre navigateur ne supporte pas la lecture de vidéos.
+        </video>
+        <a href="{{ url_for('view_images', video_id=video.id) }}">Voir les images extraites</a>
+      </section>
     {% endif %}
+
+    <!-- Son de confirmation -->
+    <audio id="upload-sound" src="{{ url_for('static', filename='sound/upload_complete.mp3') }}" preload="auto"></audio>
   </main>
 
   <!-- JavaScript -->
-  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script>
+    function playSound() {
+      document.getElementById('upload-sound').play();
+    }
+  </script>
 </body>
 </html>
