@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 import open3d as o3d
 import random
+from init_db import initialize_database
 
 app = Flask(__name__)
 app.secret_key = "votre_cle_secrete"

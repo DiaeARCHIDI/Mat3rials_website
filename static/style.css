@@ -3,15 +3,15 @@ body {
     font-family: 'Roboto', sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #fdf8f4; /* Couleur nude */
-    color: #5a4d4a; /* Brun doux */
+    background-color: #f4f5f7; /* Un gris clair pour contraster tout en restant neutre */
+    color: #34495e; /* Maintien la couleur principale, un gris foncé */
     text-align: center;
 }
 
 /* Barre de navigation */
 .top-nav {
-    background-color: #e8dcd6;
-    padding: 15px 0;flask r
+    background-color: #e1e6eb; /* Gris clair pour un contraste doux */
+    padding: 15px 0;
     display: flex;
     justify-content: center;
     gap: 20px;
@@ -20,93 +20,48 @@ body {
 
 .top-nav a {
     text-decoration: none;
-    color: #5a4d4a;
+    color: #34495e; /* Grisé foncé pour le texte */
     font-weight: bold;
     padding: 10px 20px;
-    background-color: #f3ece8;
+    background-color: #ffffff; /* Fond blanc pour un effet propre */
     border-radius: 20px;
     transition: background-color 0.3s ease-in-out;
 }
 
 .top-nav a:hover {
-    background-color: #dbcac1;
+    background-color: #34495e; /* Gris foncé au survol */
+    color: #ffffff; /* Texte en blanc au survol */
 }
 
 /* En-tête */
 header {
-    background-color: #e8dcd6;
-    color: #5a4d4a;
-    padding: 10px 30px; /* Réduit le padding vertical (hauteur) */
-    height: auto;  /* Assure que la hauteur s'adapte au contenu */
-    text-align: center; /* Centre le texte */
+    background-color: #34495e; /* Foncé pour l'en-tête */
+    color: #ffffff; /* Texte en blanc pour ressortir */
+    padding: 20px;
+    text-align: center;
 }
 
 header h1 {
-    font-size: 2em;
-    margin: 0; /* Enlève l'espace autour du titre */
-}
-
-/* Carrousel d'images */
-.carousel {
-    position: relative;
-    width: 100%;
-    max-width: 1200px;
-    margin: 20px auto;
-    overflow: hidden;
-    height: 400px;  /* Vous pouvez ajuster la hauteur selon vos besoins */
-}
-
-/* Conteneur des images, avec défilement horizontal */
-.carousel-container {
-    display: flex;
-    animation: slide 20s linear infinite; /* Animation fluide sur 20 secondes */
-}
-
-/* Assurer que toutes les images ont la même taille */
-.carousel-container img {
-    width: 100%;  /* Les images prendront toute la largeur de leur conteneur */
-    height: 100%; /* Les images prendront toute la hauteur de leur conteneur */
-    object-fit: cover; /* Assure que les images remplissent la zone sans déformation */
-}
-
-/* Animation de carrousel */
-@keyframes slide {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-100%); /* Déplace toutes les images d'une largeur */
-    }
-}
-
-/* Pour créer l'effet d'infini, répétez les images */
-.carousel-container {
-    width: calc(100% * 5); /* Multiplie la largeur par le nombre d'images que vous voulez afficher */
-}
-
-.carousel-container img {
-    width: 20%; /* 100% divisé par le nombre d'images, ici 5 images */
+    font-size: 2.5em; /* Taille plus grande pour le titre */
+    margin: 0;
 }
 
 /* Formulaire de connexion */
-.login-form {
-    max-width: 400px;
-    margin: 20px auto; /* Centrer horizontalement */
-    padding: 20px;
+.login-form, .signup-form {
+    max-width: 450px;
+    margin: 20px auto;
+    padding: 25px;
     background-color: #ffffff;
-    border-radius: 8px;
+    border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     display: flex;
-    flex-direction: column; /* Empiler les éléments verticalement */
-    justify-content: center; /* Centrer verticalement à l'intérieur du formulaire */
-    align-items: center; /* Centrer les éléments horizontalement */
-    text-align: center; /* Centrer le texte dans le formulaire */
+    flex-direction: column;
+    align-items: center;
 }
 
-/* Champs de saisie (identifiant et mot de passe) */
 .form-group {
-    width: 100%; /* Assurer que le groupe de champs prend toute la largeur */
-    margin-bottom: 20px; /* Espacement entre les champs */
+    width: 100%;
+    margin-bottom: 20px;
 }
 
 .form-group label {
@@ -115,126 +70,65 @@ header h1 {
     font-weight: bold;
 }
 
-/* Champs de saisie */
 .form-group input {
-    width: 100%; /* Les champs prennent toute la largeur du formulaire */
-    padding: 10px;
+    width: 100%;
+    padding: 12px;
     font-size: 1em;
     border: 1px solid #ccc;
-    border-radius: 4px;
-    text-align: center; /* Centrer le texte dans les champs */
+    border-radius: 6px;
+    text-align: center;
 }
 
-
-/* Bouton */
 button {
     width: 100%;
     padding: 12px;
     font-size: 1.2em;
     color: white;
-    background-color: #b5938f;
+    background-color: #34495e; /* Gris foncé pour bouton */
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
 }
 
 button:hover {
-    background-color: #a2827b;
+    background-color: #2c3e50; /* Gris plus foncé au survol */
 }
 
 /* Pied de page */
 .footer {
-    background-color: #e8dcd6;
+    background-color: #34495e; /* Fond gris foncé pour le pied */
+    color: #ffffff; /* Texte en blanc */
     padding: 20px;
     text-align: center;
-    color: #5a4d4a;
 }
 
-
-/* Formulaire d'inscription (utilisant le même design que la connexion) */
-.signup-form {
-    max-width: 400px;
-    margin: 20px auto; /* Centrer horizontalement */
-    padding: 20px;
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column; /* Empiler les éléments verticalement */
-    justify-content: center; /* Centrer verticalement à l'intérieur du formulaire */
-    align-items: center; /* Centrer les éléments horizontalement */
-    text-align: center; /* Centrer le texte dans le formulaire */
+/* Liens */
+a {
+    color: #34495e; /* Gris foncé pour les liens */
+    text-decoration: none;
 }
 
-/* Champs de saisie (identifiant, mot de passe, et confirmation) */
-.form-group {
-    width: 100%; /* Assurer que le groupe de champs prend toute la largeur */
-    margin-bottom: 20px; /* Espacement entre les champs */
+a:hover {
+    color: #1abc9c; /* Vert clair au survol */
 }
 
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-}
-
-/* Champs de saisie */
-.form-group input {
-    width: 100%; /* Les champs prennent toute la largeur du formulaire */
-    padding: 10px;
-    font-size: 1em;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    text-align: center; /* Centrer le texte dans les champs */
-}
-
-/* Bouton */
-button {
-    width: 100%;
-    padding: 12px;
-    font-size: 1.2em;
-    color: white;
-    background-color: #b5938f;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: #a2827b;
-}
-
-
-/* Style du bouton d'upload */
+/* Bouton d'upload */
 .upload-btn {
     width: 200px;
     padding: 15px;
     font-size: 1.1em;
-    background-color: #b5938f;
+    background-color: #1abc9c; /* Vert turquoise */
     color: white;
     border: none;
-    border-radius: 30px;  /* Bord arrondi pour un effet élégant */
+    border-radius: 30px;
     cursor: pointer;
-    transition: all 0.3s ease;  /* Transition fluide pour les interactions */
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);  /* Ombre légère pour donner de la profondeur */
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     font-weight: bold;
 }
 
-/* Effet au survol */
 .upload-btn:hover {
-    background-color: #a2827b;
-    transform: scale(1.05);  /* Effet de zoom léger au survol */
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);  /* Ombre plus marquée */
-}
-
-/* Effet au focus */
-.upload-btn:focus {
-    outline: none;  /* Retirer le contour par défaut */
-    box-shadow: 0 0 0 3px #f3ece8;  /* Ajoute un contour lumineux */
-}
-
-/* Effet de clic */
-.upload-btn:active {
-    transform: scale(1);  /* Retour à la taille normale */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);  /* Ombre plus discrète pendant le clic */
+    background-color: #16a085; /* Teinte plus foncée de vert au survol */
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
