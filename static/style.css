@@ -1,134 +1,796 @@
-/* Style général */
+/* Style global */
 body {
     font-family: 'Roboto', sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f4f5f7; /* Un gris clair pour contraster tout en restant neutre */
-    color: #34495e; /* Maintien la couleur principale, un gris foncé */
-    text-align: center;
+    background-color: #f4f4f9;
 }
 
-/* Barre de navigation */
-.top-nav {
-    background-color: #e1e6eb; /* Gris clair pour un contraste doux */
-    padding: 15px 0;
+/* Barre de navigation stylisée */
+.navbar {
     display: flex;
-    justify-content: center;
-    gap: 20px;
-    font-size: 1.2em;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #2c3e50;
+    color: white;/* Style pour le bouton de profil */
+    .profile-menu {
+        position: relative;
+        display: inline-block;
+    }
+    
+    #profile-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+    }
+    
+    #profile-btn img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+    }
+    
+    #profile-btn:hover img {
+        transform: scale(1.1);
+    }
+    
+    /* Menu déroulant */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        top: 40px;
+        right: 0;
+        background-color: #fff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 5px;
+        overflow: hidden;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .dropdown-content a {
+        display: block;
+        padding: 10px 15px;
+        text-decoration: none;
+        color: #333;
+        font-size: 14px;
+        transition: background-color 0.2s ease;
+    }
+    
+    .dropdown-content a:hover {
+        background-color: #f1f1f1;
+    }
+    
+    /* Afficher le menu déroulant */
+    .profile-menu.active .dropdown-content {
+        display: block;
+    }
+    
+    /* Animation du menu déroulant */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Ajout de l'animation et style de survol */
+    #profile-btn:hover .dropdown-content {
+        display: block;
+    }
+    
+    padding: 15px 30px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 9999;
 }
 
-.top-nav a {
-    text-decoration: none;
-    color: #34495e; /* Grisé foncé pour le texte */
+.navbar .logo {
+    font-size: 1.8rem;
     font-weight: bold;
-    padding: 10px 20px;
-    background-color: #ffffff; /* Fond blanc pour un effet propre */
-    border-radius: 20px;
-    transition: background-color 0.3s ease-in-out;
+    color: #ecf0f1;
+    cursor: pointer;
 }
 
-.top-nav a:hover {
-    background-color: #34495e; /* Gris foncé au survol */
-    color: #ffffff; /* Texte en blanc au survol */
+.navbar .menu {
+    display: flex;
+    gap: 20px;
 }
 
-/* En-tête */
-header {
-    background-color: #34495e; /* Foncé pour l'en-tête */
-    color: #ffffff; /* Texte en blanc pour ressortir */
-    padding: 20px;
+.navbar .menu a {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 30px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.navbar .menu a:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+}
+
+.navbar .menu i {
+    margin-right: 8px;
+}
+
+.navbar .login-container {
+    background-color: transparent;
+    width: 120px;
+    height: 30px;
+    border: 2px solid white;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Conteneur principal avec image de fond et contenu centré */
+.header-container {
+    position: relative;
+    background-image: url('/static/images/Aa.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    padding: 60px 20px;
     text-align: center;
-}
-
-header h1 {
-    font-size: 2.5em; /* Taille plus grande pour le titre */
-    margin: 0;
-}
-
-/* Formulaire de connexion */
-.login-form, .signup-form {
-    max-width: 450px;
-    margin: 20px auto;
-    padding: 25px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    color: white;
+    height: 70vh; /* Occupation complète de la hauteur de la fenêtre */
     display: flex;
     flex-direction: column;
+    justify-content: center;
     align-items: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
 }
 
-.form-group {
-    width: 100%;
+/* Style du titre */
+.header-container h1 {
+    font-size: 2.5rem;
     margin-bottom: 20px;
 }
 
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
+/* Style du bouton */
+.header-container button {
+    background-color: #c1c9e9;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.form-group input {
-    width: 100%;
-    padding: 12px;
-    font-size: 1em;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+.header-container button:hover {
+    background-color: #a1a3a9;
+    transform: scale(1.1);
+}
+
+/* Section "À propos" */
+.about-section {
+    background-image: url('/static/images/Aa.png');
+    background-size: cover;
+    background-position: center;
+    padding: 80px 20px;
+    color: white;
+    text-align: center;
+    width: 96.85%;
+}
+
+/* Texte de la section "À propos" */
+.about-text {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 800px;
+    margin: 20px auto;
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
+
+/* Contenu horizontal */
+.horizontal-sections {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 40px;
+}
+
+.horizontal-sections .section {
+    background-color: #ecf0f1;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    width: 30%;
+    text-align: center;
+    position: relative;
+}
+
+.horizontal-sections .section h1 {
+    color: #fff;
+    background-color: #34495e;
+    padding: 10px;
+    margin: 0;
+    border-radius: 10px 10px 0 0;
+    font-size: 1.5rem;
     text-align: center;
 }
 
-button {
+.horizontal-sections .section img {
     width: 100%;
-    padding: 12px;
-    font-size: 1.2em;
-    color: white;
-    background-color: #34495e; /* Gris foncé pour bouton */
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
 }
 
-button:hover {
-    background-color: #2c3e50; /* Gris plus foncé au survol */
+.horizontal-sections .section p {
+    color: #7f8c8d;
+    font-size: 1rem;
+    margin-top: 15px;
 }
 
 /* Pied de page */
-.footer {
-    background-color: #34495e; /* Fond gris foncé pour le pied */
-    color: #ffffff; /* Texte en blanc */
-    padding: 20px;
-    text-align: center;
-}
-
-/* Liens */
-a {
-    color: #34495e; /* Gris foncé pour les liens */
-    text-decoration: none;
-}
-
-a:hover {
-    color: #1abc9c; /* Vert clair au survol */
-}
-
-/* Bouton d'upload */
-.upload-btn {
-    width: 200px;
-    padding: 15px;
-    font-size: 1.1em;
-    background-color: #1abc9c; /* Vert turquoise */
+footer {
+    background-color: #2c3e50;
     color: white;
-    border: none;
-    border-radius: 30px;
+    text-align: center;
+    padding: 18px 0;
+    margin-top: 20px;
+} 
+
+/* Page de Connexion */
+
+.navbar .login-container {
+    background-color: transparent;
+    width: 120px;
+    height: 30px;
+    border: 2px solid white;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Conteneur principal */
+header.hero {
+    background-color: #34495e;
+    color: white;
+    text-align: center;
+    padding: 15px 30px;
+    margin-bottom: 20px;
+}
+
+header.hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+header.hero p {
+    font-size: 1.2rem;
+    opacity: 0.8;
+}
+
+/* Formulaire de connexion */
+.login-form {
+    max-width: 400px;
+    margin: 0 auto;
+    background-color: #ecf0f1;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.login-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.login-form .form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form label {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #34495e;
+}
+
+.login-form input {
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.login-form input:focus {
+    border-color: #34495e;
+}
+
+.login-form button {
+    padding: 10px 15px;
+    font-size: 1.1rem;
+    color: white;
+    background-color: #34495e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.login-form button:hover {
+    background-color: #2c3e50;
+    transform: scale(1.05);
+}
+
+/* Message d'erreur */
+.error-message {
+    background-color: #e74c3c;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* Lien pour s'inscrire */
+.login-form p {
+    text-align: center;
+    font-size: 1rem;
+}
+
+.login-form p a {
+    color: #34495e;
+    text-decoration: none;
     font-weight: bold;
 }
 
-.upload-btn:hover {
-    background-color: #16a085; /* Teinte plus foncée de vert au survol */
+.login-form p a:hover {
+    text-decoration: underline;
+}
+
+/* Pied de page */
+footer.footer {
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+    margin-top: 20px;
+}
+
+
+/* Page d'inscription */
+.signup-form {
+    max-width: 400px;
+    margin: 0 auto;
+    background-color: #ecf0f1;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.signup-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.signup-form .form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.signup-form label {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #34495e;
+}
+
+.signup-form input {
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.signup-form input:focus {
+    border-color: #34495e;
+}
+
+.signup-form button {
+    padding: 10px 15px;
+    font-size: 1.1rem;
+    color: white;
+    background-color: #34495e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.signup-form button:hover {
+    background-color: #2c3e50;
     transform: scale(1.05);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.signup-form p {
+    text-align: center;
+    font-size: 1rem;
+}
+
+.signup-form p a {
+    color: #34495e;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.signup-form p a:hover {
+    text-decoration: underline;
+}
+
+/* Message d'erreur */
+.error-message {
+    background-color: #e74c3c;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* Pied de page */
+footer.footer {
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+    margin-top: 20px;
+}
+
+/* page d'accueil */ 
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #2c3e50;
+    padding: 15px 30px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    color: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.nav-buttons .button {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background-color: #34495e;
+    margin-left: 15px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.nav-buttons .button:hover {
+    background-color: #a993b3a3;
+    transform: scale(1.1);
+}
+
+
+
+/* page de upload*/
+/* Barre de navigation stylisée */
+nav.top-nav {
+    display: flex;
+    justify-content: center;
+    background-color: #2c3e50;
+    padding: 10px 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+}
+
+nav.top-nav .nav-links a {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    margin: 0 15px;
+    padding: 8px 15px;
+    border-radius: 30px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+nav.top-nav .nav-links a:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+}
+
+/* En-tête principale */
+header {
+    text-align: center;
+    padding: 40px 20px;
+    background-color: #34495e;
+    color: white;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 1.2rem;
+}
+
+/* Conteneur du formulaire */
+main .form-container {
+    max-width: 600px;
+    margin: 20px auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+main .form-container label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+main .form-container input[type="text"],
+main .form-container input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+main .form-container .upload-btn {
+    background-color: #2c3e50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+main .form-container .upload-btn:hover {
+    background-color: #34495e;
+}
+
+/* Messages flash */
+ul.flashes {
+    list-style: none;
+    padding: 0;
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+ul.flashes li {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+ul.flashes .flash-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+ul.flashes .flash-error {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Vidéo uploadée */
+section.video-preview {
+    max-width: 640px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+section.video-preview h2 {
+    margin-bottom: 15px;
+    font-size: 1.8rem;
+    color: #34495e;
+}
+
+section.video-preview video {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+section.video-preview a {
+    text-decoration: none;
+    color: #2c3e50;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+section.video-preview a:hover {
+    color: #34495e;
+}
+
+
+/* Barre de navigation */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #2c3e50;
+    padding: 15px 30px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    color: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.navbar .logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ecf0f1;
+    cursor: pointer;
+}
+
+.navbar .nav-buttons {
+    display: flex;
+    gap: 20px;
+}
+
+.navbar .nav-buttons a {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 30px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.navbar .nav-buttons a:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+}
+
+/* Menu Profil */
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+#profile-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+#profile-btn img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+#profile-btn:hover img {
+    transform: scale(1.1);
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 0;
+    background-color: #fff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+}
+
+.profile-menu.active .dropdown-content {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #fff;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown-content li {
+    padding: 8px 16px;
+}
+
+.dropdown-content li a {
+    text-decoration: none;
+    color: #000;
+    display: block;
+}
+
+.dropdown-content li:hover {
+    background-color: #f1f1f1;
+}
+
+.show {
+    display: block;
 }

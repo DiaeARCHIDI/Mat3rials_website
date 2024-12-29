@@ -292,7 +292,6 @@ def delete_video_by_admin(video_id):
 
 
 
-
 @app.route('/home')
 @login_required
 def home():

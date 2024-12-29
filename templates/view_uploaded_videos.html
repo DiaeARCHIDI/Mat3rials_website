@@ -14,20 +14,15 @@
       <a href="{{ url_for('home') }}" class="nav-link">Accueil</a>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('upload') }}" class="nav-link">Uploader une Vidéo</a>
-        <a href="{{ url_for('view_uploaded_videos') }}" class="nav-link">Mes Vidéos</a>
-        {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
-          <a href="{{ url_for('admin_panel') }}" class="nav-link">Panneau Admin</a>
-          <a href="{{ url_for('admin_users') }}" class="nav-link">Gérer les Utilisateurs</a>
-        {% endif %}
-        <a href="{{ url_for('logout') }}" class="nav-link">Déconnexion</a>
-      {% else %}
-        <a href="{{ url_for('login') }}" class="nav-link">Connexion</a>
-        <a href="{{ url_for('signup') }}" class="nav-link">Inscription</a>
+        <a href="{{ url_for('reconstruction_3d') }}" class="nav-link">Accéder à la Reconstruction 3D</a>
+        <a href="{{ url_for('parametres') }}" class="nav-link">Configurer les paramètres</a>
+      {% endif %}
+      {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+        <a href="{{ url_for('admin_panel') }}" class="nav-link">Panneau Admin</a>
+        <a href="{{ url_for('admin_users') }}" class="nav-link">Gérer les Utilisateurs</a>
       {% endif %}
     </div>
   </nav>
-
-  <a href="{{ url_for('parametres') }}" class="button">Configurer les paramètres</a>
 
   <!-- En-tête principal -->
   <header>
@@ -61,8 +56,7 @@
     {% endif %}
   </main>
 
-  <a href="{{ url_for('reconstruction_3d') }}" class="button">Accéder à la Reconstruction 3D</a>
-
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
+

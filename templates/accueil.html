@@ -3,53 +3,71 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mon Site Basique</title>
+    <title>Mat3rials</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-    <!-- Barre de navigation et boutons en haut de la page -->
-    <nav class="top-nav">
-        {% if current_user.is_authenticated %}
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <div class="logo">Mat3rials</div>
+        <div class="nav-buttons">
             <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
             <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
-            <a href="{{ url_for('logout') }}" class="button">Déconnexion</a>
-        {% else %}
-            <a href="{{ url_for('login') }}" class="button">Se connecter</a>
-            <a href="{{ url_for('signup') }}" class="button">S'inscrire</a>
-        {% endif %}
+        </div>
+        <div class="profile-menu">
+            <button id="profile-btn" class="profile-icon">
+                <i class="fas fa-user"></i> <!-- Icône utilisateur -->
+            </button>
+            <ul id="dropdown" class="dropdown-content">
+                <li><a href="{{ url_for('admin_users') }}">Gérer les utilisateurs</a></li>
+                <li><a href="{{ url_for('admin_panel') }}">Panneau admin</a></li>
+                <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            </ul>
+        </div>
     </nav>
 
-    <!-- En-tête -->
-    <header>
-        <h1>Bienvenue sur Notre Site</h1>
-    </header>
+    <!-- Conteneur principal avec image de fond et texte centré -->
+    <div class="header-container">
+        <h1>Explorez le futur du recyclage des matériaux</h1>
+        <button onclick="location.href='#about'">Explorer</button>
+    </div>
 
-    <!-- Carrousel d'images -->
-    <section class="carousel">
-        <div class="carousel-container">
-            <img src="{{ url_for('static', filename='images/beton.jpeg') }}" alt="Béton">
-            <img src="{{ url_for('static', filename='images/verre.jpeg') }}" alt="Verre">
-            <img src="{{ url_for('static', filename='images/mixt.jpeg') }}" alt="Mixte">
-            <img src="{{ url_for('static', filename='images/mixte.jpeg') }}" alt="Mixte">
-            <img src="{{ url_for('static', filename='images/img1.jpeg') }}" alt="Image 1">
+    <!-- Section "À propos" -->
+    <div id="about" class="about-section">
+        <div class="about-text">
+            <h1>À propos</h1>
+            <p>Bienvenue sur notre plateforme innovante dédiée à la détection de quantités de matériaux à partir de la reconstruction 3D des images extraites. Notre technologie permet de mesurer précisément la quantité de matériaux présents dans un espace, en utilisant des modèles 3D créés à partir d'images capturées. Ce processus révolutionnaire contribue activement à l'économie circulaire en facilitant le suivi, la réutilisation et le recyclage des matériaux.</p>
         </div>
-    </section>
-    
+    </div>
 
-    <!-- Section À propos -->
-    <main>
-        <section>
-            <h2>À propos</h2>
-            <p>Cette section contient des informations de base sur le site.</p>
-        </section>
-
-    </main>
-
-    <footer class="footer">
-        <p>© 2024 Tous droits réservés</p>
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
-    <!-- Script pour message interactif -->
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <!-- Script pour le menu déroulant -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const profileBtn = document.getElementById('profile-btn');
+            const dropdown = document.getElementById('dropdown');
+
+            // Toggle the dropdown visibility on button click
+            profileBtn.addEventListener('click', () => {
+                // Affichage de l'alerte pour vérifier que l'événement fonctionne
+                alert('Bouton cliqué !');
+
+                dropdown.classList.toggle('show');
+            });
+
+            // Close the dropdown if clicked outside
+            window.addEventListener('click', (event) => {
+                if (!profileBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+    </script>
+
 </body>
 </html>

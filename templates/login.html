@@ -4,43 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Se Connecter</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
 </head>
 <body>
-    <header class="hero">
+    <header class="navbar">
         <h1>Connexion</h1>
         <p>Connectez-vous pour accéder à votre espace</p>
     </header>
     
-    <main class="login-form">
-        <form method="POST">
-            <div class="form-group">
-                <label for="username">Identifiant :</label>
-                <input type="text" name="username" id="username" required placeholder="Entrez votre identifiant" aria-label="Identifiant">
+    <main class="header-container">
+        <div class="login-form">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="username">Identifiant :</label>
+                    <input type="text" name="username" id="username" required placeholder="Entrez votre identifiant" aria-label="Identifiant">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe :</label>
+                    <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe">
+                </div>
+
+                <button type="submit">Se connecter</button>
+            </form>
+
+            {% if error %}
+            <div class="error-message">
+                <p>{{ error }}</p>
             </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe :</label>
-                <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe">
-            </div>
-
-            <button type="submit">Se connecter</button>
-        </form>
- 
-
-        {% if error %}
-        <div class="error-message">
-            <p>{{ error }}</p>
+            {% endif %}
+            
+            <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
         </div>
-        {% endif %}
-        
-        <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
+
     </main>
 
-    <footer class="footer">
-        <p>© 2024 Tous droits réservés</p>
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
+
