@@ -21,6 +21,7 @@ import json
 import subprocess
 from flask import jsonify
 from models import db, User, Admin, Video, Material, Composition, Parameters
+from flask import session
 
 # Importing the initialization script
 from init_db import initialize_database
@@ -600,99 +601,6 @@ def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
     return points.tolist()
 
 
-"""
-@app.route('/reconstruction_3d', methods=['GET', 'POST'])
-@login_required
-def reconstruction_3d():
-    if request.method == 'POST':
-        try:
-            # Chemin de l'image source
-            image_path = os.path.join(app.root_path, 'static', 'uploads', 'frames_video_3', 'frame_0.jpg')
-            if not os.path.exists(image_path):
-                flash("Le fichier d'image source n'existe pas : vérifiez le chemin.", "danger")
-                return redirect(url_for('view_uploaded_videos'))
-
-            # Générer le nuage de points 3D
-            points = generate_3d_point_cloud(image_path)
-            flash("Reconstruction 3D générée avec succès.", "success")
-        except FileNotFoundError as e:
-            flash(str(e), "danger")
-            return redirect(url_for('view_uploaded_videos'))
-        except Exception as e:
-            flash(f"Erreur lors de la génération de la reconstruction 3D : {str(e)}", "danger")
-            return redirect(url_for('home'))
-
-        # Retourner les points pour être utilisés côté client
-        return render_template('reconstruction_3d.html', points=points)
-
-    return render_template('reconstruction_3d.html', points=None)
-
-
-
-@app.route("/reconstruction_3d", methods=["GET", "POST"])
-@login_required
-def reconstruction_3d():
-    # Charger l'image
-    image_path = "C:/Users/diaea/Downloads/Tour_Eiffel_Wikimedia_Commons.jpg"
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
-    if image is None:
-        return "Erreur lors du chargement de l'image."
-
-    # Redimensionner pour réduire la complexité (optionnel)
-    image = cv2.resize(image, (256, 256))
-
-    # Générer les coordonnées 3D (X, Y, Z)
-    h, w = image.shape
-    x, y = np.meshgrid(np.arange(w), np.arange(h))
-    z = image.astype(float)
-
-    # Créer un nuage de points
-    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-    pcd = o3d.geometry.PointCloud()
-    pcd.points = o3d.utility.Vector3dVector(points)
-
-    # Démarrer le serveur WebRTC pour afficher dans le navigateur
-    o3d.visualization.webrtc_server.enable_webrtc()
-    #o3d.visualization.draw_geometries([pcd], window_name="Objet 3D")
-    # Rendre le nuage de points dans une page HTML
-    return render_template("reconstruction_3D.html")
-
-
-
-
-@app.route("/reconstruction_3d", methods=["GET", "POST"])
-@login_required
-def reconstruction_3d():
-    # Charger l'image
-    image_path = "C:/Users/diaea/Downloads/Tour_Eiffel_Wikimedia_Commons.jpg"
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
-    if image is None:
-        return "Erreur lors du chargement de l'image."
-
-    # Redimensionner pour réduire la complexité (optionnel)
-    image = cv2.resize(image, (256, 256))
-
-    # Générer les coordonnées 3D (X, Y, Z)
-    h, w = image.shape
-    x, y = np.meshgrid(np.arange(w), np.arange(h))
-    z = image.astype(float)
-
-    # Créer un nuage de points
-    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-
-    # Exporter les points au format JSON
-    points_json = points.tolist()  # Convertir les points en liste Python
-    with open("static/points_3d.json", "w") as f:
-        json.dump(points_json, f)
-
-    # Rendre la page HTML avec Three.js pour afficher le nuage de points
-    return render_template("reconstruction_3D.html")
-"""
-from flask import session
-
-
 @app.route("/reconstruction_3d", methods=["GET", "POST"])
 @login_required
 def reconstruction_3d():
@@ -750,105 +658,6 @@ def reconstruction_3d():
     # Si la méthode est GET, afficher le formulaire ou la page d'instructions
     return render_template("select_image_for_reconstruction.html")
 
-
-"""
-
-@app.route("/reconstruction_3d", methods=["GET", "POST"])
-@login_required
-def reconstruction_3d():
-    # Charger l'image
-    image_path = "C:/Users/diaea/Downloads/Tour_Eiffel_Wikimedia_Commons.jpg"
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
-    if image is None:
-        return "Erreur lors du chargement de l'image."
-
-    # Redimensionner pour réduire la complexité (optionnel)
-    image = cv2.resize(image, (256, 256))
-
-    # Générer les coordonnées 3D (X, Y, Z)
-    h, w = image.shape
-    x, y = np.meshgrid(np.arange(w), np.arange(h))
-    z = image.astype(float)
-
-    # Vérifiez les valeurs des coordonnées
-    print("X min:", x.min(), "X max:", x.max())
-    print("Y min:", y.min(), "Y max:", y.max())
-    print("Z min:", z.min(), "Z max:", z.max())
-
-    # Créer un nuage de points
-    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-
-    # Vérifiez le nombre de points
-    print("Nombre de points:", points.shape[0])
-
-    # Sauvegarder le nuage de points dans un fichier .ply (format compatible avec Open3D)
-    pcd = o3d.geometry.PointCloud()
-    pcd.points = o3d.utility.Vector3dVector(points)
-    ply_path = "static/pointcloud.ply"
-    o3d.io.write_point_cloud(ply_path, pcd)
-
-    # Convertir le fichier PLY en format Potree
-    potree_output_dir = "static/potree_output"
-    if not os.path.exists(potree_output_dir):
-        os.makedirs(potree_output_dir)
-    ply_path = "C:/Users/diaea/Downloads/stanford_bunny_reduced.ply"
-    potree_converter_path = "C:/Users/diaea/PotreeConverter/build/Release/PotreeConverter.exe"  # Chemin vers PotreeConverter.exe
-    subprocess.run(
-        [
-            potree_converter_path,
-            ply_path,
-            "-o",
-            potree_output_dir,
-            "--output-format",
-            "BINARY",
-            "--source",
-            "ply",
-        ]
-    )
-
-    # Renvoyer la page HTML avec la possibilité de voir la reconstruction
-    return render_template("reconstruction_3D.html")
-
-
-
-@app.route("/reconstruction_3d", methods=["GET", "POST"])
-@login_required
-def reconstruction_3d():
-    # Charger l'image
-    image_path = "C:/Users/diaea/Downloads/Tour_Eiffel_Wikimedia_Commons.jpg"
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
-    if image is None:
-        return "Erreur lors du chargement de l'image."
-
-    # Redimensionner pour réduire la complexité (optionnel)
-    image = cv2.resize(image, (256, 256))
-
-    # Générer les coordonnées 3D (X, Y, Z)
-    h, w = image.shape
-    x, y = np.meshgrid(np.arange(w), np.arange(h))
-    z = image.astype(float)
-
-    # Créer un nuage de points
-    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-
-    # Convertir les points en JSON
-    points_list = points.tolist()
-    with open("static/points.json", "w") as f:
-        json.dump(points_list, f)
-
-    # Renvoyer la page HTML avec la possibilité de voir la reconstruction
-    return render_template("reconstruction_3D.html")
-
-
-@app.route("/points")
-@login_required
-def get_points():
-    with open("static/points.json", "r") as f:
-        points = json.load(f)
-    return jsonify(points)
-"""
 
 # Création des tables
 with app.app_context():
