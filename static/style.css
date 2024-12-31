@@ -429,7 +429,6 @@ section.video-preview a:hover {
     transform: scale(1.1);
 }
 
-
 /* Messages flash */
 ul.flashes {
     list-style: none;
@@ -455,5 +454,113 @@ ul.flashes .flash-error {
 }
 
 
-/* view uploaded videos */
+/* page view uploaded videos */
 
+
+.nav-buttons a {
+    color: white;
+    margin-left: 15px;
+    text-decoration: none;
+    font-size: 1rem;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.nav-buttons a:hover {
+    background-color: #2980b9;
+}
+
+
+/* Contenu principal */
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    min-height: 60vh;
+}
+
+.search-sort {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-bar {
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.sort-dropdown {
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.video-list {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+    max-width: 900px;
+}
+
+.video-item {
+    background-color: #fff;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.video-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.button {
+    padding: 10px 20px;
+    background-color: #2c3e50;
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.button:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+}
+
+.delete {
+    background-color: #e74c3c;
+}
+
+.delete:hover {
+    background-color: #c0392b;
+}
+
+/* Style pour le bouton "Voir les Images Extraites" */
+section.video-preview a {
+    display: inline-block;
+    background-color: #2c3e50;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+    padding: 12px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    text-align: center;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+section.video-preview a:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+    }
