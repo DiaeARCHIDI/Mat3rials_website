@@ -4,45 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Vidéo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
   <!-- Barre de navigation -->
-  <nav class="top-nav">
-    <div class="nav-links">
-      <a href="{{ url_for('home') }}">Accueil</a>
-      {% if current_user.is_authenticated %}
-        <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
-        {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
-          <a href="{{ url_for('admin_panel') }}" class="button">Panneau Admin</a>
-          <a href="{{ url_for('admin_users') }}" class="button">Gérer les Utilisateurs</a>
+  <nav class="navbar">
+    <div class="logo">Mat3rials</div>
+    <div class="nav-buttons">
+        <a href="{{ url_for('home') }}" class="button">Accueil</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
         {% endif %}
-        <a href="{{ url_for('logout') }}" class="button">Déconnexion</a>
-      {% else %}
-        <a href="{{ url_for('login') }}" class="button">Connexion</a>
-        <a href="{{ url_for('signup') }}" class="button">Inscription</a>
-      {% endif %}
+    </div>
+    <div class="profile-menu">
+        <button id="profile-btn"><i class="fas fa-user"></i></button>
+        <div id="dropdown" class="dropdown-content">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('logout') }}">Déconnexion</a>
+                {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+                    <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                    <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}">Connexion</a>
+                <a href="{{ url_for('signup') }}">Inscription</a>
+            {% endif %}
+        </div>
     </div>
   </nav>
 
-  <!-- En-tête principale -->
-  <header>
-    <h1>Upload Vidéo</h1>
-    <p>Choisissez une vidéo à télécharger et à analyser.</p>
-  </header>
-
   <main>
-    <!-- Affichage des messages flash -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul class="flashes">
-          {% for category, message in messages %}
-            <li class="flash-{{ category }}">{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
-
     <!-- Formulaire d'upload -->
     <div class="form-container">
       <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound()">
@@ -78,6 +70,16 @@
     function playSound() {
       document.getElementById('upload-sound').play();
     }
+
+    // Gestion de l'affichage du menu profil
+    document.getElementById('profile-btn').addEventListener('click', function() {
+      document.querySelector('.profile-menu').classList.toggle('active');
+    });
   </script>
+
+  <!-- Pied de page -->
+  <footer>
+    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+  </footer>
 </body>
 </html>
