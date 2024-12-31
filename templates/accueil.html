@@ -51,26 +51,9 @@
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
-    <!-- Script pour le menu déroulant -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const profileBtn = document.getElementById('profile-btn');
-            const dropdown = document.getElementById('dropdown');
-
-            // Toggle the dropdown visibility on button click
-            profileBtn.addEventListener('click', () => {
-                // Affichage de l'alerte pour vérifier que l'événement fonctionne
-                alert('Bouton cliqué !');
-
-                dropdown.classList.toggle('show');
-            });
-
-            // Close the dropdown if clicked outside
-            window.addEventListener('click', (event) => {
-                if (!profileBtn.contains(event.target) && !dropdown.contains(event.target)) {
-                    dropdown.classList.remove('show');
-                }
-            });
+        document.getElementById('profile-btn').addEventListener('click', function() {
+            document.querySelector('.profile-menu').classList.toggle('active');
         });
     </script>
 
