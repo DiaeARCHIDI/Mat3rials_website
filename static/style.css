@@ -102,6 +102,28 @@ body {
     cursor: pointer;
 }
 
+.navbar .menu {
+    display: flex;
+    gap: 20px;
+}
+
+.navbar .menu a {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 30px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.navbar .menu a:hover {
+    background-color: #34495e;
+    transform: scale(1.1);
+}
+
+.navbar .menu i {
+    margin-right: 8px;
+}
 
 .navbar .login-container {
     background-color: transparent;
@@ -125,7 +147,7 @@ body {
     padding: 60px 20px;
     text-align: center;
     color: white;
-    height: 70vh; /* Occupation complète de la hauteur de la fenêtre */
+    height: 70vh;; /* Occupation complète de la hauteur de la fenêtre */
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -155,6 +177,7 @@ body {
     background-color: #a1a3a9;
     transform: scale(1.1);
 }
+
 
 /* Section "À propos" */
 .about-section {

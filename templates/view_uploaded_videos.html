@@ -98,11 +98,26 @@
 
     function sortVideos(sortBy) {
       const videos = Array.from(videoList.children);
+
       videos.sort((a, b) => {
         const titleA = a.querySelector('h3').textContent.toLowerCase();
         const titleB = b.querySelector('h3').textContent.toLowerCase();
-        const dateA = new Date(a.querySelector('p').textContent.split(':')[1].trim());
-        const dateB = new Date(b.querySelector('p').textContent.split(':')[1].trim());
+
+        const dateA = new Date(
+          a.querySelector('p').textContent
+            .match(/(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})/)[0]
+            .split('/')
+            .reverse()
+            .join('-')
+        );
+
+        const dateB = new Date(
+          b.querySelector('p').textContent
+            .match(/(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})/)[0]
+            .split('/')
+            .reverse()
+            .join('-')
+        );
 
         if (sortBy === 'name_asc') {
           return titleA.localeCompare(titleB);
@@ -113,11 +128,12 @@
         } else if (sortBy === 'date_desc') {
           return dateB - dateA;
         }
-      });
+    });
 
-      // Réorganiser les vidéos
-      videos.forEach(video => videoList.appendChild(video));
-    }
+    // Réorganiser les vidéos
+    videos.forEach(video => videoList.appendChild(video));
+  }
+
 
     function filterVideos(query) {
       const videos = Array.from(videoList.children);
