@@ -1,72 +1,78 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mon Site Basique</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mat3rials</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <!-- En-tête -->
-  <header>
-    <h1>Bienvenue sur Mon Site</h1>
-    <p>Ceci est une page web simple.</p>
-  </header>
-
-  <!-- Section à propos -->
-  <main>
-    <section>
-      <h2>À propos</h2>
-      <p>Cette section contient des informations de base sur le site.</p>
-    </section>
-
-    <!-- Message interactif -->
-    <button onclick="afficherMessage()">Cliquez ici</button>
-    <p id="message"></p>
-
-    <!-- Liens de navigation -->
-    <nav>
-      {% if current_user.is_authenticated %}
-        <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
-        <a href="{{ url_for('view_uploaded_videos') }}">Voir mes vidéos</a>
-      {% else %}
-        <a href="{{ url_for('login') }}">Se connecter</a>
-        <a href="{{ url_for('signup') }}">S'inscrire</a>
-      {% endif %}
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <div class="logo">Mat3rials</div>
+        <div class="nav-buttons">
+            <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
+        </div>
+        <div class="profile-menu">
+            <button id="profile-btn"><i class="fas fa-user"></i></button>
+            <div id="dropdown" class="dropdown-content">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}">Déconnexion</a>
+                    {% if is_super_admin %}
+                        <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                        <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}">Connexion</a>
+                    <a href="{{ url_for('signup') }}">Inscription</a>
+                {% endif %}
+            </div>
+        </div>
     </nav>
 
-    <!-- Affichage de la vidéo téléchargée si disponible -->
-    {% if video_url %}
-      <section>
-        <h2>Vidéo Téléchargée</h2>
-        <video width="320" height="240" controls>
-          <source src="{{ video_url }}" type="video/mp4">
-          Votre navigateur ne supporte pas la lecture de vidéos.
-        </video>
-      </section>
-    {% else %}
-      <p>Aucune vidéo n'a été téléchargée.</p>
-    {% endif %}
+    <!-- Conteneur principal avec image de fond et texte centré -->
+    <div class="header-container">
+        <h1>Explorez le futur du recyclage des matériaux</h1>
+        <button onclick="location.href='#about'">Explorer</button>
+    </div>
 
-    <!-- Liste des vidéos téléchargées pour un utilisateur connecté -->
-    {% if current_user.is_authenticated %}
-      <div class="video-section">
-        <h2>Mes vidéos téléchargées</h2>
-        <ul>
-          {% for video in videos %}
-            <li>
-              <a href="{{ url_for('static', filename='uploads/' + video.video_path.split('static/')[1]) }}" target="_blank">
-                {{ video.title }}
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
+    <!-- Section "À propos" -->
+    <div id="about" class="about-section">
+        <div class="about-text">
+            <h1>À propos</h1>
+            <p>Bienvenue sur notre plateforme innovante dédiée à la détection de quantités de matériaux à partir de la reconstruction 3D des images extraites. Notre technologie permet de mesurer précisément la quantité de matériaux présents dans un espace, en utilisant des modèles 3D créés à partir d'images capturées. Ce processus révolutionnaire contribue activement à l'économie circulaire en facilitant le suivi, la réutilisation et le recyclage des matériaux.</p>
+        </div>
+    </div>
 
-  </main>
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
 
-  <!-- Script pour message interactif -->
-  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <!-- Script pour le menu déroulant -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const profileBtn = document.getElementById('profile-btn');
+            const dropdown = document.getElementById('dropdown');
+
+            // Toggle the dropdown visibility on button click
+            profileBtn.addEventListener('click', () => {
+                // Affichage de l'alerte pour vérifier que l'événement fonctionne
+                alert('Bouton cliqué !');
+
+                dropdown.classList.toggle('show');
+            });
+
+            // Close the dropdown if clicked outside
+            window.addEventListener('click', (event) => {
+                if (!profileBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+    </script>
+
 </body>
 </html>

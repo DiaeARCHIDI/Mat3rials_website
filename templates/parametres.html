@@ -39,13 +39,13 @@
 </head>
 <body>
     <h1>Paramètres pour la Composition du Plafond</h1>
-    <form id="parametresForm" action="composition.html" method="POST">
+    <form id="parametresForm" action="{{ url_for('parametres', video_id=video.id) }}" method="POST">
         <!-- Épaisseur -->
         <div class="form-group">
             <label for="epaisseur">Épaisseur (mm) :</label>
             <input type="number" id="epaisseur" name="epaisseur" min="10" max="500" required>
         </div>
-
+    
         <!-- Type d'isolant -->
         <div class="form-group">
             <label for="isolant">Type d'isolant :</label>
@@ -56,7 +56,7 @@
                 <option value="aucun">Aucun</option>
             </select>
         </div>
-
+    
         <!-- Isolation acoustique -->
         <div class="form-group">
             <label for="isolationAcoustique">Isolation acoustique :</label>
@@ -66,7 +66,7 @@
                 <option value="forte">Forte</option>
             </select>
         </div>
-
+    
         <!-- Texture visuelle -->
         <div class="form-group">
             <label for="texture">Texture visuelle :</label>
@@ -77,7 +77,7 @@
                 <option value="mixte">Mixte</option>
             </select>
         </div>
-
+    
         <!-- Couleur dominante -->
         <div class="form-group">
             <label for="couleur">Couleur dominante :</label>
@@ -89,15 +89,17 @@
                 <option value="aucune">Aucune couleur spécifique</option>
             </select>
         </div>
-
-        <!-- Nombre d'images extraites -->
+    
+        <!-- Nombre d'images extraites 
         <div class="form-group">
             <label for="nombreImages">Nombre d'images extraites :</label>
             <input type="number" id="nombreImages" name="nombreImages" min="1" max="20" value="10" required>
-        </div>
-
-        <!-- Bouton de soumission -->
-        <button type="submit">Calculer la Composition</button>
+        </div> -->
+    
+        <!-- Bouton soumettre -->
+        <button type="submit">Enregistrer et afficher la composition</button>
     </form>
+
+    
 </body>
 </html>

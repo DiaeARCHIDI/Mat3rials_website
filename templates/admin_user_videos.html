@@ -13,7 +13,7 @@
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
         <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
-        {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+        {% if is_superadmin %}
           <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
           <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
         {% endif %}
@@ -44,9 +44,11 @@
               Votre navigateur ne supporte pas la lecture de vidéos.
             </video>
             <!-- Lien pour supprimer la vidéo -->
-            {% if current_user.admin and current_user.admin.role == 'SuperAdmin' or video.author_id == current_user.id %}   
+            {% if is_superadmin or video.author_id == current_user.id %}
+            <!-- Bouton de suppression -->
+             
             <form action="{{ url_for('delete_video_by_admin', video_id=video.id) }}" method="POST">
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette vidéo ?')">Supprimer</button>
+              <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette vidéo ?')">Supprimer</button>
             </form>
             {% endif %}
             <br>

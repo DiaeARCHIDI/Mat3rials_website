@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconstruction 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <h1>Reconstruction 3D de l'image</h1>
+
+    <p>Visualisez et manipulez la reconstruction 3D de l'image ci-dessous :</p>
+    <div id="3d-viewer" style="width: 800px; height: 600px; border: 1px solid black;"></div>
+
+    <div>
+        <h3>Contrôles de l'animation</h3>
+        <label for="rotationSpeedX">Vitesse de rotation X :</label>
+        <input type="number" id="rotationSpeedX" value="0.005" step="0.001">
+
+        <label for="rotationSpeedY">Vitesse de rotation Y :</label>
+        <input type="number" id="rotationSpeedY" value="0.005" step="0.001">
+
+        <button id="toggleAnimation">Pause/Play</button>
+    </div>
+
+    <div>
+        <h3>Personnalisation</h3>
+        <label for="zoom">Zoom :</label>
+        <input type="range" id="zoom" min="100" max="1000" value="500" step="10">
+
+        <label for="pointColor">Couleur des points :</label>
+        <input type="color" id="pointColor" value="#00ff00">
+
+        <label for="backgroundColor">Couleur de fond :</label>
+        <input type="color" id="backgroundColor" value="#000000">
+
+        <label for="pointSize">Taille des points :</label>
+        <input type="range" id="pointSize" min="0.01" max="1" value="0.1" step="0.01">
+        <span id="pointSizeValue">0.1</span>
+    </div>
+
+    <div>
+        <h3>Animation automatique</h3>
+        <button id="rotateX">Tourner sur X</button>
+        <button id="rotateY">Tourner sur Y</button>
+        <button id="stopRotation">Arrêter Rotation</button>
+        <button id="resetView">Recentrer la vue</button>
+    </div>
+
+
+    <script>
+        // Créer la scène, la caméra et le rendu
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(75, 800 / 600, 0.1, 1000);
+        var renderer = new THREE.WebGLRenderer();
+        renderer.setSize(800, 600);
+        document.getElementById('3d-viewer').appendChild(renderer.domElement);
+
+        // Variables globales
+        var isAnimating = true;
+        var rotationSpeedX = 0.005;
+        var rotationSpeedY = 0.005;
+        var rotateX = false;
+        var rotateY = false;
+        var points;  // Points de la scène
+        var geometry;  // Géométrie des points
+        var material;  // Matériel des points
+
+        // Manipulation avec la souris
+        var isDragging = false;
+        var previousMousePosition = { x: 0, y: 0 };
+
+        renderer.domElement.addEventListener('mousedown', function (event) {
+            isDragging = true;
+        });
+
+        renderer.domElement.addEventListener('mouseup', function () {
+            isDragging = false;
+        });
+
+        renderer.domElement.addEventListener('mousemove', function (event) {
+            if (isDragging) {
+                var deltaMove = {
+                    x: event.offsetX - previousMousePosition.x,
+                    y: event.offsetY - previousMousePosition.y
+                };
+
+                points.rotation.y += deltaMove.x * 0.01;
+                points.rotation.x += deltaMove.y * 0.01;
+            }
+
+            previousMousePosition = {
+                x: event.offsetX,
+                y: event.offsetY
+            };
+        });
+
+        // Charger les données du nuage de points à partir du fichier JSON
+        fetch("/static/points_3d.json")
+            .then(response => response.json())
+            .then(data => {
+                geometry = new THREE.BufferGeometry();
+                var vertices = new Float32Array(data.flat());
+                geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+
+                material = new THREE.PointsMaterial({
+                    color: 0x00ff00,
+                    size: 0.1,
+                    sizeAttenuation: true
+                });
+
+                points = new THREE.Points(geometry, material);
+                scene.add(points);
+
+                camera.position.z = 500;
+
+                function animate() {
+                    if (isAnimating) {
+                        points.rotation.x += rotationSpeedX;
+                        points.rotation.y += rotationSpeedY;
+                    }
+                    if (rotateX) points.rotation.x += 0.01;
+                    if (rotateY) points.rotation.y += 0.01;
+
+                    renderer.render(scene, camera);
+                    requestAnimationFrame(animate);
+                }
+                animate();
+
+                // Contrôles d'animation
+                document.getElementById('rotationSpeedX').addEventListener('input', function () {
+                    rotationSpeedX = parseFloat(this.value);
+                });
+                document.getElementById('rotationSpeedY').addEventListener('input', function () {
+                    rotationSpeedY = parseFloat(this.value);
+                });
+                document.getElementById('toggleAnimation').addEventListener('click', function () {
+                    isAnimating = !isAnimating;
+                });
+
+                // Personnalisation
+                document.getElementById('zoom').addEventListener('input', function () {
+                    camera.position.z = parseFloat(this.value);
+                });
+                document.getElementById('pointColor').addEventListener('input', function () {
+                    material.color.set(this.value);
+                });
+                document.getElementById('backgroundColor').addEventListener('input', function () {
+                    scene.background = new THREE.Color(this.value);
+                });
+
+                // Mise à jour de la taille des points
+                document.getElementById('pointSize').addEventListener('input', function () {
+                    material.size = parseFloat(this.value); // Modification : Ajuster la taille des points
+                    material.needsUpdate = true; // Modification : Forcer la mise à jour du matériau
+                    document.getElementById('pointSizeValue').textContent = this.value; // Modification : Mettre à jour l'affichage de la taille
+                });
+
+                // Animation automatique
+                document.getElementById('rotateX').addEventListener('click', function () {
+                    rotateX = true;
+                    rotateY = false;
+                });
+                document.getElementById('rotateY').addEventListener('click', function () {
+                    rotateX = false;
+                    rotateY = true;
+                });
+                document.getElementById('stopRotation').addEventListener('click', function () {
+                    rotateX = false;
+                    rotateY = false;
+                });
+                document.getElementById('resetView').addEventListener('click', function () {
+                    camera.position.set(0, 0, 500);
+                    points.rotation.set(0, 0, 0);
+                });
+
+                
+
+                
+            });
+    </script>
+</body>
+</html>

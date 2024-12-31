@@ -4,41 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>S'inscrire</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
 </head>
 <body>
-    <header>
+    <header class="navbar">
         <h1>Inscription</h1>
+        <p>Créez un compte pour accéder à votre espace</p>
     </header>
     
-    <main>
-        <form method="POST">
-            <label for="username">Identifiant :</label>
-            <input type="text" name="username" required>
-            <br>
-            <label for="password">Mot de passe :</label>
-            <input type="password" name="password" required>
-            <br>
-            <label for="confirm_password">Confirmer le mot de passe :</label>
-            <input type="password" name="confirm_password" required>
-            <br>
-            <p>Le mot de passe doit contenir au moins 8 caractères.</p>
-            <button type="submit">S'inscrire</button>
-        </form>
+    <main class="header-container">
+        <div class="signup-form">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="username">Identifiant :</label>
+                    <input type="text" name="username" id="username" required placeholder="Entrez votre identifiant" aria-label="Identifiant">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mot de passe :</label>
+                    <!-- Champ de mot de passe avec un événement onclick -->
+                    <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe" onclick="showPasswordHint()">
+                    <!-- Message qui s'affichera au clic -->
+                    <span id="password-hint" class="password-hint">Le mot de passe doit contenir au moins 8 caractères.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password">Confirmer le mot de passe :</label>
+                    <input type="password" name="confirm_password" id="confirm_password" required placeholder="Confirmez votre mot de passe" aria-label="Confirmer le mot de passe">
+                </div>
+                
+                <button type="submit">S'inscrire</button>
+            </form>
 
-        {% if error %}
-        <div class="error">
-            <p>{{ error }}</p>
+            {% if error %}
+            <div class="error-message">
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
         </div>
-        {% endif %}
-        
-        <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
     </main>
 
+    <!-- Pied de page -->
     <footer>
-        <p>© 2024 Mon Site</p>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
-
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <script>
+        function showPasswordHint() {
+            const hint = document.getElementById('password-hint');
+            hint.style.display = 'block'; // Afficher le message au clic
+        }
+    </script>
 </body>
 </html>

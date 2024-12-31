@@ -1,29 +1,33 @@
 def initialize_database():
-    from main import db, User, Admin, Video, Material, Composition
-    # Create all tables
+    from models import db, User, Admin, Video, Material, Composition, Parameters
+    
+    # Créer toutes les tables
     db.create_all()
 
-    # Create default users if they don't exist
-    if not User.query.filter_by(username='diae').first():
-        admin1 = User(username='diae', password='12345678')
-        db.session.add(admin1)
+    # Ajouter des matériaux par défaut si la table est vide
+    if not Material.query.first():
+        default_materials = ["Plâtre", "Béton", "Bois", "Métal", "Autres"]
+        for material_name in default_materials:
+            new_material = Material(name=material_name)
+            db.session.add(new_material)
         db.session.commit()
-        admin1_role = Admin(user_id=admin1.id, role='SuperAdmin')
-        db.session.add(admin1_role)
+        print("Materials initialized with default data.")
+        
+    # Créer des utilisateurs par défaut s'ils n'existent pas
+    if not User.query.filter_by(username='diae').first():
+        #user1 = User.create_user(username='diae', password='12345678')  # Crée un utilisateur
+        admin1 = Admin.create_admin(username='diae', password='12345678')  # Crée un admin associé à cet utilisateur
+        print(f"SuperAdmin 'diae' created with role: {admin1.role}")
 
     if not User.query.filter_by(username='meryem').first():
-        admin2 = User(username='meryem', password='12345678')
-        db.session.add(admin2)
-        db.session.commit()
-        admin2_role = Admin(user_id=admin2.id, role='SuperAdmin')
-        db.session.add(admin2_role)
+        #user2 = User.create_user(username='meryem', password='12345678')  # Crée un utilisateur
+        admin2 = Admin.create_admin(username='meryem', password='12345678')  # Crée un admin associé à cet utilisateur
+        print(f"SuperAdmin 'meryem' created with role: {admin2.role}")
 
     if not User.query.filter_by(username='fatima-zahrae').first():
-        admin3 = User(username='fatima-zahrae', password='12345678')
-        db.session.add(admin3)
-        db.session.commit()
-        admin3_role = Admin(user_id=admin3.id, role='SuperAdmin')
-        db.session.add(admin3_role)
+        #user3 = User.create_user(username='fatima-zahrae', password='12345678')  # Crée un utilisateur
+        admin3 = Admin.create_admin(username='fatima-zahrae', password='12345678')  # Crée un admin associé à cet utilisateur
+        print(f"SuperAdmin 'fatima-zahrae' created with role: {admin3.role}")
 
     db.session.commit()
     print("Database initialized with default data.")
