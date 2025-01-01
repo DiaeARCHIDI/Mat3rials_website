@@ -1,163 +1,123 @@
-<!--
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Images Extraites</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-</head>
-<body>-->
-  <!-- Barre de navigation -->
-<!--  <nav class="navbar">
-    <div class="nav-links">
-        <a href="{{ url_for('index') }}">Accueil</a>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
-            <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
-    -->
-            <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
-  <!--          {% if is_super_admin %}
-                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
-                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
-            {% endif %}
-
-            <a href="{{ url_for('logout') }}">Déconnexion</a>
-        {% else %}
-            <a href="{{ url_for('login') }}">Connexion</a>
-            <a href="{{ url_for('signup') }}">Inscription</a>
-        {% endif %}
-    </div>
-  </nav>
-
-  
--->
-  <!-- En-tête principale --><!--
-  <header>
-    <h1>Images Extraites</h1>
-    <p>Voici les images extraites de votre vidéo : <strong>{{ video_title }}</strong>.</p>
-  </header>
-
-  <main>-->
-    <!-- Affichage des messages flash -->
- <!--    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="flash-messages">
-          <ul>
-            {% for message in messages %}
-              <li>{{ message }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-    {% endwith %}-->
-
-    <!-- Galerie d'images extraites -->
- <!--    {% if image_urls %}
-      <section>
-        <h2>Galerie d'Images</h2>
-        <div class="image-gallery">
-          {% for image_url in image_urls %}
-            <div class="image-card">
-              <img src="{{ image_url }}" alt="Image extraite" />
-            </div>
-          {% endfor %}
-        </div>
-      </section>
-    {% else %}
-      <p>Aucune image n'a pu être extraite de cette vidéo.</p>
-    {% endif %}-->
-
-    <!-- Lien pour retourner à la liste des vidéos -->
-  <!--   <footer>
-      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Retour à Mes Vidéos</a>
-    </footer>
-  </main>-->
-
-  <!-- JavaScript -->
- <!--  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
-
-</html>-->
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Images Extraites</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    /* Style pour la galerie d'images */
+    .image-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .image-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .image-card img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+
+    .image-card input[type="radio"] {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        border: 2px solid #34495e;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    button.button {
+        display: block;
+        margin: 30px auto;
+        padding: 12px 20px;
+        background-color: #34495e;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        transition: background-color 0.3s ease;
+    }
+
+    button.button:hover {
+        background-color: #2c3e50;
+    }
+  </style>
 </head>
 <body>
   <!-- Barre de navigation -->
   <nav class="navbar">
-    <div class="nav-links">
-        <a href="{{ url_for('home') }}">Accueil</a>
+    <div class="logo">Mat3rials</div>
+    <div class="nav-buttons">
+      <a href="{{ url_for('home') }}" class="button">Accueil</a>
+      {% if current_user.is_authenticated %}
+          <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+          <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+      {% endif %}
+    </div>
+    <div class="profile-menu">
+      <button id="profile-btn"><i class="fas fa-user"></i></button>
+      <div id="dropdown" class="dropdown-content">
         {% if current_user.is_authenticated %}
-            <a href="{{ url_for('upload') }}">Uploader une Vidéo</a>
-            <a href="{{ url_for('view_uploaded_videos') }}">Mes Vidéos</a>
-
-            <!-- Lien vers le Panneau Admin visible uniquement pour les SuperAdmins -->
-            {% if is_super_admin %}
-                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
-                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
-            {% endif %}
-
-            <a href="{{ url_for('logout') }}">Déconnexion</a>
+          <a href="{{ url_for('logout') }}">Déconnexion</a>
+          {% if is_super_admin %}
+            <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+            <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+          {% endif %}
         {% else %}
-            <a href="{{ url_for('login') }}">Connexion</a>
-            <a href="{{ url_for('signup') }}">Inscription</a>
+          <a href="{{ url_for('login') }}">Connexion</a>
+          <a href="{{ url_for('signup') }}">Inscription</a>
         {% endif %}
+      </div>
     </div>
   </nav>
 
-  <!-- En-tête principale -->
-  <header>
-    <h1>Images Extraites</h1>
-    <p>Voici les images extraites de votre vidéo : <strong>{{ video_title }}</strong>.</p>
-  </header>
-
   <main>
-    <!-- Affichage des messages flash -->
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="flash-messages">
-          <ul>
-            {% for message in messages %}
-              <li>{{ message }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-    {% endwith %}
-
     <!-- Galerie d'images extraites -->
     {% if image_urls %}
       <section>
-        <h2>Galerie d'Images</h2>
-        <div class="image-gallery">
-          <form action="{{ url_for('reconstruction_3d') }}" method="POST">
+        <h2>Galerie des Images extraites de la vidéo : <strong>{{ video_title }}</strong> </h2>
+        <form action="{{ url_for('reconstruction_3d') }}" method="POST">
+          <button type="submit" class="button">Sélectionner une image pour accéder à la reconstruction 3D</button>
+          <div class="image-gallery">
             {% for image_url in image_urls %}
               <div class="image-card">
                 <img src="{{ image_url }}" alt="Image extraite" />
                 <input type="radio" name="selected_image" value="{{ image_url }}" required>
               </div>
             {% endfor %}
-            <button type="submit" class="button">Utiliser l'image sélectionnée pour la reconstruction 3D</button>
-          </form>
-        </div>
+          </div>
+        </form>
       </section>
     {% else %}
       <p>Aucune image n'a pu être extraite de cette vidéo.</p>
     {% endif %}
-
-    <!-- Lien pour retourner à la liste des vidéos -->
-    <footer>
-      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Retour à Mes Vidéos</a>
-    </footer>
   </main>
 
-  <!-- JavaScript -->
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <!-- Pied de page -->
+  <footer>
+    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+      document.getElementById('profile-btn').addEventListener('click', function() {
+          document.querySelector('.profile-menu').classList.toggle('active');
+      });
+  </script>
 </body>
 </html>

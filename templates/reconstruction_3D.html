@@ -5,46 +5,124 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reconstruction 3D</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <style>
+        /* Mise en page des contrôles à côté du conteneur 3D */
+        .container {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        #3d-viewer {
+            width: 80%; /* Largeur du conteneur 3D */
+            height: 600px;
+            border: 1px solid black;
+            margin-right: 5px; /* Espacement entre le conteneur 3D et les contrôles */
+        }
+
+        .controls-container {
+            width: 20%; /* Largeur des contrôles */
+            margin-left: 60px;
+            display: flex;
+            flex-direction: column; /* Alignement vertical des contrôles */
+        }
+
+        .controls-container > div {
+            margin-bottom: 20px; /* Espacement entre les groupes de contrôles */
+        }
+
+        /* Espacement entre les éléments */
+        h3 {
+            margin-top: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input[type="number"],
+        input[type="range"],
+        input[type="color"] {
+            width: 80%;
+        }
+
+        button {
+            margin-top: 10px;
+        }
+    </style>
 </head>
 <body>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <div class="logo">Mat3rials</div>
+        <div class="nav-buttons">
+        <a href="{{ url_for('home') }}" class="button">Accueil</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+            <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+        {% endif %}
+        </div>
+        <div class="profile-menu">
+        <button id="profile-btn"><i class="fas fa-user"></i></button>
+        <div id="dropdown" class="dropdown-content">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('logout') }}">Déconnexion</a>
+            {% if is_super_admin %}
+                <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('login') }}">Connexion</a>
+            <a href="{{ url_for('signup') }}">Inscription</a>
+            {% endif %}
+        </div>
+        </div>
+    </nav>
+
     <h1>Reconstruction 3D de l'image</h1>
 
     <p>Visualisez et manipulez la reconstruction 3D de l'image ci-dessous :</p>
-    <div id="3d-viewer" style="width: 800px; height: 600px; border: 1px solid black;"></div>
+    
+    <div class="container">
+        <div id="3d-viewer"></div>
+        
+        <div class="controls-container">
+            <div>
+                <h3>Contrôles de l'animation</h3>
+                <label for="rotationSpeedX">Vitesse de rotation X :</label>
+                <input type="number" id="rotationSpeedX" value="0.005" step="0.001">
 
-    <div>
-        <h3>Contrôles de l'animation</h3>
-        <label for="rotationSpeedX">Vitesse de rotation X :</label>
-        <input type="number" id="rotationSpeedX" value="0.005" step="0.001">
+                <label for="rotationSpeedY">Vitesse de rotation Y :</label>
+                <input type="number" id="rotationSpeedY" value="0.005" step="0.001">
 
-        <label for="rotationSpeedY">Vitesse de rotation Y :</label>
-        <input type="number" id="rotationSpeedY" value="0.005" step="0.001">
+                <button id="toggleAnimation">Pause/Play</button>
+            </div>
 
-        <button id="toggleAnimation">Pause/Play</button>
-    </div>
+            <div>
+                <h3>Personnalisation</h3>
+                <label for="zoom">Zoom :</label>
+                <input type="range" id="zoom" min="100" max="1000" value="500" step="10">
 
-    <div>
-        <h3>Personnalisation</h3>
-        <label for="zoom">Zoom :</label>
-        <input type="range" id="zoom" min="100" max="1000" value="500" step="10">
+                <label for="pointColor">Couleur des points :</label>
+                <input type="color" id="pointColor" value="#00ff00">
 
-        <label for="pointColor">Couleur des points :</label>
-        <input type="color" id="pointColor" value="#00ff00">
+                <label for="backgroundColor">Couleur de fond :</label>
+                <input type="color" id="backgroundColor" value="#000000">
 
-        <label for="backgroundColor">Couleur de fond :</label>
-        <input type="color" id="backgroundColor" value="#000000">
-
-        <label for="pointSize">Taille des points :</label>
-        <input type="range" id="pointSize" min="0.01" max="1" value="0.1" step="0.01">
-        <span id="pointSizeValue">0.1</span>
-    </div>
-
-    <div>
-        <h3>Animation automatique</h3>
-        <button id="rotateX">Tourner sur X</button>
-        <button id="rotateY">Tourner sur Y</button>
-        <button id="stopRotation">Arrêter Rotation</button>
-        <button id="resetView">Recentrer la vue</button>
+                <label for="pointSize">Taille des points :</label>
+                <input type="range" id="pointSize" min="0.01" max="1" value="0.1" step="0.01">
+                <span id="pointSizeValue">0.1</span>
+            </div>
+            <div>
+                <h3>Animation automatique</h3>
+                <button id="rotateX">Tourner sur X</button>
+                <button id="rotateY">Tourner sur Y</button>
+                <button id="stopRotation">Arrêter Rotation</button>
+                <button id="resetView">Recentrer la vue</button>
+            </div>
+        </div>
     </div>
 
 
@@ -173,11 +251,20 @@
                     camera.position.set(0, 0, 500);
                     points.rotation.set(0, 0, 0);
                 });
-
-                
-
-                
             });
     </script>
+    
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        document.getElementById('profile-btn').addEventListener('click', function() {
+            document.querySelector('.profile-menu').classList.toggle('active');
+        });
+    </script>
+
 </body>
 </html>
+
