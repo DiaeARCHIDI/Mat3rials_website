@@ -1,44 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Paramètres de Composition du Plafond</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        h1 {
-            color: #333;
-        }
+        /* Styles pour le formulaire */
         form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            max-width: 500px;
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-        label {
-            font-weight: bold;
-        }
+
         .form-group {
             margin-bottom: 15px;
         }
-        button {
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button[type="submit"] {
+            display: block;
+            width: 50%;
+            margin: 20px auto;
             padding: 10px;
-            background-color: #007BFF;
+            font-size: 16px;
             color: white;
+            background-color: #34495e;
             border: none;
             border-radius: 5px;
             cursor: pointer;
         }
-        button:hover {
-            background-color: #0056b3;
+
+        button[type="submit"]:hover {
+            background-color: #34495e;
         }
     </style>
+
 </head>
 <body>
-    <h1>Paramètres pour la Composition du Plafond</h1>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <div class="logo">Mat3rials</div>
+        <div class="nav-buttons">
+            <a href="{{ url_for('home') }}" class="button">Accueil</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+            {% endif %}
+        </div>
+        <div class="profile-menu">
+            <button id="profile-btn"><i class="fas fa-user"></i></button>
+            <div id="dropdown" class="dropdown-content">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}">Déconnexion</a>
+                    {% if is_super_admin %}
+                        <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                        <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}">Connexion</a>
+                    <a href="{{ url_for('signup') }}">Inscription</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
     <form id="parametresForm" action="{{ url_for('parametres', video_id=video.id) }}" method="POST">
         <!-- Épaisseur -->
         <div class="form-group">
@@ -100,6 +145,17 @@
         <button type="submit">Enregistrer et afficher la composition</button>
     </form>
 
+    <!-- JavaScript -->
+    <script>
+        // Gestion de l'affichage du menu profil
+        document.getElementById('profile-btn').addEventListener('click', function() {
+        document.querySelector('.profile-menu').classList.toggle('active');
+        });
+    </script>
     
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
 </body>
 </html>

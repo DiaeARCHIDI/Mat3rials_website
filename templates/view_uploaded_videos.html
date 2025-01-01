@@ -61,7 +61,7 @@
 
             <div class="video-actions">
               <a href="{{ url_for('view_images', video_id=video.id) }}" class="button">Voir les Images Extraites</a>
-              <a href="{{ url_for('parametres', video_id=video.id) }}">Configurer les paramètres</a>
+              <a href="{{ url_for('parametres', video_id=video.id) }}" class="button" >Configurer les paramètres</a>
               <form action="{{ url_for('delete_video', video_id=video.id) }}" method="post" class="delete-form">
                 <button type="submit" class="button delete">Supprimer</button>
               </form>
@@ -128,11 +128,12 @@
         } else if (sortBy === 'date_desc') {
           return dateB - dateA;
         }
-    });
+      });
 
-    // Réorganiser les vidéos
-    videos.forEach(video => videoList.appendChild(video));
-  }
+      // Réorganiser les vidéos
+      videos.forEach(video => videoList.appendChild(video));
+    }
+
 
 
     function filterVideos(query) {
