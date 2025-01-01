@@ -13,7 +13,9 @@ image = cv2.resize(image, (256, 256))
 # Générer les coordonnées 3D (X, Y, Z)
 h, w, _ = image.shape
 x, y = np.meshgrid(np.arange(w), np.arange(h))
-z = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY).astype(float)  # Profondeur à partir des niveaux de gris
+z = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY).astype(
+    float
+)  # Profondeur à partir des niveaux de gris
 
 # Normaliser Z pour qu'il ne soit pas trop grand
 z = z / 255.0 * 10  # Ajuster l'échelle de profondeur

@@ -41,7 +41,7 @@
         {% for admin in superadmins %}
           <li>
             <strong>Nom d'utilisateur :</strong> {{ admin.username }}<br>
-            <strong>Date de création :</strong> {{ admin.admin.created_at.strftime('%d/%m/%Y %H:%M') }}
+            <strong>Date de création :</strong> {{ admin.created_at.strftime('%d/%m/%Y %H:%M') }}
             {% if admin.id != current_user.id %}
               <!-- Bouton de suppression pour les autres admins -->
               <form action="{{ url_for('delete_superadmin', user_id=admin.id) }}" method="POST" style="display:inline;">

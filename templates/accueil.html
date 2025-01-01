@@ -20,7 +20,7 @@
             <div id="dropdown" class="dropdown-content">
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('logout') }}">Déconnexion</a>
-                    {% if current_user.admin and current_user.admin.role == 'SuperAdmin' %}
+                    {% if is_super_admin %}
                         <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
                         <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
                     {% endif %}

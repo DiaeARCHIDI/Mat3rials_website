@@ -1,28 +1,54 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compositions de la Vidéo</title>
+    <title>Composition Calculée</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 15px;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
 <body>
-    <h1>Compositions de la Vidéo : {{ video.title }}</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>Matériau</th>
-                <th>Pourcentage</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for composition in compositions %}
-            <tr>
-                <td>{{ composition.material.name }}</td>
-                <td>{{ composition.quantity }}%</td>
-            </tr>
+    <h1>Composition Calculée</h1>
+    <h2>Vidéo : {{ video.title }}</h2>
+
+    {% if composition %}
+        <ul>
+            {% for item in composition %}
+                <li>{{ item.material.name }} : {{ item.quantity }}%</li>
             {% endfor %}
-        </tbody>
-    </table>
-    <a href="{{ url_for('view_uploaded_videos') }}">Retour à mes vidéos</a>
+        </ul>
+    {% else %}
+        <p>Aucune composition disponible pour cette vidéo et ces paramètres.</p>
+    {% endif %}
+
+
+
+    <a href="{{ url_for('view_uploaded_videos') }}" class="btn">Retour à Mes Vidéos</a>
 </body>
 </html>
