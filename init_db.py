@@ -1,4 +1,12 @@
 def initialize_database():
+    """
+    Initialise la base de données en créant les tables nécessaires et en ajoutant des données par défaut.
+        
+    Résultat :
+    - Crée toutes les tables de la base de données.
+    - Ajoute des matériaux par défaut dans la table `Material` si elle est vide.
+    - Crée des utilisateurs avec le rôle "SuperAdmin" si les utilisateurs par défaut n'existent pas.
+    """
     from models import db, User, Admin, Video, Material, Composition, Parameters
     
     # Créer toutes les tables
