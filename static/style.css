@@ -1,3 +1,4 @@
+
 /* Style global */
 body {
     font-family: 'Roboto', sans-serif;
@@ -586,5 +587,107 @@ section.video-preview a {
 section.video-preview a:hover {
     background-color: #34495e;
     transform: scale(1.1);
+    }
+
+/* Section FAQ */
+.faq-section {
+    margin: 50px 0;
+    padding: 20px;
+    background-color: #f9f9f9;
 }
 
+.faq-title h2 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.faq-item {
+    margin-bottom: 15px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    transition: all 0.3s ease; 
+}
+
+.faq-question {
+    width: 100%;
+    padding: 15px;
+    background-color: #f1f1f1;
+    color: black;
+    text-align: left;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.faq-question i {
+    font-size: 16px;
+}
+
+.faq-answer {
+    display: none;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border-left: 2px solid #ccc;
+    margin-top: 5px;
+    border-radius: 5px;
+}
+
+.faq-item.active .faq-answer {
+    display: block;
+}
+
+.faq-item.active {
+    background-color: #e9f7ff; /* Change la couleur de fond du rectangle quand la réponse est affichée */
+}
+
+.faq-item.active .faq-question {
+    background-color: #d1e7ff; /* Change la couleur du fond de la question lorsqu'elle est active */
+}
+
+.faq-item:last-child {
+    margin-bottom: 0;
+}
+
+/* Transitions et animation des icônes */
+.faq-question i {
+    transition: transform 0.3s ease;
+}
+
+.faq-item.active .faq-question i {
+    transform: rotate(180deg);
+}
+
+/* Style de survol des boutons de navigation */
+.nav-buttons .button {
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background-color: #34495e;
+    margin-left: 15px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.faq-answer {
+    display: none;
+    padding: 10px;
+    transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+    max-height: 0;
+    overflow: hidden;
+}
+
+.faq-item.active .faq-answer {
+    display: block;
+    max-height: 1000px; 
+    padding: 10px;
+}
+
+.nav-buttons .button:hover {
+    background-color: #a993b3a3;
+    transform: scale(1.1);
+}
