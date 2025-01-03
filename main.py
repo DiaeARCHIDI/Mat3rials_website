@@ -53,6 +53,13 @@ with app.app_context():
 
 @login_manager.user_loader
 def load_user(user_id):
+    """
+    Charge un utilisateur depuis son identifiant unique.
+
+    - user_id : Identifiant (int ou convertible en int).
+    - Retourne l'objet `User` correspondant ou `None` si l'ID est invalide ou inexistant.
+    - Vérifie la validité de l'ID et gère les exceptions (`ValueError`, `TypeError`).
+    """
     try:
         user_id = int(user_id)
     except (ValueError, TypeError):
@@ -63,11 +70,33 @@ def load_user(user_id):
 # Routes
 @app.route("/")
 def index():
+    """
+    Rend la page d'accueil.
+    """
     return render_template("index.html")
+#####
+@app.route("/get_faq", methods=["GET"])
+def get_faq():
+    """
+    Retourne une liste FAQ sous forme de JSON.
 
-
+    - Crée une liste d'éléments FAQ (actuellement vide).
+    - Retourne le résultat au format JSON avec `jsonify`.
+    """
+    faq_items = [
+        {}
+    ]
+    return jsonify(faq_items)
+#####
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    """
+    Gère la connexion d'un utilisateur via un formulaire.
+
+    - Récupère `username` et `password` en POST et vérifie les identifiants.
+    - Si validé, l'utilisateur est connecté et redirigé. Sinon, un message d'erreur est affiché.
+    - En cas d'exception (problème de base de données), un message générique peut être montré.
+    """
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
@@ -81,8 +110,17 @@ def login():
     return render_template("login.html")
 
 
+
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
+    """
+    Gère l'inscription d'un nouvel utilisateur via un formulaire.
+
+    - Vérifie la disponibilité de l'identifiant, la correspondance des mots de passe et leur longueur.
+    - Si valide, crée un nouvel utilisateur et redirige vers la page de connexion.
+    - Affiche des messages d'erreur pour les cas invalides (identifiant existant, mots de passe non correspondants, ou trop court).
+    - En cas d'exception (erreur lors de la création de l'utilisateur), un message générique peut être affiché.
+    """
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
@@ -106,6 +144,13 @@ def signup():
 @app.route("/admin_panel")
 @login_required
 def admin_panel():
+    """
+    Affiche le panneau d'administration pour les SuperAdmins.
+
+    - Vérifie si l'utilisateur connecté est un SuperAdmin.
+    - Si l'utilisateur n'a pas le rôle "SuperAdmin", l'accès est refusé et une redirection vers la page d'accueil se produit.
+    - Récupère tous les administrateurs avec le rôle "SuperAdmin" et les passe au modèle `admin_panel.html`.
+    """
     # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
@@ -121,6 +166,15 @@ def admin_panel():
 @app.route("/add_superadmin", methods=["POST"])
 @login_required
 def add_superadmin():
+    """
+    Permet à un SuperAdmin d'ajouter un nouvel administrateur.
+
+    - Vérifie si l'utilisateur connecté est un SuperAdmin.
+    - Si l'utilisateur n'est pas SuperAdmin, l'accès est refusé et une redirection vers la page d'accueil a lieu.
+    - Vérifie que le nom d'utilisateur n'existe pas déjà dans la base de données avant de créer un nouvel administrateur.
+    - Si l'utilisateur existe, affiche un message d'erreur et redirige vers le panneau d'administration.
+    - Si valide, crée un nouvel administrateur et redirige vers le panneau d'administration avec un message de succès.
+    """
     # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
@@ -144,6 +198,17 @@ def add_superadmin():
 @app.route("/delete_superadmin/<int:user_id>", methods=["POST"])
 @login_required
 def delete_superadmin(user_id):
+    """
+    Permet à un SuperAdmin de supprimer un autre SuperAdmin.
+
+    - Vérifie que l'utilisateur connecté est un SuperAdmin.
+    - Empêche la suppression du dernier SuperAdmin (si un seul SuperAdmin reste, la suppression est interdite).
+    - Récupère l'utilisateur et son rôle administrateur via l'ID, puis les supprime de la base de données.
+    - Si la suppression réussit, redirige vers le panneau d'administration avec un message de succès.
+
+    Exceptions :
+    - Si l'utilisateur n'existe pas ou si l'ID est invalide, une exception `get_or_404` est levée.
+    """
     # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
@@ -169,6 +234,17 @@ def delete_superadmin(user_id):
 @app.route("/admin/users")
 @login_required
 def admin_users():
+    """
+    Permet à un SuperAdmin de récupérer la liste de tous les utilisateurs.
+
+    - Vérifie que l'utilisateur connecté est un SuperAdmin.
+    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
+    - Si valide, récupère tous les utilisateurs et les passe au modèle `admin_users.html`.
+
+    Exceptions :
+    - Aucun mécanisme d'exception spécifique n'est implémenté, mais des erreurs peuvent survenir
+    si la base de données est inaccessible.
+    """
     # Vérifier si l'utilisateur connecté est SuperAdmin
     # if not current_user.admin or current_user.admin.role != 'SuperAdmin':
     if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
@@ -183,6 +259,16 @@ def admin_users():
 @app.route("/admin/user/<int:user_id>")
 @login_required
 def admin_user_videos(user_id):
+    """
+    Permet à un SuperAdmin de consulter les vidéos d'un utilisateur spécifique.
+
+    - Vérifie si l'utilisateur connecté est un SuperAdmin.
+    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
+    - Charge les informations de l'utilisateur et ses vidéos, puis les passe au modèle `admin_user_videos.html`.
+
+    Exceptions :
+    - Si l'utilisateur spécifié n'existe pas, une exception `get_or_404` est levée.
+    """
     # Vérifiez si l'utilisateur est un SuperAdmin
     is_superadmin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
@@ -206,6 +292,16 @@ def admin_user_videos(user_id):
 @app.route("/delete_video_by_admin/<int:video_id>", methods=["POST"])
 @login_required
 def delete_video_by_admin(video_id):
+    """
+    Permet à un SuperAdmin de supprimer une vidéo et ses données associées.
+
+    Arguments :
+    - video_id : ID de la vidéo à supprimer.
+
+    Résultat :
+    - Supprime la vidéo, ses compositions, ses paramètres et ses fichiers associés.
+    - En cas d'erreur, affiche un message d'échec et effectue un rollback de la transaction.
+    """
     # Vérifier si l'utilisateur est un administrateur
     is_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
 
@@ -262,6 +358,9 @@ def delete_video_by_admin(video_id):
 @app.route("/home")
 @login_required
 def home():
+    """
+    Affiche la page d'accueil avec un indicateur si l'utilisateur est un SuperAdmin.
+    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -271,6 +370,9 @@ def home():
 @app.route("/upload")
 @login_required
 def upload():
+    """
+    Affiche la page de téléchargement avec un indicateur si l'utilisateur est un SuperAdmin.
+    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -280,6 +382,17 @@ def upload():
 @app.route("/upload_video", methods=["POST"])
 @login_required
 def upload_video():
+    """
+    Permet à un utilisateur de télécharger une vidéo et d'enregistrer ses informations.
+
+    Arguments :
+    - Aucune, mais la vidéo est obtenue via `request.files` et le titre via `request.form`.
+
+    Résultat :
+    - Vérifie la validité du fichier vidéo, détecte les doublons et enregistre la vidéo dans la base de données si tout est valide.
+    - Extrait les images de la vidéo et les sauvegarde.
+    - Si une erreur est détectée (fichier invalide, doublon), un message d'erreur est affiché et l'utilisateur est redirigé vers la page de téléchargement.
+    """ 
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -347,6 +460,17 @@ def upload_video():
 @app.route("/composition/<int:video_id>", methods=["GET"])
 @login_required
 def view_composition(video_id):
+    """
+    Permet à un utilisateur de visualiser la composition d'une vidéo, si l'utilisateur en est le propriétaire.
+
+    Arguments :
+    - video_id : ID de la vidéo dont la composition doit être affichée.
+
+    Résultat :
+    - Vérifie si l'utilisateur est autorisé à accéder à la composition de la vidéo.
+    - Récupère et affiche la composition associée à la vidéo en fonction des paramètres configurés.
+    - Affiche un message d'erreur si l'utilisateur n'est pas autorisé ou si aucun paramètre/composition n'est trouvé.
+    """
     # Vérification des droits de l'utilisateur
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
@@ -381,7 +505,13 @@ def view_composition(video_id):
 @app.route("/view_uploaded_videos")
 @login_required
 def view_uploaded_videos():
-    # Vérifier si l'utilisateur est un SuperAdmin
+    """
+    Permet à un utilisateur de visualiser ses vidéos téléchargées.
+
+    Résultat :
+    - Récupère toutes les vidéos de l'utilisateur connecté et les affiche sur la page `view_uploaded_videos.html`.
+    - Indique si l'utilisateur est un SuperAdmin pour adapter l'affichage.
+    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -395,6 +525,16 @@ def view_uploaded_videos():
 @app.route("/view_images/<int:video_id>")
 @login_required
 def view_images(video_id):
+    """
+    Permet à un utilisateur ou un SuperAdmin de visualiser les images extraites d'une vidéo.
+
+    Arguments :
+    - video_id : ID de la vidéo dont les images doivent être affichées.
+
+    Résultat :
+    - Vérifie si l'utilisateur est autorisé à voir les images (propriétaire de la vidéo ou SuperAdmin).
+    - Récupère et affiche les images extraites de la vidéo, ou affiche un message si aucune image n'est disponible.
+    """ 
     session["video_id"] = video_id
     # Vérifier si l'utilisateur est un SuperAdmin
     is_super_admin = (
@@ -428,6 +568,16 @@ def view_images(video_id):
 @app.route("/delete_video/<int:video_id>", methods=["POST"])
 @login_required
 def delete_video(video_id):
+    """
+    Permet à un utilisateur de supprimer sa vidéo et ses données associées.
+
+    Arguments :
+    - video_id : ID de la vidéo à supprimer.
+
+    Résultat :
+    - Supprime la vidéo, ses compositions, ses paramètres, ses fichiers et frames associés.
+    - En cas d'erreur, un message d'échec est affiché, et la transaction est annulée.
+    """ 
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à supprimer cette vidéo.")
@@ -475,6 +625,9 @@ def delete_video(video_id):
 
 @app.route("/logout")
 def logout():
+    """
+    Déconnecte l'utilisateur et le redirige vers la page de connexion.
+    """
     logout_user()
     flash("Déconnecté avec succès.")
     return redirect(url_for("login"))
@@ -483,7 +636,17 @@ def logout():
 @app.route("/parametres/<int:video_id>", methods=["GET", "POST"])
 @login_required
 def parametres(video_id):
-    # Vérification des droits de l'utilisateur
+    """
+    Permet à un utilisateur de configurer les paramètres associés à une vidéo.
+
+    Arguments :
+    - video_id : ID de la vidéo pour laquelle les paramètres sont définis.
+
+    Résultat :
+    - Vérifie les droits de l'utilisateur pour configurer les paramètres de la vidéo.
+    - Si le formulaire est soumis, valide les données et enregistre les paramètres dans la base de données.
+    - Redirige vers la page de calcul de composition après un enregistrement réussi ou affiche un message d'erreur si nécessaire.
+    """ 
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à configurer les paramètres de cette vidéo.")
@@ -533,6 +696,17 @@ def parametres(video_id):
 @app.route("/calcul_composition/<int:video_id>", methods=["GET"])
 @login_required
 def calcul_composition(video_id):
+    """
+    Permet à un utilisateur de calculer la composition d'une vidéo en fonction de ses paramètres.
+
+    Arguments :
+    - video_id : ID de la vidéo pour laquelle la composition doit être calculée.
+
+    Résultat :
+    - Vérifie que l'utilisateur est autorisé à calculer la composition et que les paramètres sont configurés.
+    - Calcule et enregistre la composition, puis redirige vers la page de visualisation de la composition.
+    - En cas d'erreur, un message d'erreur est affiché et l'utilisateur est redirigé vers la page des paramètres.
+    """ 
     # Vérification des droits de l'utilisateur
     video = Video.query.get_or_404(
         video_id
@@ -566,6 +740,16 @@ def calcul_composition(video_id):
 
 
 def get_random_frame_from_extracted(saved_frames_folder):
+    """
+    Récupère un frame aléatoire à partir des images extraites d'une vidéo.
+
+    Arguments :
+    - saved_frames_folder : Chemin vers le dossier contenant les images extraites.
+
+    Résultat :
+    - Retourne le chemin du fichier d'un frame choisi aléatoirement, ou None si le dossier est vide.
+    - Lève une exception `FileNotFoundError` si le dossier n'existe pas.
+    """
     if not os.path.exists(saved_frames_folder):
         raise FileNotFoundError(f"Le dossier '{saved_frames_folder}' n'existe pas.")
 
@@ -578,6 +762,19 @@ def get_random_frame_from_extracted(saved_frames_folder):
 
 
 def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
+    """
+    Génère un nuage de points 3D à partir d'une image en niveaux de gris.
+
+    Arguments :
+    - image_path : Chemin vers l'image à traiter.
+    - resize_dim : Dimensions (largeur, hauteur) pour redimensionner l'image avant traitement (par défaut (256, 256)).
+
+    Résultat :
+    - Retourne une liste de points 3D (X, Y, Z) représentant le nuage de points généré à partir de l'image.
+    - Lève une exception `FileNotFoundError` si l'image n'existe pas.
+    - Lève une exception `ValueError` si l'image ne peut pas être lue correctement.
+
+    """
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Le fichier image '{image_path}' n'existe pas.")
 
@@ -606,6 +803,19 @@ def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
 @app.route("/reconstruction_3d", methods=["GET", "POST"])
 @login_required
 def reconstruction_3d():
+    """
+    Génère un nuage de points 3D à partir d'une image en niveaux de gris.
+
+    Arguments :
+    - image_path : Chemin vers l'image à traiter.
+    - resize_dim : Dimensions (largeur, hauteur) pour redimensionner l'image avant traitement (par défaut (256, 256)).
+
+    Résultat :
+    - Retourne une liste de points 3D (X, Y, Z) représentant le nuage de points généré à partir de l'image.
+    - Lève une exception `FileNotFoundError` si l'image n'existe pas.
+    - Lève une exception `ValueError` si l'image ne peut pas être lue correctement.
+
+    """
     # Récupérer l'ID de la vidéo depuis la session
     video_id = session.get("video_id")
 
