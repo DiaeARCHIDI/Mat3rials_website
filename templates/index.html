@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,7 +7,6 @@
     <title>Mat3rials</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
-
 </head>
 <body>
     <!-- Barre de navigation -->
@@ -17,6 +17,7 @@
             <a href="#upload"><i class="fas fa-upload"></i>Upload Vidéo</a>
             <a href="#reconstruction"><i class="fas fa-cubes"></i>Reconstruction 3D</a>
             <a href="#composition"><i class="fas fa-paint-brush"></i>Composition</a>
+            <a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a> <!-- Lien vers la section FAQ -->
         </div>
         <div class="login-container">
             <a href="/login" style="color: white; text-decoration: none;">Se connecter</a>
@@ -56,9 +57,76 @@
         </div>
     </div>
 
+    <!-- Section FAQ -->
+<div id="faq" class="faq-section">
+    <div class="faq-title">
+        <h2>FAQ</h2>
+    </div>
+    <div class="faq-item">
+        <div class="faq-question">
+            <strong>Mes vidéos sont-elles protégées et privées ?</strong>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            <p>Les vidéos que vous téléchargez sont strictement privées et protégées. Elles sont cryptées à l'aide d'algorithmes de sécurité avancés 
+                et accessibles uniquement via votre compte, sécurisé par un mot de passe. Ces vidéos sont utilisées exclusivement à des fins 
+                internes liées à notre plateforme et ne seront en aucun cas partagées ou divulguées sans votre consentement.</p>
+        </div>
+    </div>
+    <div class="faq-item">
+        <div class="faq-question">
+            <strong>Quelles vidéos puis-je télécharger sur la plateforme ?</strong>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            <p>Vous pouvez télécharger des vidéos dans différents formats courants tels que MP4, MOV, et AVI. Assurez-vous que la vidéo est de bonne qualité pour obtenir des résultats précis lors de la reconstruction 3D.</p>
+        </div>
+    </div>
+    <div class="faq-item">
+        <div class="faq-question">
+            <strong>Y a-t-il des restrictions sur la taille des fichiers vidéo ?</strong>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            <p>Oui, il y a une limite de taille de fichier vidéo de 2 Go. Si votre vidéo dépasse cette taille, nous vous recommandons de la compresser avant de la télécharger.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">
+            <strong>Que faire si je rencontre un problème technique ?</strong>
+        </div>
+        <div class="faq-answer">
+            <p>En cas de problème technique, vérifiez d'abord votre connexion Internet et rafraîchissez la page. Si le problème continue, contactez notre support via le formulaire de contact disponible sur le site pour obtenir de l'aide.</p>
+        </div>
+    </div>
+    
+</div>
+
+
     <!-- Pied de page -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
+
+    <script>
+        // Script pour gérer l'ouverture et la fermeture des réponses dans la FAQ
+        const faqItems = document.querySelectorAll('.faq-item');
+        
+        faqItems.forEach(item => {
+            item.querySelector('.faq-question').addEventListener('click', () => {
+                // Ferme toutes les réponses
+                faqItems.forEach(innerItem => {
+                    if (innerItem !== item) {
+                        innerItem.classList.remove('active');
+                    }
+                });
+                // Ouvre la réponse de la question cliquée
+                item.classList.toggle('active');
+            });
+        });
+    </script>
+    
 </body>
 </html>
+
