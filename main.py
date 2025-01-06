@@ -1,28 +1,19 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import (
     LoginManager,
-    UserMixin,
     login_user,
     login_required,
     logout_user,
     current_user,
 )
-
-from flask_sqlalchemy import SQLAlchemy
 import os
-import hashlib
 import cv2
 import numpy as np
-import open3d as o3d
 import random
 import time
-import open3d as o3d
-import numpy as np
-import threading
 import json
-import subprocess
 from flask import jsonify
-from models import db, User, Admin, Video, Material, Composition, Parameters
+from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
 
 # Importing the initialization script
@@ -75,6 +66,8 @@ def index():
     """
     return render_template("index.html")
 #####
+
+
 @app.route("/get_faq", methods=["GET"])
 def get_faq():
     """
@@ -88,6 +81,8 @@ def get_faq():
     ]
     return jsonify(faq_items)
 #####
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """
@@ -108,7 +103,6 @@ def login():
         else:
             flash("Identifiant ou mot de passe incorrect.")
     return render_template("login.html")
-
 
 
 @app.route("/signup", methods=["GET", "POST"])
