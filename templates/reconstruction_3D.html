@@ -19,6 +19,7 @@
             height: 600px;
             border: 1px solid black;
             margin-right: 5px; /* Espacement entre le conteneur 3D et les contrôles */
+            position: relative;
         }
 
         .controls-container {
@@ -26,6 +27,7 @@
             margin-left: 60px;
             display: flex;
             flex-direction: column; /* Alignement vertical des contrôles */
+            
         }
 
         .controls-container > div {
@@ -86,7 +88,11 @@
     <p>Visualisez et manipulez la reconstruction 3D de l'image ci-dessous :</p>
     
     <div class="container">
-        <div id="3d-viewer"></div>
+        <div id="3d-viewer">
+            <button id="fullscreenBtn" class="fullscreen-btn" style="position: absolute; top: 200px; left: 20px; font-size: 20px;">
+                <i class="fas fa-arrows-alt"></i>
+            </button> 
+        </div>
         
         <div class="controls-container">
             <div>
@@ -181,9 +187,20 @@
                 var vertices = new Float32Array(data.flat());
                 geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
 
+                // Générer des couleurs basées sur la hauteur (z)
+                var colors = new Float32Array(data.length * 3);
+                for (let i = 0; i < data.length; i++) {
+                    let z = data[i][2] / 255.0;  // Normaliser la valeur z (0-255)
+                    colors[i * 3] = z;          // Rouge en fonction de z
+                    colors[i * 3 + 1] = 1 - z;  // Vert complémentaire
+                    colors[i * 3 + 2] = 0.5;    // Bleu constant
+                }
+
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
                 material = new THREE.PointsMaterial({
-                    color: 0x00ff00,
                     size: 0.1,
+                    vertexColors: true,  // Utilisation des couleurs par sommet
                     sizeAttenuation: true
                 });
 
@@ -253,17 +270,73 @@
                 });
             });
     </script>
-    
-    <!-- Pied de page -->
-    <footer>
-        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
-    </footer>
 
     <script>
         document.getElementById('profile-btn').addEventListener('click', function() {
             document.querySelector('.profile-menu').classList.toggle('active');
         });
     </script>
+
+    <script>
+            document.getElementById('fullscreenBtn').addEventListener('click', function () {
+                var viewer = document.getElementById('3d-viewer');
+                
+                if (viewer.requestFullscreen) {
+                    viewer.requestFullscreen();
+                } else if (viewer.mozRequestFullScreen) { // Firefox
+                    viewer.mozRequestFullScreen();
+                } else if (viewer.webkitRequestFullscreen) { // Chrome
+                    viewer.webkitRequestFullscreen();
+                } else if (viewer.msRequestFullscreen) {
+                    viewer.msRequestFullscreen();
+                }
+            });
+
+            // Cacher le bouton en mode plein écran et le réafficher quand on sort du mode plein écran
+            document.addEventListener('fullscreenchange', function () {
+                var fullscreenBtn = document.getElementById('fullscreenBtn');
+                if (document.fullscreenElement) {
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    fullscreenBtn.style.display = 'block';
+                }
+            });
+
+            // Pour les autres navigateurs
+            document.addEventListener('webkitfullscreenchange', function () {
+                var fullscreenBtn = document.getElementById('fullscreenBtn');
+                if (document.webkitFullscreenElement) {
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    fullscreenBtn.style.display = 'block';
+                }
+            });
+
+            document.addEventListener('mozfullscreenchange', function () {
+                var fullscreenBtn = document.getElementById('fullscreenBtn');
+                if (document.mozFullScreen) {
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    fullscreenBtn.style.display = 'block';
+                }
+            });
+
+            document.addEventListener('MSFullscreenChange', function () {
+                var fullscreenBtn = document.getElementById('fullscreenBtn');
+                if (document.msFullscreenElement) {
+                    fullscreenBtn.style.display = 'none';
+                } else {
+                    fullscreenBtn.style.display = 'block';
+                }
+            });
+
+    </script>
+    
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
+
 
 </body>
 </html>
