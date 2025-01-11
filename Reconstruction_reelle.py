@@ -3,7 +3,7 @@ import numpy as np
 import open3d as o3d
 
 # Charger l'image couleur
-image_path = "C:\\Users\\merye\\Downloads\\frames_output\\frame_63.png"
+image_path = "C:/Users/merye/Desktop/reconstruction3d/TE.jpeg"
 image = cv2.imread(image_path)
 image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # Convertir en RGB pour Open3D
 

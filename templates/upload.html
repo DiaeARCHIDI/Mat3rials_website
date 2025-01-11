@@ -37,7 +37,7 @@
   <main>
     <!-- Formulaire d'upload -->
     <div class="form-container">
-      <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound()">
+      <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound(); showProgressBar();">
         <label for="title">Titre :</label>
         <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
 
@@ -46,6 +46,12 @@
         
         <button type="submit" class="upload-btn">Uploader</button>
       </form>
+    </div>
+
+    <!-- Barre de progression -->
+    <div id="progress-container" style="display:none;">
+      <label for="progress-bar">Téléchargement en cours :</label>
+      <progress id="progress-bar" value="0" max="100"></progress>
     </div>
 
     <!-- Affichage de la vidéo uploadée -->
@@ -70,6 +76,26 @@
   <script>
     function playSound() {
       document.getElementById('upload-sound').play();
+    }
+
+    function showProgressBar() {
+      // Afficher la barre de progression
+      document.getElementById('progress-container').style.display = 'block';
+      
+      // Simuler la progression de l'upload (exemple avec 1 seconde d'intervalle)
+      var progressBar = document.getElementById('progress-bar');
+      var progress = 0;
+      
+      var interval = setInterval(function() {
+        progress += 10;
+        progressBar.value = progress;
+
+        // Lorsque l'upload est terminé
+        if (progress >= 100) {
+          clearInterval(interval);
+          progressBar.style.backgroundColor = 'green'; // Changer la couleur en vert
+        }
+      }, 1000);
     }
 
     // Gestion de l'affichage du menu profil
