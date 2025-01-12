@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -37,14 +37,14 @@
   <main>
     <!-- Formulaire d'upload -->
     <div class="form-container">
-      <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound(); showProgressBar();">
+      <form id="upload-form" action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound(); showProgressBar();">
         <label for="title">Titre :</label>
         <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
 
         <label for="video">Choisir une vidéo :</label>
         <input type="file" name="video" id="video" accept="video/mp4" required />
         
-        <button type="submit" class="upload-btn">Uploader</button>
+        <button type="submit" class="upload-btn" id="upload-btn">Uploader</button>
       </form>
     </div>
 
@@ -98,10 +98,64 @@
       }, 1000);
     }
 
-    // Gestion de l'affichage du menu profil
-    document.getElementById('profile-btn').addEventListener('click', function() {
-      document.querySelector('.profile-menu').classList.toggle('active');
+    document.getElementById('video').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      
+      // Vérification du format (MP4) et de la taille
+      if (file.type !== 'video/mp4') {
+        alert('Veuillez télécharger une vidéo au format MP4.');
+        return;
+      }
+
+      const videoElement = document.createElement('video');
+      videoElement.src = URL.createObjectURL(file);
+      
+      videoElement.onloadedmetadata = function() {
+        const duration = videoElement.duration;
+        if (duration > 120) { // 2 minutes en secondes
+          alert('La vidéo doit être inférieure à 2 minutes.');
+          return;
+        }
+
+        // Vérification de la netteté de l'image
+        checkBlur(videoElement).then(isBlurry => {
+          if (isBlurry) {
+            alert('La vidéo semble floue. Veuillez télécharger une vidéo plus claire.');
+            return;
+          }
+          
+          // Si la vidéo est valide, afficher le formulaire de téléchargement
+          document.getElementById('upload-btn').disabled = false;
+        });
+      };
     });
+
+    function checkBlur(videoElement) {
+      return new Promise((resolve, reject) => {
+        // Créez un canvas pour analyser la première image de la vidéo
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        
+        videoElement.currentTime = 0;
+        
+        videoElement.onseeked = function() {
+          canvas.width = videoElement.videoWidth;
+          canvas.height = videoElement.videoHeight;
+          context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+          
+          const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+          const pixels = imageData.data;
+          let totalBlur = 0;
+          
+          for (let i = 0; i < pixels.length; i += 4) {
+            totalBlur += Math.abs(pixels[i] - pixels[i + 1]);
+          }
+          
+          // Si le flou total est supérieur à un seuil, on considère l'image comme floue
+          resolve(totalBlur < 10000);  // seuil ajustable en fonction des tests
+        };
+      });
+    }
   </script>
 
   <!-- Pied de page -->
