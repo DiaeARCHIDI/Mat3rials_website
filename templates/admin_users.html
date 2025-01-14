@@ -23,13 +23,10 @@
             <div id="dropdown" class="dropdown-content">
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('logout') }}">Déconnexion</a>
-                    {% if is_super_admin %}
+                    {% if current_user.role == "SuperAdmin" %}
                         <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
                         <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
                     {% endif %}
-                {% else %}
-                    <a href="{{ url_for('login') }}">Connexion</a>
-                    <a href="{{ url_for('signup') }}">Inscription</a>
                 {% endif %}
             </div>
         </div>
@@ -59,7 +56,7 @@
                     <tr>
                         <td style="padding: 10px; border-bottom: 1px solid #ddd;">{{ user.username }}</td>
                         <td style="padding: 10px; border-bottom: 1px solid #ddd;">
-                            {% if user.is_super_admin %}
+                            {% if user.role == "SuperAdmin" %}
                                 Super-Admin
                             {% else %}
                                 Utilisateur Normal
@@ -83,6 +80,10 @@
         <p>&copy; 2024 Gestion des Utilisateurs. Tous droits réservés.</p>
     </footer>
     
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        document.getElementById('profile-btn').addEventListener('click', function() {
+            document.querySelector('.profile-menu').classList.toggle('active');
+        });
+    </script>
 </body>
 </html>
