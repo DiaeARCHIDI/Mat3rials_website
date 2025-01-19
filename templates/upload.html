@@ -74,91 +74,93 @@
   <!-- JavaScript -->
   <script src="{{ url_for('static', filename='script.js') }}"></script>
   <script>
+    let hasErrors = false;
+  
     function playSound() {
       document.getElementById('upload-sound').play();
     }
-
+  
     function showProgressBar() {
-      // Afficher la barre de progression
       document.getElementById('progress-container').style.display = 'block';
-      
-      // Simuler la progression de l'upload (exemple avec 1 seconde d'intervalle)
       var progressBar = document.getElementById('progress-bar');
       var progress = 0;
-      
-      var interval = setInterval(function() {
+      var interval = setInterval(function () {
         progress += 10;
         progressBar.value = progress;
-
-        // Lorsque l'upload est terminé
         if (progress >= 100) {
           clearInterval(interval);
-          progressBar.style.backgroundColor = 'green'; // Changer la couleur en vert
+          progressBar.style.backgroundColor = 'green';
         }
       }, 1000);
     }
-
-    document.getElementById('video').addEventListener('change', function(event) {
+  
+    document.getElementById('video').addEventListener('change', async function (event) {
       const file = event.target.files[0];
-      
-      // Vérification du format (MP4) et de la taille
+      const uploadButton = document.getElementById('upload-btn');
+      uploadButton.disabled = true; // Désactiver le bouton par défaut
+      hasErrors = false;
+  
+      if (!file) return;
+  
+      // Vérification du format (MP4)
       if (file.type !== 'video/mp4') {
         alert('Veuillez télécharger une vidéo au format MP4.');
-        return;
+        hasErrors = true;
       }
-
+  
       const videoElement = document.createElement('video');
       videoElement.src = URL.createObjectURL(file);
-      
-      videoElement.onloadedmetadata = function() {
+  
+      videoElement.onloadedmetadata = async function () {
         const duration = videoElement.duration;
-        if (duration > 120) { // 2 minutes en secondes
+  
+        // Vérification de la durée
+        if (duration > 120) {
           alert('La vidéo doit être inférieure à 2 minutes.');
-          return;
+          hasErrors = true;
         }
-
+  
         // Vérification de la netteté de l'image
-        checkBlur(videoElement).then(isBlurry => {
-          if (isBlurry) {
-            alert('La vidéo semble floue. Veuillez télécharger une vidéo plus claire.');
-            return;
-          }
-          
-          // Si la vidéo est valide, afficher le formulaire de téléchargement
-          document.getElementById('upload-btn').disabled = false;
-        });
+        const isBlurry = await checkBlur(videoElement);
+        if (isBlurry) {
+          alert('La vidéo semble floue. Veuillez télécharger une vidéo plus claire.');
+          hasErrors = true;
+        }
+  
+        // Réactivation du bouton uniquement si aucune erreur
+        uploadButton.disabled = hasErrors;
       };
     });
-
+  
     function checkBlur(videoElement) {
       return new Promise((resolve, reject) => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
-
+  
         videoElement.currentTime = 0; // Rewind video to the start
-
+  
         videoElement.onseeked = function () {
           canvas.width = videoElement.videoWidth;
           canvas.height = videoElement.videoHeight;
-
+  
           // Capture a single frame
           context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
           const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
           const gray = convertToGrayscale(imageData.data, canvas.width, canvas.height);
-
+  
           const laplacian = applyLaplacian(gray, canvas.width, canvas.height);
           const variance = calculateVariance(laplacian);
-
-          const threshold = 1000; // Adjust based on the type of video
+  
+          const threshold = 10; // Adjust based on the type of video
           resolve(variance < threshold);
         };
-
+  
         videoElement.onerror = function () {
           reject("Erreur lors de la lecture de la vidéo.");
         };
       });
     }
-
+  
     function convertToGrayscale(pixels, width, height) {
       const gray = new Float32Array(width * height);
       for (let i = 0; i < pixels.length; i += 4) {
@@ -169,11 +171,11 @@
       }
       return gray;
     }
-
+  
     function applyLaplacian(gray, width, height) {
       const kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0]; // Laplacian kernel
       const result = new Float32Array(gray.length);
-
+  
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
           let sum = 0;
@@ -189,20 +191,18 @@
       }
       return result;
     }
-
+  
     function calculateVariance(data) {
       const mean = data.reduce((acc, val) => acc + val, 0) / data.length;
       return data.reduce((acc, val) => acc + (val - mean) ** 2, 0) / data.length;
     }
-
-
-
+  
     // Gestion de l'affichage du menu profil
-    document.getElementById('profile-btn').addEventListener('click', function() {
+    document.getElementById('profile-btn').addEventListener('click', function () {
       document.querySelector('.profile-menu').classList.toggle('active');
     });
-
   </script>
+  
 
   <!-- Pied de page -->
   <footer>
