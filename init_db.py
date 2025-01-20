@@ -40,6 +40,7 @@ def initialize_database():
     db.session.commit()
     print("Database initialized with default data.")
 
+
 if __name__ == "__main__":
     from your_app import app
     with app.app_context():

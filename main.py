@@ -58,14 +58,43 @@ def load_user(user_id):
     return User.query.get(user_id)
 
 
-# Routes
+from flask_wtf import FlaskForm
+from wtforms import PasswordField , StringField
+from wtforms.validators import InputRequired, EqualTo
+
+# Formulaire pour changer le mot de passe
+class ChangePasswordForm(FlaskForm):
+    username = StringField('Nom d\'utilisateur', validators=[InputRequired()])
+    current_password = PasswordField('Mot de passe actuel', validators=[InputRequired()])
+    new_password = PasswordField('Nouveau mot de passe', validators=[InputRequired()])
+    confirm_password = PasswordField('Confirmer le nouveau mot de passe', validators=[InputRequired(), EqualTo('new_password', message='Les mots de passe doivent correspondre.')])
+
+@app.route('/change_password', methods=['GET', 'POST'])
+def change_password():
+    form = ChangePasswordForm()  # Instancier le formulaire
+
+    if form.validate_on_submit():
+        # Récupérer les données du formulaire
+        username = form.username.data
+        current_password = form.current_password.data
+        new_password = form.new_password.data
+
+        user = User.query.filter_by(username=username).first()
+        if user and user.check_password(current_password, user.cell): 
+            user.set_password(new_password, user.cell)
+            db.session.commit()
+            flash('Mot de passe mis à jour avec succès!', 'success')
+
+    return render_template('change_password.html', form=form)
+
+
 @app.route("/")
 def index():
     """
     Rend la page d'accueil.
     """
     return render_template("index.html")
-#####
+
 USER_QUESTIONS_FILE = "user_questions.json"
 FAQ_FILE = "faq_data.json"
 
@@ -153,6 +182,11 @@ def inject_user_permissions():
     return {
         'is_super_admin': getattr(current_user, 'is_super_admin', False)
     }
+
+
+
+
+
 @app.route("/get_faq", methods=["GET"])
 def get_faq():
     """
