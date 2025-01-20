@@ -58,50 +58,114 @@
     </div>
 
     <!-- Section FAQ -->
-    <div id="faq" class="faq-section">
-        <div class="faq-title">
-            <h2>FAQ</h2>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                <strong>Mes vidéos sont-elles protégées et privées ?</strong>
-                <i class="fas fa-chevron-down"></i>
-            </div>
-            <div class="faq-answer">
-                <p>Les vidéos que vous téléchargez sont strictement privées et protégées. Elles sont cryptées à l'aide d'algorithmes de sécurité avancés 
-                    et accessibles uniquement via votre compte, sécurisé par un mot de passe. Ces vidéos sont utilisées exclusivement à des fins 
-                    internes liées à notre plateforme et ne seront en aucun cas partagées ou divulguées sans votre consentement.</p>
-            </div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                <strong>Quelles vidéos puis-je télécharger sur la plateforme ?</strong>
-                <i class="fas fa-chevron-down"></i>
-            </div>
-            <div class="faq-answer">
-                <p>Vous pouvez télécharger des vidéos dans différents formats courants tels que MP4, MOV, et AVI. Assurez-vous que la vidéo est de bonne qualité pour obtenir des résultats précis lors de la reconstruction 3D.</p>
-            </div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                <strong>Y a-t-il des restrictions sur la taille des fichiers vidéo ?</strong>
-                <i class="fas fa-chevron-down"></i>
-            </div>
-            <div class="faq-answer">
-                <p>Oui, il y a une limite de taille de fichier vidéo de 2 Go. Si votre vidéo dépasse cette taille, nous vous recommandons de la compresser avant de la télécharger.</p>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-question">
-                <strong>Que faire si je rencontre un problème technique ?</strong>
-            </div>
-            <div class="faq-answer">
-                <p>En cas de problème technique, vérifiez d'abord votre connexion Internet et rafraîchissez la page. Si le problème continue, contactez notre support via le formulaire de contact disponible sur le site pour obtenir de l'aide.</p>
-            </div>
-        </div>
-        
+<div id="faq" class="faq-section">
+    <div class="faq-title">
+        <h2>FAQ</h2>
     </div>
+    <!-- Les éléments de la FAQ seront ajoutés dynamiquement ici -->
+</div>
+
+<!-- Section pour soumettre une nouvelle question -->
+<div id="add-question-section" class="add-question-hidden">
+    <h3>Soumettre une nouvelle question</h3>
+    <form id="add-question-form">
+        <label for="question">Question :</label>
+        <input type="text" id="question" name="question" placeholder="Écrivez votre question ici..." required>
+        <button type="submit" class="submit-btn">Soumettre</button>
+    </form>
+</div>
+
+<!-- Bouton + pour afficher le formulaire -->
+<div id="add-button" class="add-button">
+    <span>+</span>
+    <p>Vous voulez poser une question ?</p>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const faqContainer = document.getElementById('faq');
+        const addQuestionSection = document.getElementById('add-question-section');
+        const addButton = document.getElementById('add-button');
+
+        // Charger les FAQ depuis l'API Flask
+        async function loadFAQ() {
+            try {
+                const response = await fetch('/get_faq');
+                const faqItems = await response.json();
+
+                // Réinitialiser le contenu de la FAQ
+                faqContainer.innerHTML = `
+                    <div class="faq-title">
+                        <h2>FAQ</h2>
+                    </div>
+                `;
+
+                faqItems.forEach((item) => addFaqItem(item));
+            } catch (error) {
+                console.error('Erreur lors du chargement des FAQ :', error);
+            }
+        }
+
+        // Fonction pour ajouter une FAQ au conteneur
+        function addFaqItem(item) {
+            const faqItem = document.createElement('div');
+            faqItem.className = 'faq-item';
+
+            const question = document.createElement('div');
+            question.className = 'faq-question';
+            question.innerHTML = `<strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>`;
+
+            const answer = document.createElement('div');
+            answer.className = 'faq-answer';
+            answer.textContent = item.answer;
+
+            faqItem.appendChild(question);
+            faqItem.appendChild(answer);
+
+            // Ajouter l'interaction pour afficher/masquer la réponse
+            question.addEventListener('click', () => {
+                faqItem.classList.toggle('active');
+            });
+
+            faqContainer.appendChild(faqItem);
+        }
+
+        // Gérer le formulaire de soumission
+        document.getElementById('add-question-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = document.getElementById('question').value;
+
+            try {
+                const response = await fetch('/add_question', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                });
+
+                if (response.ok) {
+                    alert('Question soumise avec succès.');
+                    document.getElementById('add-question-form').reset();
+                } else {
+                    const error = await response.json();
+                    alert(`Erreur : ${error.error}`);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la soumission :', error);
+                alert('Une erreur est survenue.');
+            }
+        });
+
+        // Afficher/masquer le formulaire
+        addButton.addEventListener('click', () => {
+            const isVisible = getComputedStyle(addQuestionSection).display === 'block';
+            addQuestionSection.style.display = isVisible ? 'none' : 'block';
+        });
+
+        // Charger les FAQ au chargement de la page
+        loadFAQ();
+    });
+</script>
+
 
 
     <!-- Pied de page -->
@@ -109,24 +173,6 @@
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
-    <script>
-        // Script pour gérer l'ouverture et la fermeture des réponses dans la FAQ
-        const faqItems = document.querySelectorAll('.faq-item');
-        
-        faqItems.forEach(item => {
-            item.querySelector('.faq-question').addEventListener('click', () => {
-                // Ferme toutes les réponses
-                faqItems.forEach(innerItem => {
-                    if (innerItem !== item) {
-                        innerItem.classList.remove('active');
-                    }
-                });
-                // Ouvre la réponse de la question cliquée
-                item.classList.toggle('active');
-            });
-        });
-    </script>
-    
 </body>
 </html>
 
