@@ -1,0 +1,22 @@
+[
+    {
+        "question": "Y a-t-il des restrictions sur la taille des fichiers vid\u00e9o ?",
+        "answer": "oui, il y a une limite de taille de fichier vid\u00e9o de 2 Go. Si votre vid\u00e9o d\u00e9passe cette taille, nous vous recommandons de la compresser avant de la t\u00e9l\u00e9charger."
+    },
+    {
+        "question": "Que faire si je rencontre un probl\u00e8me technique ?",
+        "answer": " En cas de probl\u00e8me technique, v\u00e9rifiez d'abord votre connexion Internet et rafra\u00eechissez la page. Si le probl\u00e8me continue, contactez notre support via le formulaire de contact disponible sur le site."
+    },
+    {
+        "question": "Mes vid\u00e9os sont-elles prot\u00e9g\u00e9es et priv\u00e9es ?",
+        "answer": "Les vid\u00e9os que vous t\u00e9l\u00e9chargez sont strictement priv\u00e9es et prot\u00e9g\u00e9es. Elles sont crypt\u00e9es \u00e0 l'aide d'algorithmes de s\u00e9curit\u00e9 avanc\u00e9s et accessibles uniquement via votre compte."
+    },
+    {
+        "question": "Quelles vid\u00e9os puis-je t\u00e9l\u00e9charger sur la plateforme ?",
+        "answer": "Vous pouvez t\u00e9l\u00e9charger des vid\u00e9os dans diff\u00e9rents formats courants tels que MP4, MOV, et AVI. Assurez-vous que la vid\u00e9o est de bonne qualit\u00e9 pour obtenir des r\u00e9sultats pr\u00e9cis."
+    },
+    {
+        "question": "quoi",
+        "answer": "oui"
+    }
+]
