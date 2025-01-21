@@ -173,7 +173,7 @@
     }
   
     function applyLaplacian(gray, width, height) {
-      const kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0]; // Laplacian kernel
+      const kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0];
       const result = new Float32Array(gray.length);
   
       for (let y = 1; y < height - 1; y++) {

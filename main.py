@@ -71,10 +71,9 @@ class ChangePasswordForm(FlaskForm):
 
 @app.route('/change_password', methods=['GET', 'POST'])
 def change_password():
-    form = ChangePasswordForm()  # Instancier le formulaire
+    form = ChangePasswordForm()
 
     if form.validate_on_submit():
-        # Récupérer les données du formulaire
         username = form.username.data
         current_password = form.current_password.data
         new_password = form.new_password.data
