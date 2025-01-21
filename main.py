@@ -94,22 +94,107 @@ def index():
     """
     return render_template("index.html")
 
+USER_QUESTIONS_FILE = "user_questions.json"
+FAQ_FILE = "faq_data.json"
+
+def load_faq_data():
+    """Charge les FAQ depuis le fichier JSON."""
+    if os.path.exists(FAQ_FILE):
+        with open(FAQ_FILE, "r") as file:
+            return json.load(file)
+    return []
+
+def save_faq_data(faq_items):
+    """Sauvegarde les FAQ dans le fichier JSON."""
+    with open(FAQ_FILE, "w") as file:
+        json.dump(faq_items, file, indent=4)
+
+def load_user_questions():
+    """Charge les questions des utilisateurs depuis le fichier JSON."""
+    if os.path.exists(USER_QUESTIONS_FILE):
+        with open(USER_QUESTIONS_FILE, "r") as file:
+            return json.load(file)
+    return []
+
+def save_user_questions(questions):
+    """Sauvegarde les questions des utilisateurs dans le fichier JSON."""
+    with open(USER_QUESTIONS_FILE, "w") as file:
+        json.dump(questions, file, indent=4)
+@app.route("/add_question", methods=["POST"])
+def add_question():
+    """
+    Permet aux utilisateurs d'ajouter une question sans réponse.
+    """
+    data = request.get_json()
+
+    if "question" not in data:
+        return jsonify({"error": "Le champ 'question' est requis."}), 400
+
+    user_questions = load_user_questions()
+    user_questions.append({"question": data["question"], "status": "pending"})
+    save_user_questions(user_questions)
+
+    return jsonify({"message": "Question soumise avec succès."}), 201
+@app.route("/get_user_questions", methods=["GET"])
+def get_user_questions():
+    """
+    Renvoie la liste des questions soumises par les utilisateurs.
+    """
+    return jsonify(load_user_questions())
+@app.route("/manage_question", methods=["POST"])
+def manage_question():
+    """
+    Permet aux superadmins de répondre ou de supprimer une question.
+    """
+    data = request.get_json()
+    if "question" not in data or "action" not in data:
+        return jsonify({"error": "Les champs 'question' et 'action' sont requis."}), 400
+
+    question = data["question"]
+    action = data["action"]
+    user_questions = load_user_questions()
+
+    for q in user_questions:
+        if q["question"] == question:
+            if action == "approve" and "answer" in data:
+                # Ajouter à la FAQ
+                faq_items = load_faq_data()
+                faq_items.append({"question": question, "answer": data["answer"]})
+                save_faq_data(faq_items)
+            # Supprimer la question
+            user_questions.remove(q)
+            save_user_questions(user_questions)
+            return jsonify({"message": "Action effectuée avec succès."}), 200
+
+    return jsonify({"error": "Question non trouvée."}), 404
+@app.route('/user_questions')
+@login_required
+def user_questions():
+    if not current_user.is_super_admin:
+        return redirect(url_for('index'))  # Redirige l'utilisateur s'il n'est pas super admin
+    return render_template('questions_utilisateurs.html')  # Charge la page des questions des utilisateurs
+@app.context_processor
+def inject_user_permissions():
+    """
+    Injecte les permissions utilisateur dans le contexte des templates.
+    """
+    return {
+        'is_super_admin': getattr(current_user, 'is_super_admin', False)
+    }
+
+
+
 
 
 @app.route("/get_faq", methods=["GET"])
 def get_faq():
     """
-    Retourne une liste FAQ sous forme de JSON.
-
-    - Crée une liste d'éléments FAQ (actuellement vide).
-    - Retourne le résultat au format JSON avec `jsonify`.
+    Renvoie la liste des FAQ.
     """
-    faq_items = [
-        {}
-    ]
-    return jsonify(faq_items)
-#####
+    return jsonify(load_faq_data())
 
+
+######
 
 @app.route("/login", methods=["GET", "POST"])
 def login():

@@ -76,6 +76,9 @@
                     {% if is_super_admin %}
                         <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
                         <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                        <a href="{{ url_for('user_questions') }}">Questions des utilisateurs</a>
+
+
                     {% endif %}
                 {% else %}
                     <a href="{{ url_for('login') }}">Connexion</a>

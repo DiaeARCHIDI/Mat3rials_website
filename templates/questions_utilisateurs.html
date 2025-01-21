@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Vidéo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <nav class="navbar">
+    <div class="logo">Mat3rials</div>
+    <div class="nav-buttons">
+        <a href="{{ url_for('home') }}" class="button">Accueil</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+        {% endif %}
+    </div>
+    <div class="profile-menu">
+        <button id="profile-btn"><i class="fas fa-user"></i></button>
+        <div id="dropdown" class="dropdown-content">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('logout') }}">Déconnexion</a>
+                {% if is_super_admin %}
+                    <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                    <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}">Connexion</a>
+                <a href="{{ url_for('signup') }}">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+  </nav>
+    
+    <style>
+        /* Assure que la page occupe toute la hauteur de l'écran */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Conteneur principal pour pousser le pied de page en bas */
+        .admin-container {
+            flex: 1;
+            max-width: 800px;
+            margin: 2rem auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333333;
+        }
+
+        .user-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f7f7f7;
+        }
+
+        .user-question button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .approve-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .approve-btn:hover {
+            background-color: #218838;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Style du pied de page fixé en bas */
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>Questions des Utilisateurs</h1>
+        <div id="user-questions">
+            <!-- Les questions des utilisateurs seront chargées ici dynamiquement -->
+        </div>
+    </div>
+
+    <script>
+        async function loadUserQuestions() {
+            try {
+                const response = await fetch('/get_user_questions');
+                const questions = await response.json();
+
+                const container = document.getElementById('user-questions');
+                container.innerHTML = '';
+
+                questions.forEach((q) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'user-question';
+                    questionDiv.textContent = q.question;
+
+                    const approveButton = document.createElement('button');
+                    approveButton.textContent = 'Approuver';
+                    approveButton.className = 'approve-btn';
+                    approveButton.addEventListener('click', () => manageQuestion(q.question, 'approve'));
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Supprimer';
+                    deleteButton.className = 'delete-btn';
+                    deleteButton.addEventListener('click', () => manageQuestion(q.question, 'delete'));
+
+                    questionDiv.appendChild(approveButton);
+                    questionDiv.appendChild(deleteButton);
+                    container.appendChild(questionDiv);
+                });
+            } catch (error) {
+                console.error('Erreur lors du chargement des questions :', error);
+            }
+        }
+
+        async function manageQuestion(question, action) {
+            const answer = action === 'approve' ? prompt('Entrez une réponse :') : null;
+            try {
+                const response = await fetch('/manage_question', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, action, answer }),
+                });
+
+                if (response.ok) {
+                    alert('Action effectuée avec succès.');
+                    loadUserQuestions();
+                } else {
+                    const error = await response.json();
+                    alert(`Erreur : ${error.error}`);
+                }
+            } catch (error) {
+                console.error('Erreur réseau :', error);
+            }
+        }
+
+        // Charger les questions des utilisateurs au chargement de la page
+        loadUserQuestions();
+    </script>
+
+    <!-- Pied de page -->
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const profileBtn = document.getElementById('profile-btn');
+            if (profileBtn) {
+                profileBtn.addEventListener('click', function() {
+                    document.querySelector('.profile-menu').classList.toggle('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
