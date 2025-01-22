@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -6,31 +6,134 @@
   <title>Upload Vidéo</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    /* Conteneur d'erreur */
+    .error-message {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+      display: block;
+    }
+
+    /* Style du bouton upload désactivé */
+    .upload-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Amélioration de l'apparence générale */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav {
+      background-color: #333;
+      color: white;
+      padding: 10px;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nav-buttons a, .profile-menu a {
+      color: white;
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 16px;
+    }
+
+    .nav-buttons a:hover, .profile-menu a:hover {
+      color: #ddd;
+    }
+
+    .form-container {
+      max-width: 600px;
+      margin: 50px auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="file"] {
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    /* Barre de progression */
+    #progress-container {
+      display: none;
+      margin-top: 20px;
+    }
+
+    footer {
+      background-color: #333;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+  </style>
 </head>
 <body>
   <!-- Barre de navigation -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
     <div class="nav-buttons">
-        <a href="{{ url_for('home') }}" class="button">Accueil</a>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
-        {% endif %}
+      <a href="{{ url_for('home') }}" class="button">Accueil</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+      {% endif %}
     </div>
     <div class="profile-menu">
-        <button id="profile-btn"><i class="fas fa-user"></i></button>
-        <div id="dropdown" class="dropdown-content">
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('logout') }}">Déconnexion</a>
-                {% if is_super_admin %}
-                    <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
-                    <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
-                {% endif %}
-            {% else %}
-                <a href="{{ url_for('login') }}">Connexion</a>
-                <a href="{{ url_for('signup') }}">Inscription</a>
-            {% endif %}
-        </div>
+      <button id="profile-btn"><i class="fas fa-user"></i></button>
+      <div id="dropdown" class="dropdown-content">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('logout') }}">Déconnexion</a>
+          {% if is_super_admin %}
+            <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+            <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}">Connexion</a>
+          <a href="{{ url_for('signup') }}">Inscription</a>
+        {% endif %}
+      </div>
     </div>
   </nav>
 
@@ -38,18 +141,20 @@
     <!-- Formulaire d'upload -->
     <div class="form-container">
       <form id="upload-form" action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound(); showProgressBar();">
-        <label for="title">Titre :</label>
+        <label for="title">Titre : </label>
         <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
+        <p id="title-error" class="error-message"></p>
 
         <label for="video">Choisir une vidéo :</label>
         <input type="file" name="video" id="video" accept="video/mp4" required />
-        
+        <p id="video-error" class="error-message"></p>
+
         <button type="submit" class="upload-btn" id="upload-btn">Uploader</button>
       </form>
     </div>
 
     <!-- Barre de progression -->
-    <div id="progress-container" style="display:none;">
+    <div id="progress-container">
       <label for="progress-bar">Téléchargement en cours :</label>
       <progress id="progress-bar" value="0" max="100"></progress>
     </div>
@@ -72,14 +177,13 @@
   </main>
 
   <!-- JavaScript -->
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
   <script>
     let hasErrors = false;
-  
+
     function playSound() {
       document.getElementById('upload-sound').play();
     }
-  
+
     function showProgressBar() {
       document.getElementById('progress-container').style.display = 'block';
       var progressBar = document.getElementById('progress-bar');
@@ -93,74 +197,77 @@
         }
       }, 1000);
     }
-  
+
     document.getElementById('video').addEventListener('change', async function (event) {
       const file = event.target.files[0];
       const uploadButton = document.getElementById('upload-btn');
+      const videoError = document.getElementById('video-error');
+      const titleError = document.getElementById('title-error');
       uploadButton.disabled = true; // Désactiver le bouton par défaut
+      videoError.textContent = ""; // Réinitialiser le message d'erreur vidéo
+      titleError.textContent = ""; // Réinitialiser le message d'erreur titre
       hasErrors = false;
-  
+
       if (!file) return;
-  
+
       // Vérification du format (MP4)
       if (file.type !== 'video/mp4') {
-        alert('Veuillez télécharger une vidéo au format MP4.');
+        videoError.textContent = 'Veuillez télécharger une vidéo au format MP4.';
         hasErrors = true;
       }
-  
+
       const videoElement = document.createElement('video');
       videoElement.src = URL.createObjectURL(file);
-  
+
       videoElement.onloadedmetadata = async function () {
         const duration = videoElement.duration;
-  
+
         // Vérification de la durée
         if (duration > 120) {
-          alert('La vidéo doit être inférieure à 2 minutes.');
+          videoError.textContent = 'La vidéo doit être inférieure à 2 minutes.';
           hasErrors = true;
         }
-  
+
         // Vérification de la netteté de l'image
         const isBlurry = await checkBlur(videoElement);
         if (isBlurry) {
-          alert('La vidéo semble floue. Veuillez télécharger une vidéo plus claire.');
+          videoError.textContent = 'La vidéo semble floue. Veuillez télécharger une vidéo plus claire.';
           hasErrors = true;
         }
-  
+
         // Réactivation du bouton uniquement si aucune erreur
         uploadButton.disabled = hasErrors;
       };
     });
-  
+
     function checkBlur(videoElement) {
       return new Promise((resolve, reject) => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
-  
-        videoElement.currentTime = 0; // Rewind video to the start
-  
+
+        videoElement.currentTime = 0;
+
         videoElement.onseeked = function () {
           canvas.width = videoElement.videoWidth;
           canvas.height = videoElement.videoHeight;
-  
-          // Capture a single frame
+
           context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
           const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
           const gray = convertToGrayscale(imageData.data, canvas.width, canvas.height);
-  
+
           const laplacian = applyLaplacian(gray, canvas.width, canvas.height);
           const variance = calculateVariance(laplacian);
-  
-          const threshold = 10; // Adjust based on the type of video
+
+          const threshold = 20;
           resolve(variance < threshold);
         };
-  
+
         videoElement.onerror = function () {
           reject("Erreur lors de la lecture de la vidéo.");
         };
       });
     }
-  
+
     function convertToGrayscale(pixels, width, height) {
       const gray = new Float32Array(width * height);
       for (let i = 0; i < pixels.length; i += 4) {
@@ -171,11 +278,11 @@
       }
       return gray;
     }
-  
+
     function applyLaplacian(gray, width, height) {
       const kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0];
       const result = new Float32Array(gray.length);
-  
+
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
           let sum = 0;
@@ -191,18 +298,16 @@
       }
       return result;
     }
-  
+
     function calculateVariance(data) {
       const mean = data.reduce((acc, val) => acc + val, 0) / data.length;
       return data.reduce((acc, val) => acc + (val - mean) ** 2, 0) / data.length;
     }
-  
-    // Gestion de l'affichage du menu profil
+
     document.getElementById('profile-btn').addEventListener('click', function () {
       document.querySelector('.profile-menu').classList.toggle('active');
     });
   </script>
-  
 
   <!-- Pied de page -->
   <footer>
