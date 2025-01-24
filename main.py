@@ -170,9 +170,12 @@ def manage_question():
 @app.route('/user_questions')
 @login_required
 def user_questions():
-    if not current_user.is_super_admin:
-        return redirect(url_for('index'))  # Redirige l'utilisateur s'il n'est pas super admin
-    return render_template('questions_utilisateurs.html')  # Charge la page des questions des utilisateurs
+    admin = Admin.query.filter_by(id=current_user.id).first()
+    if not admin or admin.role != "SuperAdmin":
+        flash("Accès refusé : vous n'êtes pas SuperAdmin.")
+        return redirect(url_for("index"))  # Redirige l'utilisateur s'il n'est pas SuperAdmin
+
+    return render_template("questions_utilisateurs.html")
 @app.context_processor
 def inject_user_permissions():
     """
