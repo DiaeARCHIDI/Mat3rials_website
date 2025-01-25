@@ -6,6 +6,19 @@
     <title>Se Connecter</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
+    <style>
+        /* Style spécifique pour le message d'erreur du mot de passe */
+        .error-password {
+            color: red;
+            font-weight: bold;
+            text-align: center;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 15px;
+        }
+    </style>
 </head>
 <body>
     <header class="navbar">
@@ -29,16 +42,22 @@
                 <button type="submit">Se connecter</button>
             </form>
 
-            {% if error %}
-            <div class="error-message">
-                <p>{{ error }}</p>
-            </div>
-            {% endif %}
+            <!-- Affichage des messages flash uniquement après soumission du formulaire -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {% if category == 'error' %}
+                            <div class="error-password">
+                                <p>{{ message }}</p>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
             
             <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
             <p><a href="{{ url_for('change_password') }}">Changer le mot de passe </a></p>
         </div>
-
     </main>
 
     <!-- Pied de page -->

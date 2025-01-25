@@ -153,7 +153,7 @@ def add_question():
     user_questions.append({"question": data["question"], "status": "pending"})
     save_user_questions(user_questions)
 
-    return jsonify({"message": "Question soumise avec succès."}), 201
+    return " ", 201
 
 
 @app.route("/get_user_questions", methods=["GET"])
@@ -187,9 +187,9 @@ def manage_question():
             # Supprimer la question
             user_questions.remove(q)
             save_user_questions(user_questions)
-            return jsonify({"message": "Action effectuée avec succès."}), 200
+            return " ", 200
 
-    return jsonify({"error": "Question non trouvée."}), 404
+    return " ", 404
 
 
 @app.route("/user_questions")
@@ -231,19 +231,25 @@ def login():
 
     - Récupère `username` et `password` en POST et vérifie les identifiants.
     - Si validé, l'utilisateur est connecté et redirigé. Sinon, un message d'erreur est affiché.
-    - En cas d'exception (problème de base de données), un message générique peut être montré.
     """
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
 
         user = User.query.filter_by(username=username).first()
-        if user and user.check_password(password, user.cell):
-            login_user(user)
-            return redirect(url_for("home"))
+        
+        if user:
+            # Vérifier si le mot de passe est correct
+            if user.check_password(password, user.cell):
+                login_user(user)
+                return redirect(url_for("home"))
+            else:
+                flash("Mot de passe incorrect.", "error")  # Message pour mot de passe incorrect
         else:
-            flash("Identifiant ou mot de passe incorrect.")
+            flash("Nom d'utilisateur incorrect.", "error")  # Message pour utilisateur incorrect
+
     return render_template("login.html")
+
 
 
 @app.route("/signup", methods=["GET", "POST"])
