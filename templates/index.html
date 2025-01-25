@@ -56,115 +56,111 @@
             <p>Accédez aux outils avancés pour composer vos projets.</p>
         </div>
     </div>
-
-    <!-- Section FAQ -->
-<div id="faq" class="faq-section">
-    <div class="faq-title">
-        <h2>FAQ</h2>
+    
+    <div id="faq" class="faq-section">
+        <div class="faq-title">
+            <h2>FAQ</h2>
+        </div>
     </div>
-    <!-- Les éléments de la FAQ seront ajoutés dynamiquement ici -->
-</div>
 
-<!-- Section pour soumettre une nouvelle question -->
-<div id="add-question-section" class="add-question-hidden">
-    <h3>Soumettre une nouvelle question</h3>
-    <form id="add-question-form">
-        <label for="question">Question :</label>
-        <input type="text" id="question" name="question" placeholder="Écrivez votre question ici..." required>
-        <button type="submit" class="submit-btn">Soumettre</button>
-    </form>
-</div>
 
-<!-- Bouton + pour afficher le formulaire -->
-<div id="add-button" class="add-button">
-    <span>+</span>
-    <p>Vous voulez poser une question ?</p>
-</div>
+    <div id="add-button" class="add-button">
+        <span>+</span>
+        <p>Vous voulez poser une question ?</p>
+    </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const faqContainer = document.getElementById('faq');
-        const addQuestionSection = document.getElementById('add-question-section');
-        const addButton = document.getElementById('add-button');
+    <div id="add-question-section" class="add-question-hidden">
+        <form id="add-question-form">
+            <label for="question">Question :</label>
+            <input type="text" id="question" name="question" placeholder="Écrivez votre question ici..." required>
+            <button type="submit" class="submit">Soumettre</button>
+        </form>
+    </div>
 
-        // Charger les FAQ depuis l'API Flask
-        async function loadFAQ() {
-            try {
-                const response = await fetch('/get_faq');
-                const faqItems = await response.json();
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const faqContainer = document.getElementById('faq');
+            const addQuestionSection = document.getElementById('add-question-section');
+            const addButton = document.getElementById('add-button');
 
-                // Réinitialiser le contenu de la FAQ
-                faqContainer.innerHTML = `
-                    <div class="faq-title">
-                        <h2>FAQ</h2>
-                    </div>
-                `;
+            // Charger les FAQ depuis l'API Flask
+            async function loadFAQ() {
+                try {
+                    const response = await fetch('/get_faq');
+                    const faqItems = await response.json();
 
-                faqItems.forEach((item) => addFaqItem(item));
-            } catch (error) {
-                console.error('Erreur lors du chargement des FAQ :', error);
+                    // Réinitialiser le contenu de la FAQ
+                    faqContainer.innerHTML = `
+                        <div class="faq-title">
+                            <h2>FAQ</h2>
+                        </div>
+                    `;
+
+                    faqItems.forEach((item) => addFaqItem(item));
+                } catch (error) {
+                    console.error('Erreur lors du chargement des FAQ :', error);
+                }
             }
-        }
 
-        // Fonction pour ajouter une FAQ au conteneur
-        function addFaqItem(item) {
-            const faqItem = document.createElement('div');
-            faqItem.className = 'faq-item';
+            // Fonction pour ajouter une FAQ au conteneur
+            function addFaqItem(item) {
+                const faqItem = document.createElement('div');
+                faqItem.className = 'faq-item';
 
-            const question = document.createElement('div');
-            question.className = 'faq-question';
-            question.innerHTML = `<strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>`;
+                const question = document.createElement('div');
+                question.className = 'faq-question';
+                question.innerHTML = `<strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>`;
 
-            const answer = document.createElement('div');
-            answer.className = 'faq-answer';
-            answer.textContent = item.answer;
+                const answer = document.createElement('div');
+                answer.className = 'faq-answer';
+                answer.textContent = item.answer;
 
-            faqItem.appendChild(question);
-            faqItem.appendChild(answer);
+                faqItem.appendChild(question);
+                faqItem.appendChild(answer);
 
-            // Ajouter l'interaction pour afficher/masquer la réponse
-            question.addEventListener('click', () => {
-                faqItem.classList.toggle('active');
-            });
-
-            faqContainer.appendChild(faqItem);
-        }
-
-        // Gérer le formulaire de soumission
-        document.getElementById('add-question-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const question = document.getElementById('question').value;
-
-            try {
-                const response = await fetch('/add_question', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question }),
+                // Ajouter l'interaction pour afficher/masquer la réponse
+                question.addEventListener('click', () => {
+                    faqItem.classList.toggle('active');
                 });
 
-                if (response.ok) {
-                    alert('Question soumise avec succès.');
-                    document.getElementById('add-question-form').reset();
-                } else {
-                    const error = await response.json();
-                    alert(`Erreur : ${error.error}`);
-                }
-            } catch (error) {
-                console.error('Erreur lors de la soumission :', error);
-                alert('Une erreur est survenue.');
+                faqContainer.appendChild(faqItem);
             }
-        });
 
-        // Afficher/masquer le formulaire
-        addButton.addEventListener('click', () => {
-            const isVisible = getComputedStyle(addQuestionSection).display === 'block';
-            addQuestionSection.style.display = isVisible ? 'none' : 'block';
-        });
+            // Gérer le formulaire de soumission
+            document.getElementById('add-question-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const question = document.getElementById('question').value;
 
-        // Charger les FAQ au chargement de la page
-        loadFAQ();
-    });
-</script>
+                try {
+                    const response = await fetch('/add_question', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question }),
+                    });
+
+                    if (response.ok) {
+                        alert('Question soumise avec succès.');
+                        document.getElementById('add-question-form').reset();
+                    } else {
+                        const error = await response.json();
+                        alert(`Erreur : ${error.error}`);
+                    }
+                } catch (error) {
+                    console.error('Erreur lors de la soumission :', error);
+                    alert('Une erreur est survenue.');
+                }
+            });
+
+            // Afficher/masquer le formulaire
+            addButton.addEventListener('click', () => {
+                const isVisible = getComputedStyle(addQuestionSection).display === 'block';
+                addQuestionSection.style.display = isVisible ? 'none' : 'block';
+            });
+
+            // Charger les FAQ au chargement de la page
+            loadFAQ();
+        });
+    </script>
 
 
 

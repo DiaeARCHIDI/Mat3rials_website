@@ -16,6 +16,8 @@ from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
 
+from collections import Counter
+
 # Importing the initialization script
 from init_db import initialize_database
 
@@ -59,17 +61,27 @@ def load_user(user_id):
 
 
 from flask_wtf import FlaskForm
-from wtforms import PasswordField , StringField
+from wtforms import PasswordField, StringField
 from wtforms.validators import InputRequired, EqualTo
+
 
 # Formulaire pour changer le mot de passe
 class ChangePasswordForm(FlaskForm):
-    username = StringField('Nom d\'utilisateur', validators=[InputRequired()])
-    current_password = PasswordField('Mot de passe actuel', validators=[InputRequired()])
-    new_password = PasswordField('Nouveau mot de passe', validators=[InputRequired()])
-    confirm_password = PasswordField('Confirmer le nouveau mot de passe', validators=[InputRequired(), EqualTo('new_password', message='Les mots de passe doivent correspondre.')])
+    username = StringField("Nom d'utilisateur", validators=[InputRequired()])
+    current_password = PasswordField(
+        "Mot de passe actuel", validators=[InputRequired()]
+    )
+    new_password = PasswordField("Nouveau mot de passe", validators=[InputRequired()])
+    confirm_password = PasswordField(
+        "Confirmer le nouveau mot de passe",
+        validators=[
+            InputRequired(),
+            EqualTo("new_password", message="Les mots de passe doivent correspondre."),
+        ],
+    )
 
-@app.route('/change_password', methods=['GET', 'POST'])
+
+@app.route("/change_password", methods=["GET", "POST"])
 def change_password():
     form = ChangePasswordForm()
 
@@ -79,12 +91,12 @@ def change_password():
         new_password = form.new_password.data
 
         user = User.query.filter_by(username=username).first()
-        if user and user.check_password(current_password, user.cell): 
+        if user and user.check_password(current_password, user.cell):
             user.set_password(new_password, user.cell)
             db.session.commit()
-            flash('Mot de passe mis à jour avec succès!', 'success')
+            flash("Mot de passe mis à jour avec succès!", "success")
 
-    return render_template('change_password.html', form=form)
+    return render_template("change_password.html", form=form)
 
 
 @app.route("/")
@@ -94,8 +106,10 @@ def index():
     """
     return render_template("index.html")
 
+
 USER_QUESTIONS_FILE = "user_questions.json"
 FAQ_FILE = "faq_data.json"
+
 
 def load_faq_data():
     """Charge les FAQ depuis le fichier JSON."""
@@ -104,10 +118,12 @@ def load_faq_data():
             return json.load(file)
     return []
 
+
 def save_faq_data(faq_items):
     """Sauvegarde les FAQ dans le fichier JSON."""
     with open(FAQ_FILE, "w") as file:
         json.dump(faq_items, file, indent=4)
+
 
 def load_user_questions():
     """Charge les questions des utilisateurs depuis le fichier JSON."""
@@ -116,10 +132,13 @@ def load_user_questions():
             return json.load(file)
     return []
 
+
 def save_user_questions(questions):
     """Sauvegarde les questions des utilisateurs dans le fichier JSON."""
     with open(USER_QUESTIONS_FILE, "w") as file:
         json.dump(questions, file, indent=4)
+
+
 @app.route("/add_question", methods=["POST"])
 def add_question():
     """
@@ -135,12 +154,16 @@ def add_question():
     save_user_questions(user_questions)
 
     return jsonify({"message": "Question soumise avec succès."}), 201
+
+
 @app.route("/get_user_questions", methods=["GET"])
 def get_user_questions():
     """
     Renvoie la liste des questions soumises par les utilisateurs.
     """
     return jsonify(load_user_questions())
+
+
 @app.route("/manage_question", methods=["POST"])
 def manage_question():
     """
@@ -167,26 +190,27 @@ def manage_question():
             return jsonify({"message": "Action effectuée avec succès."}), 200
 
     return jsonify({"error": "Question non trouvée."}), 404
-@app.route('/user_questions')
+
+
+@app.route("/user_questions")
 @login_required
 def user_questions():
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
-        return redirect(url_for("index"))  # Redirige l'utilisateur s'il n'est pas SuperAdmin
+        return redirect(
+            url_for("index")
+        )  # Redirige l'utilisateur s'il n'est pas SuperAdmin
 
     return render_template("questions_utilisateurs.html")
+
+
 @app.context_processor
 def inject_user_permissions():
     """
     Injecte les permissions utilisateur dans le contexte des templates.
     """
-    return {
-        'is_super_admin': getattr(current_user, 'is_super_admin', False)
-    }
-
-
-
+    return {"is_super_admin": getattr(current_user, "is_super_admin", False)}
 
 
 @app.route("/get_faq", methods=["GET"])
@@ -198,6 +222,7 @@ def get_faq():
 
 
 ######
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -341,10 +366,11 @@ def delete_superadmin(user_id):
     return redirect(url_for("admin_panel"))
 
 
+"""
 @app.route("/admin/users")
 @login_required
 def admin_users():
-    """
+    
     Permet à un SuperAdmin de récupérer la liste de tous les utilisateurs.
 
     - Vérifie que l'utilisateur connecté est un SuperAdmin.
@@ -354,7 +380,7 @@ def admin_users():
     Exceptions :
     - Aucun mécanisme d'exception spécifique n'est implémenté, mais des erreurs peuvent survenir
     si la base de données est inaccessible.
-    """
+    
     # Vérifier si l'utilisateur connecté est SuperAdmin
     # if not current_user.admin or current_user.admin.role != 'SuperAdmin':
     if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
@@ -363,7 +389,8 @@ def admin_users():
 
     # Récupérer tous les utilisateurs
     users = User.query.all()
-    return render_template("admin_users.html", users=users)
+    return render_template("admin_users.html", users=users, count_avis=count_avis)
+"""
 
 
 @app.route("/admin/user/<int:user_id>")
@@ -502,7 +529,7 @@ def upload_video():
     - Vérifie la validité du fichier vidéo, détecte les doublons et enregistre la vidéo dans la base de données si tout est valide.
     - Extrait les images de la vidéo et les sauvegarde.
     - Si une erreur est détectée (fichier invalide, doublon), un message d'erreur est affiché et l'utilisateur est redirigé vers la page de téléchargement.
-    """ 
+    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -644,7 +671,7 @@ def view_images(video_id):
     Résultat :
     - Vérifie si l'utilisateur est autorisé à voir les images (propriétaire de la vidéo ou SuperAdmin).
     - Récupère et affiche les images extraites de la vidéo, ou affiche un message si aucune image n'est disponible.
-    """ 
+    """
     session["video_id"] = video_id
     # Vérifier si l'utilisateur est un SuperAdmin
     is_super_admin = (
@@ -687,7 +714,7 @@ def delete_video(video_id):
     Résultat :
     - Supprime la vidéo, ses compositions, ses paramètres, ses fichiers et frames associés.
     - En cas d'erreur, un message d'échec est affiché, et la transaction est annulée.
-    """ 
+    """
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à supprimer cette vidéo.")
@@ -756,7 +783,7 @@ def parametres(video_id):
     - Vérifie les droits de l'utilisateur pour configurer les paramètres de la vidéo.
     - Si le formulaire est soumis, valide les données et enregistre les paramètres dans la base de données.
     - Redirige vers la page de calcul de composition après un enregistrement réussi ou affiche un message d'erreur si nécessaire.
-    """ 
+    """
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à configurer les paramètres de cette vidéo.")
@@ -816,7 +843,7 @@ def calcul_composition(video_id):
     - Vérifie que l'utilisateur est autorisé à calculer la composition et que les paramètres sont configurés.
     - Calcule et enregistre la composition, puis redirige vers la page de visualisation de la composition.
     - En cas d'erreur, un message d'erreur est affiché et l'utilisateur est redirigé vers la page des paramètres.
-    """ 
+    """
     # Vérification des droits de l'utilisateur
     video = Video.query.get_or_404(
         video_id
@@ -979,6 +1006,141 @@ def reconstruction_3d():
 
     # Si la méthode est GET, afficher le formulaire ou la page d'instructions
     return render_template("select_image_for_reconstruction.html")
+
+
+@app.route("/history")
+@login_required
+def history():
+    is_super_admin = (
+        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
+    )
+    # Récupérer les vidéos de l'utilisateur actuel
+    user_videos = Video.query.filter_by(user_id=current_user.id).all()
+
+    # Construire une liste des informations nécessaires
+    history_data = []
+    for video in user_videos:
+        # Récupérer tous les paramètres associés à la vidéo
+        parameters_list = Parameters.query.filter_by(video_id=video.id).all()
+
+        for parameters in parameters_list:
+            # Récupérer toutes les compositions associées à ces paramètres
+            compositions = Composition.query.filter_by(
+                parameters_id=parameters.id
+            ).all()
+
+            composition_data = []
+            for composition in compositions:
+                composition_data.append(
+                    {
+                        "material": composition.material.name,
+                        "quantity": composition.quantity,
+                    }
+                )
+
+            # Ajouter les données de la vidéo et des paramètres
+            history_data.append(
+                {
+                    "video_title": video.title,
+                    "created_at": parameters.created_at,
+                    "parameters": {
+                        "id": parameters.id,
+                        "epaisseur": parameters.epaisseur,
+                        "isolant": parameters.isolant,
+                        "isolation_acoustique": parameters.isolation_acoustique,
+                        "texture": parameters.texture,
+                        "couleur": parameters.couleur,
+                    },
+                    "compositions": composition_data,
+                }
+            )
+
+    # Rendre la page avec les données
+    return render_template(
+        "history.html", history_data=history_data, is_super_admin=is_super_admin
+    )
+
+
+@app.route("/delete_composition/<int:parameters_id>", methods=["POST"])
+@login_required
+def delete_composition(parameters_id):
+    # Vérifier que les paramètres existent et appartiennent à l'utilisateur actuel
+    parameters = Parameters.query.filter_by(id=parameters_id).first()
+
+    # Si les paramètres n'existent pas ou la vidéo associée n'appartient pas à l'utilisateur actuel
+    if not parameters or parameters.video.user_id != current_user.id:
+        return jsonify({"error": "Paramètres introuvables ou non autorisés"}), 404
+
+    # Supprimer toutes les compositions associées
+    Composition.query.filter_by(parameters_id=parameters_id).delete()
+
+    # Supprimer les paramètres
+    db.session.delete(parameters)
+    db.session.commit()
+
+    return jsonify({"success": "Composition supprimée avec succès"})
+
+
+@app.route("/submit_feedback", methods=["POST"])
+@login_required
+def submit_feedback():
+    # Vérification de l'utilisateur connecté
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Utilisateur non authentifié"}), 403
+
+    # Récupérer les données envoyées depuis le frontend
+    data = request.get_json()
+    avis = data.get("avis")
+    user_id = data.get("user_id")
+
+    # Vérifier si l'utilisateur existe
+    user = User.query.get(user_id)
+    if user:
+        # Mise à jour de l'avis
+        user.avis = avis
+        db.session.commit()
+        return jsonify({"message": "Avis enregistré avec succès"}), 200
+    else:
+        return jsonify({"error": "Utilisateur non trouvé"}), 404
+
+
+@app.route("/admin/users")
+@login_required
+def admin_users():
+    """
+    Permet à un SuperAdmin de voir le tableau de bord avec tous les utilisateurs et les statistiques d'avis.
+
+    - Vérifie que l'utilisateur connecté est un SuperAdmin.
+    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
+    - Si valide, récupère tous les utilisateurs et les statistiques d'avis.
+    """
+    # Vérifier si l'utilisateur connecté est SuperAdmin
+    if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
+        flash("Accès refusé. Réservé aux administrateurs.", "danger")
+        return redirect(url_for("home"))
+
+    # Récupérer tous les utilisateurs
+    users = User.query.all()
+    avis = [user.avis for user in users if user.avis]
+
+    # Compter les occurrences de chaque type d'avis
+    count_avis = dict(Counter(avis))
+
+    count_avis.setdefault("très insatisfait", 0)
+    count_avis.setdefault("insatisfait", 0)
+    count_avis.setdefault("satisfait", 0)
+    count_avis.setdefault("très satisfait", 0)
+
+    # Sérialisation pour JSON
+    count_avis = {str(k): int(v) for k, v in count_avis.items()}
+    total_votes = len(avis)
+    print(count_avis, total_votes)
+    return render_template(
+        "admin_users.html",
+        users=users,
+        count_avis=count_avis,
+        total_votes=total_votes,
+    )
 
 
 # Création des tables
