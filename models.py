@@ -24,6 +24,7 @@ class Base(DeclarativeBase):
     """
     Classe de base pour toutes les entités de la base de données.
     """
+
     pass
 
 
@@ -41,6 +42,7 @@ class User(UserMixin, db.Model):
         - password_hash : Mot de passe haché.
         - cell : Identifiant unique de l'utilisateur généré.
         - type : Type de l'utilisateur (par défaut "user").
+        - avis : Champ pour stocker l'avis de l'utilisateur (niveau de satisfaction).
 
     Relations :
         - videos : Liste des vidéos associées à cet utilisateur (relation avec la table Video).
@@ -52,6 +54,7 @@ class User(UserMixin, db.Model):
         - generate_cell() : Génère un identifiant unique pour l'utilisateur.
         - create_user(username, password) : Crée un nouvel utilisateur avec un mot de passe haché et une cellule unique.
     """
+
     __tablename__ = "Users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -59,6 +62,7 @@ class User(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
     cell: Mapped[str] = mapped_column(String(120), nullable=False)
     type: Mapped[str] = mapped_column(String(50), nullable=False, default="user")
+    avis: Mapped[str] = mapped_column(String(50), nullable=True)
 
     # Définition des relations
     videos: Mapped[list["Video"]] = relationship(
@@ -119,6 +123,7 @@ class Admin(User):
     Méthodes :
         - create_admin(username, password) : Crée un SuperAdmin avec un mot de passe haché et une cellule unique.
     """
+
     __tablename__ = "admins"
 
     id: Mapped[int] = mapped_column(
@@ -173,6 +178,7 @@ class Video(db.Model):
         - generate_video_hash() : Génère un hash SHA-256 unique pour la vidéo basée sur son contenu.
         - extract_frames(output_folder, frame_interval=30) : Extrait des images de la vidéo à des intervalles spécifiés et les enregistre dans un dossier donné.
     """
+
     __tablename__ = "videos"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -250,6 +256,7 @@ class Material(db.Model):
 
     Cette classe permet de gérer différents matériaux qui peuvent être utilisés dans des compositions.
     """
+
     __tablename__ = "materials"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -282,6 +289,7 @@ class Composition(db.Model):
           en fonction des paramètres spécifiés, en calculant la quantité de chaque matériau et en sauvegardant
           les compositions uniques dans la base de données.
     """
+
     __tablename__ = "compositions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -377,11 +385,12 @@ class Parameters(db.Model):
         - couleur : Couleur du matériau (optionnel).
         - created_at : Date et heure de création des paramètres.
         - video_id : Référence à l'identifiant de la vidéo associée.
-        
+
     Relations :
         - video : Relation avec la classe Video, représentant la vidéo associée à ces paramètres.
         - compositions : Relation avec la classe Composition, représentant les compositions utilisant ces paramètres.
     """
+
     __tablename__ = "parameters"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

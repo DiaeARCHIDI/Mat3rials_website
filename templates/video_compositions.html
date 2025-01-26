@@ -6,7 +6,47 @@
     <title>Composition Calculée</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
-
+    <style>
+        /* Ajout de style pour améliorer l'affichage des compositions */
+        .composition-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-around;
+        }
+        .composition-card {
+            background-color: #f4f4f4;
+            border-radius: 8px;
+            padding: 15px;
+            width: 250px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        .composition-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .composition-card p {
+            font-size: 1em;
+            margin: 10px 0;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
     <!-- Barre de navigation -->
@@ -22,6 +62,7 @@
             <button id="profile-btn"><i class="fas fa-user"></i></button>
             <div id="dropdown" class="dropdown-content">
                 {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('history') }}">Historique</a>
                     <a href="{{ url_for('logout') }}">Déconnexion</a>
                     {% if current_user.role == "SuperAdmin" %}
                         <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
@@ -34,17 +75,25 @@
             </div>
         </div>
     </nav>
-    
+
     <section class="video-preview">
         <h1>Composition Calculée</h1>
         <h2>Vidéo : {{ video.title }}</h2>
 
         {% if composition %}
-            <ul>
+            <div class="composition-container">
                 {% for item in composition %}
-                    <li>{{ item.material.name }} : {{ item.quantity }}%</li>
+                    <div class="composition-card">
+                        <h3>{{ item.material.name }}</h3>
+                        <p>{{ item.quantity }}%</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ item.quantity }}%; background-color: #4caf50;">
+                                {{ item.quantity }}%
+                            </div>
+                        </div>
+                    </div>
                 {% endfor %}
-            </ul>
+            </div>
         {% else %}
             <p>Aucune composition disponible pour cette vidéo et ces paramètres.</p>
         {% endif %}
@@ -52,17 +101,15 @@
         <a href="{{ url_for('home') }}" class="upload-btn">Retour à la page d'accueil</a>
     </section>
 
-
     <script>
         // Gestion de l'affichage du menu profil
         document.getElementById('profile-btn').addEventListener('click', function() {
-        document.querySelector('.profile-menu').classList.toggle('active');
+            document.querySelector('.profile-menu').classList.toggle('active');
         });
     </script>
 
-
     <!-- Pied de page -->
-    <footer>
+    <footer class="fixe-footer">
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 </body>

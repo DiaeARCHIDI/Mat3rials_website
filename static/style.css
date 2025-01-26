@@ -5,6 +5,8 @@ body {
     margin: 0;
     padding: 0;
     background-color: #f4f4f9;
+    
+    
 }
 
 /* Barre de navigation stylisée */
@@ -260,6 +262,34 @@ footer {
     padding: 18px 0;
     margin-top: 18px;
 }
+
+
+.fixed-footer {
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 18px 0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    margin-top: 20px; 
+}
+
+.fixe-footer {
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 18px 0;
+    position: relative;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    margin-top: 20px; 
+}
+
 
 /* page d'accueil */ 
 
@@ -565,6 +595,11 @@ main {
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
+.button.active {
+    background-color: #e74c3c; /* Couleur après clic */
+    color: white;
+}
+
 .button:hover {
     background-color: #34495e;
     transform: scale(1.1);
@@ -765,3 +800,180 @@ section.video-preview a:hover {
     max-height: 1000px;
     padding: 10px;
 }
+
+.nav-buttons .button:hover {
+    background-color: #a993b3a3;
+    transform: scale(1.1);
+}
+
+
+
+
+
+
+
+/* Style pour la section des paramètres */
+.history-entry h4 {
+    font-size: 1.4rem;
+    color: #34495e;
+    margin-bottom: 10px;
+    text-decoration: underline;
+}
+
+/* Paramètres sous forme de liste */
+.history-entry ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin-bottom: 20px;
+}
+
+.history-entry li {
+    font-size: 1.1rem;
+    color: #7f8c8d;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+}
+
+.history-entry li strong {
+    color: #2c3e50;
+    width: 150px; /* Fixe la largeur des labels */
+    text-align: right;
+    margin-right: 10px;
+}
+
+/* Style des compositions */
+.history-entry h4 + ul {
+    background-color: #ecf0f1;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.history-entry ul li {
+    font-size: 1.1rem;
+    color: #34495e;
+    margin: 10px 0;
+    display: flex;
+    align-items: center;
+}
+
+.history-entry ul li strong {
+    font-weight: bold;
+    margin-right: 15px;
+}
+
+/* Style des éléments de composition */
+.history-entry ul li .material {
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.history-entry ul li .quantity {
+    font-style: italic;
+    color: #7f8c8d;
+}
+
+/* Ajouter une ligne de séparation */
+.history-entry ul li + li {
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+}
+
+/* Ajouter une couleur d'arrière-plan légère pour améliorer la lisibilité */
+.history-entry {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Améliorer l'espace entre les entrées */
+.history-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px;
+    padding-bottom: 80px;
+}
+
+.history-entry h3 {
+    font-size: 1.6rem;
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+/* Ajout d'une bordure et de la couleur pour les titres */
+.history-entry h3,
+.history-entry h4 {
+    border-bottom: 2px solid #2980b9;
+    padding-bottom: 5px;
+}
+
+/* Ajout du CSS pour masquer initialement les sections */
+.parameters, .compositions {
+    display: none;
+    margin-top: 15px;
+}
+
+.toggle-btn {
+    background-color: #4CAF50; /* Couleur du bouton */
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.toggle-btn:hover {
+    background-color: #45a049;
+}
+
+.filter-container {
+    margin-bottom: 20px;
+}
+
+.filter-container input, .filter-container select {
+    padding: 5px 10px;
+    margin-right: 10px;
+}
+
+.delete-button {
+    background-color: #dc3545; /* Couleur rouge pour suppression */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background-color: #c82333; /* Rouge plus foncé au survol */
+}
+
+
+/* Style pour la notification toast */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    display: none; /* Cacher la notification par défaut */
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: 9999; /* Assurez-vous que la notification est au-dessus des autres éléments */
+}
+
+/* Classe "show" pour afficher la notification */
+.toast.show {
+    display: block;
+    opacity: 1;
+}
+
+
+

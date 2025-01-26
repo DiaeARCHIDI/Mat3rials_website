@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique des Vidéos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+    <style>
+        /* Style pour le toast */
+
+        .toast {
+            position: fixed;
+            top: 70px; /* Positionné à 20px du haut de la page */
+            left: 50%;
+            transform: translateX(-50%); /* Centre horizontalement */
+            color: white;
+            padding: 10px 20px;  /* Ajuste la taille du toast (espaces autour du texte) */
+            border-radius: 8px;
+            font-size: 16px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            z-index: 9999;
+            text-align: center;
+            max-width: 80%;  /* Limite la largeur du toast à 80% de la page */
+            height:30px;
+            white-space: nowrap; /* Empêche le texte de se couper */
+        }
+
+        /* Classe "show" pour afficher la notification */
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .toast.success {
+            background-color:  rgba(76, 175, 80, 0.7);
+        }
+
+        .toast.error {
+            background-color: red;
+        }
+
+        .toast.confirm {
+            background-color: rgba(255, 165, 0, 0.7); /* Couleur orange pour la confirmation */
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar">
+        <div class="logo">Mat3rials</div>
+        <div class="nav-buttons">
+            <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
+        </div>
+        <div class="profile-menu">
+            <button id="profile-btn"><i class="fas fa-user"></i></button>
+            <div id="dropdown" class="dropdown-content">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}">Déconnexion</a>
+                    {% if is_super_admin %}
+                        <a href="{{ url_for('admin_panel') }}">Panneau Admin</a>
+                        <a href="{{ url_for('admin_users') }}">Gérer les Utilisateurs</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}">Connexion</a>
+                    <a href="{{ url_for('signup') }}">Inscription</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Section historique -->
+    <div class="history-container">
+        <h1>Historique des compositions</h1>
+
+        <!-- Filtre et recherche -->
+        <div class="search-sort">
+            <input type="text" id="searchTitle" placeholder="Rechercher par titre..." oninput="filterVideos()" class="search-bar">
+            <select id="sortSelect" onchange="sortVideos()" class="sort-dropdown">
+                <option value="date_asc">Trier par date (croissant)</option>
+                <option value="date_desc">Trier par date (décroissant)</option>
+                <option value="name_asc">Trier par nom (A-Z)</option>
+                <option value="name_desc">Trier par nom (Z-A)</option>
+            </select>
+        </div>
+
+        <!-- Affichage des vidéos -->
+        <div id="videoList">
+            {% for entry in history_data %}
+                <div class="history-entry" data-title="{{ entry.video_title }}" data-date="{{ entry.created_at }}">
+                    <h3>{{ entry.video_title }}</h3>
+                    <p><strong>Créé le :</strong> {{ entry.created_at }}</p>
+                    <button class="button" onclick="toggleDetails('{{ loop.index }}')">Afficher les paramètres et la composition</button>
+
+                    <div id="parameters-{{ loop.index }}" class="parameters">
+                        <h4>Paramètres :</h4>
+                        <ul>
+                            <li><strong>Épaisseur :</strong> {{ entry.parameters.epaisseur }}</li>
+                            <li><strong>Isolant :</strong> {{ entry.parameters.isolant }}</li>
+                            <li><strong>Isolation acoustique :</strong> {{ entry.parameters.isolation_acoustique }}</li>
+                            <li><strong>Texture :</strong> {{ entry.parameters.texture }}</li>
+                            <li><strong>Couleur :</strong> {{ entry.parameters.couleur }}</li>
+                        </ul>
+                    </div>
+
+                    <div id="compositions-{{ loop.index }}" class="compositions">
+                        <h4>Compositions :</h4>
+                        <ul>
+                            {% for comp in entry.compositions %}
+                                <li><strong>Matériau :</strong> {{ comp.material }} <br>
+                                <strong>Quantité :</strong> {{ comp.quantity }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <button class="button delete-button" onclick="deleteComposition('{{ loop.index }}', '{{ entry.parameters.id }}')">Supprimer la composition</button>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Toast pour les messages de succès ou erreur -->
+    <div id="toast" class="toast"></div>
+
+    <footer class="fixed-footer">
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        // Fonction pour afficher un message de toast
+        function showToast(message, type) {
+            var toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "toast show " + type; // Ajoute la classe selon le type (success ou error)
+            setTimeout(function() {
+                toast.classList.remove("show");
+            }, 3000); // Disparait après 3 secondes
+        }
+
+        // Fonction pour afficher un toast de confirmation avant la suppression
+        function showConfirmToast(message) {
+            var toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "toast show confirm"; // Classe spécifique pour le message de confirmation
+            setTimeout(function() {
+                toast.classList.remove("show");
+            }, 3000); // Disparait après 3 secondes
+        }
+
+        function deleteComposition(index, parametersId) {
+            showConfirmToast("Êtes-vous sûr de vouloir supprimer cette composition ?");
+            if (confirm("Êtes-vous sûr de vouloir supprimer cette composition ?")) {
+                fetch(`/delete_composition/${parametersId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        showToast("Composition supprimée avec succès.", "success");
+                        document.querySelector(`.history-entry[data-title="${document.querySelector('.history-entry').dataset.title}"]`).remove();
+                    } else {
+                        showToast("Erreur lors de la suppression de la composition.", "error");
+                    }
+                })
+                .catch(error => {
+                    console.error("Erreur:", error);
+                    showToast("Erreur lors de la suppression de la composition.", "error");
+                });
+            }
+        }
+
+        // Fonction pour afficher/masquer les paramètres et compositions
+        function toggleDetails(index) {
+            var parameters = document.getElementById('parameters-' + index);
+            var compositions = document.getElementById('compositions-' + index);
+            var button = parameters.previousElementSibling; // Récupère le bouton précédent les paramètres
+
+            // Basculer l'affichage
+            if (parameters.style.display === "none" && compositions.style.display === "none") {
+                parameters.style.display = "block";
+                compositions.style.display = "block";
+                button.textContent = "Masquer les paramètres et la composition";
+                button.classList.add('active'); // Ajouter la classe active
+            } else {
+                parameters.style.display = "none";
+                compositions.style.display = "none";
+                button.textContent = "Afficher les paramètres et la composition";
+                button.classList.remove('active'); // Enlever la classe active
+            }
+        }
+
+        // Fonction pour trier les vidéos
+        function sortVideos() {
+            var sortBy = document.getElementById('sortSelect').value;
+            var videoList = document.getElementById('videoList');
+            var videos = Array.from(videoList.getElementsByClassName('history-entry'));
+
+            // Trier les vidéos en fonction du critère choisi
+            videos.sort(function(a, b) {
+                var titleA = a.getAttribute('data-title').toLowerCase();
+                var titleB = b.getAttribute('data-title').toLowerCase();
+                var dateA = new Date(a.getAttribute('data-date'));
+                var dateB = new Date(b.getAttribute('data-date'));
+
+                if (sortBy === 'date_asc') {
+                    return dateA - dateB;
+                } else if (sortBy === 'date_desc') {
+                    return dateB - dateA;
+                } else if (sortBy === 'name_asc') {
+                    return titleA.localeCompare(titleB);
+                } else if (sortBy === 'name_desc') {
+                    return titleB.localeCompare(titleA);
+                }
+            });
+
+            // Réorganiser les vidéos triées dans le DOM
+            videos.forEach(function(video) {
+                videoList.appendChild(video);
+            });
+        }
+
+        // Fonction pour filtrer les vidéos par titre
+        function filterVideos() {
+            var searchValue = document.getElementById('searchTitle').value.toLowerCase();
+            var videoList = document.getElementById('videoList');
+            var videos = videoList.getElementsByClassName('history-entry');
+
+            // Masquer ou afficher les vidéos en fonction de la recherche
+            Array.from(videos).forEach(function(video) {
+                var title = video.getAttribute('data-title').toLowerCase();
+                if (title.indexOf(searchValue) === -1) {
+                    video.style.display = 'none';
+                } else {
+                    video.style.display = 'block';
+                }
+            });
+        }
+        document.getElementById('profile-btn').addEventListener('click', function() {
+            var dropdown = document.getElementById('dropdown');
+            // Vérifier si le menu est déjà affiché
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none'; // Cacher le menu
+            } else {
+                dropdown.style.display = 'block'; // Afficher le menu
+            }
+        });
+
+        // Fermer le menu si l'utilisateur clique en dehors du bouton de profil
+        window.addEventListener('click', function(event) {
+            var dropdown = document.getElementById('dropdown');
+            var profileBtn = document.getElementById('profile-btn');
+            if (!profileBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.style.display = 'none'; // Fermer le menu si on clique en dehors
+            }
+        });
+
+    </script>
+</body>
+</html>
+
