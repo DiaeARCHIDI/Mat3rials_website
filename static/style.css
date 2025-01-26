@@ -628,7 +628,7 @@ section.video-preview a:hover {
 }
 
 .faq-question {
-    width: 90%;
+    width: 95%;
     padding: 15px;
     background-color: #f1f1f1;
     color: #333;
@@ -688,17 +688,17 @@ section.video-preview a:hover {
     text-align: center;
     padding: 10px;
     cursor: pointer;
-    border: 2px dashed #007bff;
+    border: 2px dashed #555;
     border-radius: 10px;
     background-color: #eaf4ff;
-    color: #007bff;
+    color: #555;
     font-size: 18px;
     font-weight: bold;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #add-button:hover {
-    background-color: #007bff;
+    background-color: #2c3e50;
     color: #fff;
 }
 
@@ -748,7 +748,7 @@ section.video-preview a:hover {
     padding: 10px 20px;
     font-size: 16px;
     color: #fff;
-    background-color: #007bff;
+    background-color: #2c3e50;
     border: none;
     border-radius: 5px;
     cursor: pointer;
@@ -756,7 +756,7 @@ section.video-preview a:hover {
 }
 
 #add-faq-form .submit-btn:hover {
-    background-color: #0056b3;
+    background-color: #2c3e50;
 }
 
 /* Transition des éléments FAQ */
