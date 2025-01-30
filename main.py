@@ -18,7 +18,6 @@ from flask import session
 
 from collections import Counter
 
-# Importing the initialization script
 from init_db import initialize_database
 
 

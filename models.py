@@ -2,13 +2,10 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import relationship, Mapped, mapped_column, declared_attr
 from sqlalchemy import (
-    Column,
     Integer,
     String,
     DateTime,
     ForeignKey,
-    Float,
-    UniqueConstraint,
 )
 from flask_login import UserMixin
 import hashlib
