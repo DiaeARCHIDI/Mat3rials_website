@@ -311,59 +311,71 @@ class Composition(db.Model):
 
     @staticmethod
     def generate_compositions(video, parameters):
-        # Créer une chaîne unique basée sur la vidéo et les paramètres pour garantir une composition déterministe
-        unique_string = f"{video.id}_{parameters.id}_{parameters.isolant}_{parameters.isolation_acoustique}_{parameters.texture}_{parameters.couleur}"
-
-        # Générer un hash à partir de cette chaîne unique pour garantir une graine unique
+        """
+        Génère une composition de matériaux en fonction des paramètres spécifiés.
+        """
+    # Créer une graine déterministe basée sur les paramètres
+        unique_string = f"{video.id}{parameters.id}{parameters.isolant}{parameters.isolation_acoustique}{parameters.texture}_{parameters.couleur}"
         random.seed(hashlib.sha256(unique_string.encode()).hexdigest())
 
-        # Appliquer un facteur de base pour les paramètres
-        factor = 1
-        if parameters.epaisseur:
-            factor += parameters.epaisseur * 0.1
-        if parameters.isolant != "aucun":
-            factor += 0.2
-        if parameters.isolation_acoustique != "faible":
-            factor += 0.15
-        if parameters.texture != "lisse":
-            factor += 0.1
-        if parameters.couleur != "aucune":
-            factor += 0.05
+    # Poids des paramètres influençant la composition
+        param_weights = {
+            "epaisseur": 0.4,  # Influence majeure
+            "isolant": 0.3,    # Influence modérée
+            "isolation_acoustique": 0.15,  # Influence modérée-faible
+            "texture": 0.1,    # Influence faible
+            "couleur": 0.05,   # Influence mineure
+        }
 
+    # Normalisation des valeurs des paramètres
+        epaisseur_score = min(max(parameters.epaisseur / 100, 0), 1)  # Normalisé entre 0 et 1
+        isolant_score = 1 if parameters.isolant != "aucun" else 0
+        acoustique_score = {"faible": 0.2, "moyenne": 0.6, "élevée": 1}.get(
+            parameters.isolation_acoustique, 0
+        )
+        texture_score = 0.8 if parameters.texture != "lisse" else 0.2
+        couleur_score = 0.7 if parameters.couleur != "aucune" else 0.3
+
+    # Calcul de l'impact total
+        total_score = (
+            param_weights["epaisseur"] * epaisseur_score
+            + param_weights["isolant"] * isolant_score
+            + param_weights["isolation_acoustique"] * acoustique_score
+            + param_weights["texture"] * texture_score
+            + param_weights["couleur"] * couleur_score
+        )
+
+    # Récupération des matériaux
         materials = Material.query.all()
+        base_quantities = [random.uniform(0.8, 1.2) for _ in materials]
 
-        # Générer les quantités des matériaux
-        quantities = []
-        for _ in materials:
-            quantity = (
-                random.randint(10, 100) * factor
-            )  # Appliquer le facteur et l'aléatoire
-            quantities.append(quantity)
+    # Ajuster les quantités en fonction du score total
+        adjusted_quantities = [
+            round(base * (1 + total_score), 2) for base in base_quantities
+        ]
 
-        total = sum(quantities)
-        normalized_quantities = [round(q / total * 100, 2) for q in quantities]
+    # Normaliser les quantités pour que la somme fasse 100%
+        total = sum(adjusted_quantities)
+        normalized_quantities = [round(q / total * 100, 2) for q in adjusted_quantities]
 
+    # Créer ou mettre à jour les compositions
         compositions = []
         for material, quantity in zip(materials, normalized_quantities):
-            # Vérifier si la composition existe déjà pour cette vidéo et ces paramètres
             existing_composition = Composition.query.filter_by(
                 video_id=video.id, parameters_id=parameters.id, material_id=material.id
             ).first()
             if existing_composition:
-                continue  # Si la composition existe déjà, on passe à la suivante
+                existing_composition.quantity = quantity
+            else:
+                composition = Composition(
+                    video_id=video.id,
+                    material_id=material.id,
+                    quantity=quantity,
+                    parameters_id=parameters.id,
+                )
+                db.session.add(composition)
+                compositions.append(composition)
 
-            # Créer une nouvelle composition
-            composition = Composition(
-                video_id=video.id,
-                material_id=material.id,
-                quantity=quantity,
-                parameters_id=parameters.id,
-            )
-            # Ajouter l'objet à la session
-            db.session.add(composition)
-            compositions.append(composition)
-
-        # Valider les changements dans la base de données
         db.session.commit()
 
         return compositions
