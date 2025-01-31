@@ -59,43 +59,36 @@ def load_user(user_id):
     return User.query.get(user_id)
 
 
+
+from werkzeug.security import check_password_hash
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, StringField
-from wtforms.validators import InputRequired, EqualTo
+from wtforms import PasswordField
+from wtforms.validators import DataRequired
 
-
-# Formulaire pour changer le mot de passe
 class ChangePasswordForm(FlaskForm):
-    username = StringField("Nom d'utilisateur", validators=[InputRequired()])
-    current_password = PasswordField(
-        "Mot de passe actuel", validators=[InputRequired()]
-    )
-    new_password = PasswordField("Nouveau mot de passe", validators=[InputRequired()])
-    confirm_password = PasswordField(
-        "Confirmer le nouveau mot de passe",
-        validators=[
-            InputRequired(),
-            EqualTo("new_password", message="Les mots de passe doivent correspondre."),
-        ],
-    )
+    current_password = PasswordField('Mot de passe actuel', validators=[DataRequired()])
+    new_password = PasswordField('Nouveau mot de passe', validators=[DataRequired()])
+    confirm_password = PasswordField('Confirmer le nouveau mot de passe', validators=[DataRequired()])
 
 
+@login_required
 @app.route("/change_password", methods=["GET", "POST"])
 def change_password():
     form = ChangePasswordForm()
 
     if form.validate_on_submit():
-        username = form.username.data
         current_password = form.current_password.data
         new_password = form.new_password.data
+        
+        user = current_user
 
-        user = User.query.filter_by(username=username).first()
-        if user and user.check_password(current_password, user.cell):
-            user.set_password(new_password, user.cell)
+        if user and check_password_hash(user.password_hash, current_password):
+            user.set_password(new_password)
             db.session.commit()
-            flash("Mot de passe mis à jour avec succès!", "success")
-
+            return render_template("change_password.html", form=form)
+        
     return render_template("change_password.html", form=form)
+
 
 
 @app.route("/")
