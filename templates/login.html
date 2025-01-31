@@ -27,15 +27,42 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            z-index: 9999; /* Pour être au-dessus de tout */
+            z-index: 9999;
         }
 
-    
         .error-password i {
             color: #721c24;
         }
+
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            max-width: 300px; /* Taille réduite pour éviter un champ trop long */
+            margin: auto; /* Centre le champ */
+        }
+
+        .password-container input {
+            width: 100%;
+            padding-right: 40px;
+            padding-left: 10px;
+            height: 20px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .toggle-password:hover {
+            color: #333;
+        }
     </style>
-    
 </head>
 <body>
     <header class="navbar">
@@ -53,13 +80,18 @@
 
                 <div class="form-group">
                     <label for="password">Mot de passe :</label>
-                    <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe">
+                    <div class="password-container">
+                        <input type="password" name="password" id="password" required placeholder="Mot de passe">
+                        <span class="toggle-password">
+                            <i class="fas fa-eye-slash"></i>
+                        </span>
+                    </div>
                 </div>
 
                 <button type="submit">Se connecter</button>
             </form>
 
-            <!-- Affichage des messages flash uniquement après soumission du formulaire -->
+            <!-- Affichage des messages flash -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -73,17 +105,29 @@
                 {% endif %}
             {% endwith %}
 
-        
-            
             <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
         </div>
     </main>
 
-    <!-- Pied de page -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const togglePassword = document.querySelector(".toggle-password");
+            const passwordInput = document.getElementById("password");
+
+            togglePassword.addEventListener("click", function () {
+                if (passwordInput.type === "password") {
+                    passwordInput.type = "text";
+                    togglePassword.innerHTML = '<i class="fas fa-eye"></i>'; // Icône œil ouvert
+                } else {
+                    passwordInput.type = "password";
+                    togglePassword.innerHTML = '<i class="fas fa-eye-slash"></i>'; // Icône œil barré
+                }
+            });
+        });
+    </script>
 </body>
 </html>
