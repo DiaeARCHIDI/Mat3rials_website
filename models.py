@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.orm import relationship, Mapped, mapped_column, declared_attr
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 from sqlalchemy import (
     Integer,
     String,
@@ -21,7 +21,6 @@ class Base(DeclarativeBase):
     """
     Classe de base pour toutes les entités de la base de données.
     """
-
     pass
 
 
@@ -67,8 +66,8 @@ class User(UserMixin, db.Model):
     )
 
     __mapper_args__ = {
-        "polymorphic_identity": "user",  # Identifiant polymorphique pour la classe de base
-        "polymorphic_on": "type",  # Indique la colonne qui définit le type
+        "polymorphic_identity": "user",
+        "polymorphic_on": "type",
     }
 
     @staticmethod
@@ -88,21 +87,18 @@ class User(UserMixin, db.Model):
         """Génère un identifiant unique pour l'utilisateur (cell)"""
         return str(
             uuid.uuid4()
-        )  # Utilisation de UUID pour générer un identifiant unique
+        )
 
     @staticmethod
     def create_user(username, password):
         """Créer un utilisateur avec un mot de passe haché et une cellule générée automatiquement."""
         cell = (
             User.generate_cell()
-        )  # Appeler la méthode generate_cell pour générer un numéro unique
-
-        # Créer un nouvel utilisateur
+        )
         new_user = User(username=username, type="user")
         new_user.set_password(
             password, cell
-        )  # Utiliser la méthode set_password pour hacher le mot de passe et associer la cellule
-
+        )
         db.session.add(new_user)
         db.session.commit()
         return new_user
@@ -134,15 +130,12 @@ class Admin(User):
     )
 
     __mapper_args__ = {
-        "polymorphic_identity": "admin",  # Identifiant polymorphique pour les administrateurs
+        "polymorphic_identity": "admin",
     }
 
-    # Méthode pour créer un SuperAdmin
     @staticmethod
     def create_admin(username, password):
         cell = User.generate_cell()
-
-        # Créer l'objet Admin associé à cet utilisateur
         admin = Admin(role="SuperAdmin", username=username, type="admin")
         admin.set_password(password, cell)
         db.session.add(admin)

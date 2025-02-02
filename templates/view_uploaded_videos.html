@@ -37,7 +37,6 @@
 
 
   <main>
-    <!-- Barre de recherche et tri -->
     <div class="search-sort">
       <input type="text" id="search-video" placeholder="Rechercher une vidéo par nom..." class="search-bar">
       <select id="sort-videos" class="sort-dropdown">
@@ -74,84 +73,12 @@
     {% endif %}
   </main>
 
-  <!-- Footer -->
   <footer>
     <p>&copy; 2024 Mat3rials - Tous droits réservés</p>
   </footer>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-  <script>
-    // Logique de tri des vidéos
-    const sortSelect = document.getElementById('sort-videos');
-    const searchInput = document.getElementById('search-video');
-    const videoList = document.getElementById('video-list');
-    
-    sortSelect.addEventListener('change', function() {
-      const sortBy = this.value;
-      sortVideos(sortBy);
-    });
-
-    searchInput.addEventListener('input', function() {
-      const query = this.value.toLowerCase();
-      filterVideos(query);
-    });
-
-    function sortVideos(sortBy) {
-      const videos = Array.from(videoList.children);
-
-      videos.sort((a, b) => {
-        const titleA = a.querySelector('h3').textContent.toLowerCase();
-        const titleB = b.querySelector('h3').textContent.toLowerCase();
-
-        const dateA = new Date(
-          a.querySelector('p').textContent
-            .match(/(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})/)[0]
-            .split('/')
-            .reverse()
-            .join('-')
-        );
-
-        const dateB = new Date(
-          b.querySelector('p').textContent
-            .match(/(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})/)[0]
-            .split('/')
-            .reverse()
-            .join('-')
-        );
-
-        if (sortBy === 'name_asc') {
-          return titleA.localeCompare(titleB);
-        } else if (sortBy === 'name_desc') {
-          return titleB.localeCompare(titleA);
-        } else if (sortBy === 'date_asc') {
-          return dateA - dateB;
-        } else if (sortBy === 'date_desc') {
-          return dateB - dateA;
-        }
-      });
-
-      // Réorganiser les vidéos
-      videos.forEach(video => videoList.appendChild(video));
-    }
+  <script src="static/script.js"></script>
 
 
-
-    function filterVideos(query) {
-      const videos = Array.from(videoList.children);
-      videos.forEach(video => {
-        const title = video.querySelector('h3').textContent.toLowerCase();
-        if (title.includes(query)) {
-          video.style.display = '';
-        } else {
-          video.style.display = 'none';
-        }
-      });
-    }
-
-    // Gestion de l'affichage du menu profil
-    document.getElementById('profile-btn').addEventListener('click', function() {
-      document.querySelector('.profile-menu').classList.toggle('active');
-    });
-  </script>
 </body>
 </html>

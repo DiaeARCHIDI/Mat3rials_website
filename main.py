@@ -20,6 +20,11 @@ from collections import Counter
 
 from init_db import initialize_database
 
+# Useful for the function for changing the password
+from flask_wtf import FlaskForm
+from wtforms import PasswordField
+from wtforms.validators import DataRequired, Length
+
 
 app = Flask(__name__)
 app.secret_key = "votre_cle_secrete"
@@ -59,36 +64,41 @@ def load_user(user_id):
     return User.query.get(user_id)
 
 
-
-from werkzeug.security import check_password_hash
-from flask_wtf import FlaskForm
-from wtforms import PasswordField
-from wtforms.validators import DataRequired
-
 class ChangePasswordForm(FlaskForm):
     current_password = PasswordField('Mot de passe actuel', validators=[DataRequired()])
-    new_password = PasswordField('Nouveau mot de passe', validators=[DataRequired()])
+    new_password = PasswordField('Nouveau mot de passe', validators=[DataRequired(), Length(min=8, message="Le mot de passe doit contenir au moins 8 caractères.")])
     confirm_password = PasswordField('Confirmer le nouveau mot de passe', validators=[DataRequired()])
 
 
-@login_required
 @app.route("/change_password", methods=["GET", "POST"])
+@login_required
 def change_password():
     form = ChangePasswordForm()
 
     if form.validate_on_submit():
         current_password = form.current_password.data
         new_password = form.new_password.data
-        
+        confirm_password = form.confirm_password.data
+
         user = current_user
+        if user is None:
+            flash("Utilisateur non trouvé.", "danger")
+            return redirect(url_for("change_password"))
 
-        if user and check_password_hash(user.password_hash, current_password):
-            user.set_password(new_password)
-            db.session.commit()
-            return render_template("change_password.html", form=form)
-        
+        if not user.check_password(current_password, user.cell):
+            flash("Mot de passe actuel incorrect.", "danger")
+            return redirect(url_for("change_password"))
+        if new_password != confirm_password:
+            flash("Les nouveaux mots de passe ne correspondent pas.", "danger")
+            return redirect(url_for("change_password"))
+        user.set_password(new_password, user.cell)  
+
+        db.session.commit()
+
+        flash("Mot de passe changé avec succès.", "success")
+        return redirect(url_for("change_password"))
+
     return render_template("change_password.html", form=form)
-
 
 
 @app.route("/")
@@ -213,9 +223,6 @@ def get_faq():
     return jsonify(load_faq_data())
 
 
-######
-
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """
@@ -241,7 +248,6 @@ def login():
             flash("Nom d'utilisateur incorrect.", "error")  # Message pour utilisateur incorrect
 
     return render_template("login.html")
-
 
 
 @app.route("/signup", methods=["GET", "POST"])
@@ -913,25 +919,19 @@ def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Le fichier image '{image_path}' n'existe pas.")
 
-    # Charger l'image en niveaux de gris
     image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
     if image is None:
         raise ValueError(
             "Impossible de lire l'image. Vérifiez qu'il s'agit d'un fichier image valide."
         )
 
-    # Redimensionner l'image
     image = cv2.resize(image, resize_dim)
 
-    # Générer les coordonnées 3D (X, Y, Z)
     h, w = image.shape
     x, y = np.meshgrid(np.arange(w), np.arange(h))
     z = image.astype(float)
 
-    # Créer un nuage de points
     points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-
-    # Retourner les points sous forme de JSON
     return points.tolist()
 
 
