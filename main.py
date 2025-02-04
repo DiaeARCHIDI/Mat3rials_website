@@ -65,9 +65,19 @@ def load_user(user_id):
 
 
 class ChangePasswordForm(FlaskForm):
-    current_password = PasswordField('Mot de passe actuel', validators=[DataRequired()])
-    new_password = PasswordField('Nouveau mot de passe', validators=[DataRequired(), Length(min=8, message="Le mot de passe doit contenir au moins 8 caractères.")])
-    confirm_password = PasswordField('Confirmer le nouveau mot de passe', validators=[DataRequired()])
+    current_password = PasswordField("Mot de passe actuel", validators=[DataRequired()])
+    new_password = PasswordField(
+        "Nouveau mot de passe",
+        validators=[
+            DataRequired(),
+            Length(
+                min=8, message="Le mot de passe doit contenir au moins 8 caractères."
+            ),
+        ],
+    )
+    confirm_password = PasswordField(
+        "Confirmer le nouveau mot de passe", validators=[DataRequired()]
+    )
 
 
 @app.route("/change_password", methods=["GET", "POST"])
@@ -91,7 +101,7 @@ def change_password():
         if new_password != confirm_password:
             flash("Les nouveaux mots de passe ne correspondent pas.", "danger")
             return redirect(url_for("change_password"))
-        user.set_password(new_password, user.cell)  
+        user.set_password(new_password, user.cell)
 
         db.session.commit()
 
@@ -236,16 +246,20 @@ def login():
         password = request.form.get("password")
 
         user = User.query.filter_by(username=username).first()
-        
+
         if user:
             # Vérifier si le mot de passe est correct
             if user.check_password(password, user.cell):
                 login_user(user)
                 return redirect(url_for("home"))
             else:
-                flash("Mot de passe incorrect.", "error")  # Message pour mot de passe incorrect
+                flash(
+                    "Mot de passe incorrect.", "error"
+                )  # Message pour mot de passe incorrect
         else:
-            flash("Nom d'utilisateur incorrect.", "error")  # Message pour utilisateur incorrect
+            flash(
+                "Nom d'utilisateur incorrect.", "error"
+            )  # Message pour utilisateur incorrect
 
     return render_template("login.html")
 
@@ -797,29 +811,29 @@ def parametres(video_id):
 
     if request.method == "POST":
         # Récupérer les valeurs du formulaire
-        epaisseur = request.form.get("epaisseur", type=int)  # Convertir en entier
-        isolant = request.form.get("isolant")
-        isolation_acoustique = request.form.get("isolationAcoustique")
+        thickness = request.form.get("thickness", type=int)  # Convertir en entier
+        insulation = request.form.get("insulation")
+        acoustic_insulation = request.form.get("acoustic_insulation")
         texture = request.form.get("texture")
-        couleur = request.form.get("couleur")
+        color = request.form.get("color")
 
         # Validation des données (vous pouvez ajouter plus de validations si nécessaire)
         if (
-            not epaisseur
-            or not isolant
-            or not isolation_acoustique
+            not thickness
+            or not insulation
+            or not acoustic_insulation
             or not texture
-            or not couleur
+            or not color
         ):
             flash("Tous les champs doivent être remplis.", "danger")
             return redirect(url_for("parametres", video_id=video_id))
 
         parameters = Parameters(
-            epaisseur=epaisseur,
-            isolant=isolant,
-            isolation_acoustique=isolation_acoustique,
+            thickness=thickness,
+            insulation=insulation,
+            acoustic_insulation=acoustic_insulation,
             texture=texture,
-            couleur=couleur,
+            color=color,
             video_id=video_id,
         )
         db.session.add(parameters)
@@ -1043,11 +1057,11 @@ def history():
                     "created_at": parameters.created_at,
                     "parameters": {
                         "id": parameters.id,
-                        "epaisseur": parameters.epaisseur,
-                        "isolant": parameters.isolant,
-                        "isolation_acoustique": parameters.isolation_acoustique,
+                        "thickness": parameters.thickness,
+                        "insulation": parameters.insulation,
+                        "acoustic_insulation": parameters.acoustic_insulation,
                         "texture": parameters.texture,
-                        "couleur": parameters.couleur,
+                        "color": parameters.color,
                     },
                     "compositions": composition_data,
                 }
@@ -1088,14 +1102,14 @@ def submit_feedback():
 
     # Récupérer les données envoyées depuis le frontend
     data = request.get_json()
-    avis = data.get("avis")
+    user_review = data.get("user_review")
     user_id = data.get("user_id")
 
     # Vérifier si l'utilisateur existe
     user = User.query.get(user_id)
     if user:
         # Mise à jour de l'avis
-        user.avis = avis
+        user.user_review = user_review
         db.session.commit()
         return jsonify({"message": "Avis enregistré avec succès"}), 200
     else:
@@ -1119,24 +1133,24 @@ def admin_users():
 
     # Récupérer tous les utilisateurs
     users = User.query.all()
-    avis = [user.avis for user in users if user.avis]
+    user_review = [user.user_review for user in users if user.user_review]
 
     # Compter les occurrences de chaque type d'avis
-    count_avis = dict(Counter(avis))
+    count_user_review = dict(Counter(user_review))
 
-    count_avis.setdefault("très insatisfait", 0)
-    count_avis.setdefault("insatisfait", 0)
-    count_avis.setdefault("satisfait", 0)
-    count_avis.setdefault("très satisfait", 0)
+    count_user_review.setdefault("très insatisfait", 0)
+    count_user_review.setdefault("insatisfait", 0)
+    count_user_review.setdefault("satisfait", 0)
+    count_user_review.setdefault("très satisfait", 0)
 
     # Sérialisation pour JSON
-    count_avis = {str(k): int(v) for k, v in count_avis.items()}
-    total_votes = len(avis)
-    print(count_avis, total_votes)
+    count_user_review = {str(k): int(v) for k, v in count_user_review.items()}
+    total_votes = len(user_review)
+    print(count_user_review, total_votes)
     return render_template(
         "admin_users.html",
         users=users,
-        count_avis=count_avis,
+        count_user_review=count_user_review,
         total_votes=total_votes,
     )
 

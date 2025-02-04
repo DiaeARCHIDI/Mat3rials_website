@@ -16,39 +16,40 @@ import uuid
 from datetime import datetime
 
 
-# Initialisation de SQLAlchemy
+# SQLAlchemy Initialization
 class Base(DeclarativeBase):
     """
-    Classe de base pour toutes les entités de la base de données.
+    Base class for all database entities.
     """
+
     pass
 
 
 db = SQLAlchemy(model_class=Base)
 
 
-# Modèles de la base de données
+# Database Models
 class User(UserMixin, db.Model):
     """
-    Modèle représentant un utilisateur dans la base de données.
+    Model representing a user in the database.
 
-    Attributs :
-        - id : Identifiant unique de l'utilisateur (clé primaire).
-        - username : Nom d'utilisateur unique.
-        - password_hash : Mot de passe haché.
-        - cell : Identifiant unique de l'utilisateur généré.
-        - type : Type de l'utilisateur (par défaut "user").
-        - avis : Champ pour stocker l'avis de l'utilisateur (niveau de satisfaction).
+    Attributes:
+        - id: Unique identifier for the user (primary key).
+        - username: Unique username.
+        - password_hash: Hashed password.
+        - cell: Unique identifier generated for the user.
+        - type: User type (default "user").
+        - user_review: Field to store user feedback (satisfaction level).
 
-    Relations :
-        - videos : Liste des vidéos associées à cet utilisateur (relation avec la table Video).
+    Relationships:
+        - videos: List of videos associated with this user (relation with the Video table).
 
-    Méthodes :
-        - hash_password(password, cell) : Hache le mot de passe avec l'identifiant de cellule.
-        - set_password(password, cell) : Définit le mot de passe et l'identifiant de cellule de l'utilisateur.
-        - check_password(password, cell) : Vérifie si le mot de passe et la cellule sont valides.
-        - generate_cell() : Génère un identifiant unique pour l'utilisateur.
-        - create_user(username, password) : Crée un nouvel utilisateur avec un mot de passe haché et une cellule unique.
+    Methods:
+        - hash_password(password, cell): Hashes the password using the cell identifier.
+        - set_password(password, cell): Sets the user's password and cell identifier.
+        - check_password(password, cell): Verifies if the password and cell are valid.
+        - generate_cell(): Generates a unique identifier for the user.
+        - create_user(username, password): Creates a new user with a hashed password and unique cell.
     """
 
     __tablename__ = "Users"
@@ -58,9 +59,9 @@ class User(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
     cell: Mapped[str] = mapped_column(String(120), nullable=False)
     type: Mapped[str] = mapped_column(String(50), nullable=False, default="user")
-    avis: Mapped[str] = mapped_column(String(50), nullable=True)
+    user_review: Mapped[str] = mapped_column(String(50), nullable=True)
 
-    # Définition des relations
+    # Define relationships
     videos: Mapped[list["Video"]] = relationship(
         "Video", back_populates="author", lazy="select"
     )
@@ -84,21 +85,15 @@ class User(UserMixin, db.Model):
 
     @staticmethod
     def generate_cell():
-        """Génère un identifiant unique pour l'utilisateur (cell)"""
-        return str(
-            uuid.uuid4()
-        )
+        """Generates a unique identifier for the user (cell)."""
+        return str(uuid.uuid4())
 
     @staticmethod
     def create_user(username, password):
-        """Créer un utilisateur avec un mot de passe haché et une cellule générée automatiquement."""
-        cell = (
-            User.generate_cell()
-        )
+        """Creates a user with a hashed password and automatically generated cell."""
+        cell = User.generate_cell()
         new_user = User(username=username, type="user")
-        new_user.set_password(
-            password, cell
-        )
+        new_user.set_password(password, cell)
         db.session.add(new_user)
         db.session.commit()
         return new_user
@@ -106,25 +101,25 @@ class User(UserMixin, db.Model):
 
 class Admin(User):
     """
-    Modèle représentant un administrateur, hérite de la classe User.
+    Model representing an administrator, inheriting from the User class.
 
-    Attributs :
-        - id : Identifiant unique de l'administrateur (clé primaire, clé étrangère vers la table Users).
-        - role : Rôle de l'administrateur (par défaut "SuperAdmin").
-        - created_at : Date et heure de création de l'administrateur.
+    Attributes:
+        - id: Unique identifier for the administrator (primary key, foreign key to the Users table).
+        - role: Administrator role (default "SuperAdmin").
+        - created_at: Date and time of administrator creation.
 
-    Méthodes :
-        - create_admin(username, password) : Crée un SuperAdmin avec un mot de passe haché et une cellule unique.
+    Methods:
+        - create_admin(username, password): Creates a SuperAdmin with a hashed password and unique cell.
     """
 
     __tablename__ = "admins"
 
     id: Mapped[int] = mapped_column(
         Integer, ForeignKey("Users.id"), primary_key=True
-    )  # Clé étrangère vers User
+    )  # Foreign key to User
     role: Mapped[str] = mapped_column(
         String(50), nullable=False, default="SuperAdmin"
-    )  # Rôle unique : SuperAdmin
+    )  # Unique role: SuperAdmin
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=datetime.utcnow
     )
@@ -145,28 +140,28 @@ class Admin(User):
 
 class Video(db.Model):
     """
-    Modèle représentant une vidéo téléchargée par un utilisateur.
+    Model representing a video uploaded by a user.
 
-    Attributs :
-        - id : Identifiant unique de la vidéo (clé primaire).
-        - title : Titre de la vidéo (unique par utilisateur).
-        - filepath : Chemin du fichier vidéo.
-        - filename : Nom du fichier vidéo.
-        - video_hash : Hash SHA-256 de la vidéo pour l'identification unique.
-        - uploaded_at : Date et heure de téléchargement de la vidéo.
+    Attributes:
+        - id: Unique identifier for the video (primary key).
+        - title: Video title (unique per user).
+        - filepath: Path to the video file.
+        - filename: Name of the video file.
+        - video_hash: SHA-256 hash of the video for unique identification.
+        - uploaded_at: Date and time of video upload.
 
-    Relations :
-        - author : Relation avec la classe User, représentant l'auteur de la vidéo.
-        - compositions : Relation avec la classe Composition, représentant les compositions calculées pour la vidéo.
-        - parameters : Relation avec la classe Parameters, représentant les paramètres associés à la vidéo.
+    Relationships:
+        - author: Relation with the User class, representing the author of the video.
+        - compositions: Relation with the Composition class, representing compositions calculated for the video.
+        - parameters: Relation with the Parameters class, representing parameters associated with the video.
 
-    Contraintes :
-        - `unique_title_per_user` : Assure l'unicité du titre de la vidéo pour chaque utilisateur.
-        - `unique_video_per_user` : Assure l'unicité du hash vidéo pour chaque utilisateur.
+    Constraints:
+        - `unique_title_per_user`: Ensures title uniqueness for each user.
+        - `unique_video_per_user`: Ensures video hash uniqueness for each user.
 
-    Méthodes :
-        - generate_video_hash() : Génère un hash SHA-256 unique pour la vidéo basée sur son contenu.
-        - extract_frames(output_folder, frame_interval=30) : Extrait des images de la vidéo à des intervalles spécifiés et les enregistre dans un dossier donné.
+    Methods:
+        - generate_video_hash(): Generates a unique SHA-256 hash for the video based on its content.
+        - extract_frames(output_folder, frame_interval=30): Extracts images from the video at specified intervals and saves them to a given folder.
     """
 
     __tablename__ = "videos"
@@ -180,7 +175,7 @@ class Video(db.Model):
         DateTime, nullable=False, default=datetime.utcnow()
     )
 
-    # Relation avec User
+    # Relationship with User
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("Users.id"), nullable=False
     )
@@ -231,20 +226,20 @@ class Video(db.Model):
 
 class Material(db.Model):
     """
-    Modèle représentant un matériau utilisé dans les compositions.
+    Model representing a material used in compositions.
 
-    Attributs :
-        - id : Identifiant unique du matériau (clé primaire).
-        - name : Nom du matériau (unique).
-        - description : Description facultative du matériau.
+    Attributes:
+        - id: Unique identifier of the material (primary key).
+        - name: Name of the material (unique).
+        - description: Optional description of the material.
 
-    Relations :
-        - compositions : Relation avec la classe Composition, représentant les compositions associées à ce matériau.
+    Relationships:
+        - compositions: Relationship with the Composition class, representing compositions associated with this material.
 
-    Contraintes :
-        - Le nom du matériau est unique dans la table.
+    Constraints:
+        - The name of the material must be unique in the table.
 
-    Cette classe permet de gérer différents matériaux qui peuvent être utilisés dans des compositions.
+    This class manages different materials that can be used in compositions.
     """
 
     __tablename__ = "materials"
@@ -260,24 +255,24 @@ class Material(db.Model):
 
 class Composition(db.Model):
     """
-    Modèle représentant une composition de matériaux pour une vidéo.
+    Model representing a material composition for a video.
 
-    Attributs :
-        - id : Identifiant unique de la composition (clé primaire).
-        - video_id : Référence à l'identifiant de la vidéo associée.
-        - material_id : Référence à l'identifiant du matériau utilisé dans la composition.
-        - quantity : Quantité de matériau utilisé dans la composition.
-        - parameters_id : Référence à l'identifiant des paramètres utilisés pour la composition.
+    Attributes:
+        - id: Unique identifier of the composition (primary key).
+        - video_id: Reference to the associated video's identifier.
+        - material_id: Reference to the identifier of the material used in the composition.
+        - quantity: Quantity of material used in the composition.
+        - parameters_id: Reference to the identifier of the parameters used for the composition.
 
-    Relations :
-        - video : Relation avec la classe Video, représentant la vidéo associée à cette composition.
-        - material : Relation avec la classe Material, représentant le matériau utilisé dans la composition.
-        - parameters : Relation avec la classe Parameters, représentant les paramètres utilisés pour la composition.
+    Relationships:
+        - video: Relationship with the Video class, representing the video associated with this composition.
+        - material: Relationship with the Material class, representing the material used in the composition.
+        - parameters: Relationship with the Parameters class, representing the parameters used in the composition.
 
-    Méthode statique :
-        - generate_compositions(video, parameters) : Génère une composition de matériaux pour une vidéo donnée
-          en fonction des paramètres spécifiés, en calculant la quantité de chaque matériau et en sauvegardant
-          les compositions uniques dans la base de données.
+    Static Method:
+        - generate_compositions(video, parameters): Generates a material composition for a given video
+          based on the specified parameters, calculating the quantity of each material and saving
+          unique compositions in the database.
     """
 
     __tablename__ = "compositions"
@@ -305,53 +300,55 @@ class Composition(db.Model):
     @staticmethod
     def generate_compositions(video, parameters):
         """
-        Génère une composition de matériaux en fonction des paramètres spécifiés.
+        Generates a material composition based on the specified parameters.
         """
-    # Créer une graine déterministe basée sur les paramètres
-        unique_string = f"{video.id}{parameters.id}{parameters.isolant}{parameters.isolation_acoustique}{parameters.texture}_{parameters.couleur}"
+        # Create a deterministic seed based on parameters
+        unique_string = f"{video.id}{parameters.id}{parameters.insulation}{parameters.acoustic_insulation}{parameters.texture}_{parameters.color}"
         random.seed(hashlib.sha256(unique_string.encode()).hexdigest())
 
-    # Poids des paramètres influençant la composition
+        # Weights of parameters influencing the composition
         param_weights = {
-            "epaisseur": 0.4,  # Influence majeure
-            "isolant": 0.3,    # Influence modérée
-            "isolation_acoustique": 0.15,  # Influence modérée-faible
-            "texture": 0.1,    # Influence faible
-            "couleur": 0.05,   # Influence mineure
+            "thickness": 0.4,  # Major influence
+            "insulation": 0.3,  # Moderate influence
+            "acoustic_insulation": 0.15,  # Low-moderate influence
+            "texture": 0.1,  # Low influence
+            "color": 0.05,  # Minor influence
         }
 
-    # Normalisation des valeurs des paramètres
-        epaisseur_score = min(max(parameters.epaisseur / 100, 0), 1)  # Normalisé entre 0 et 1
-        isolant_score = 1 if parameters.isolant != "aucun" else 0
-        acoustique_score = {"faible": 0.2, "moyenne": 0.6, "élevée": 1}.get(
-            parameters.isolation_acoustique, 0
+        # Normalize parameter values
+        thickness_score = min(
+            max(parameters.thickness / 100, 0), 1
+        )  # Normalized between 0 and 1
+        insulation_score = 1 if parameters.insulation != "none" else 0
+        acoustic_score = {"low": 0.2, "medium": 0.6, "high": 1}.get(
+            parameters.acoustic_insulation, 0
         )
-        texture_score = 0.8 if parameters.texture != "lisse" else 0.2
-        couleur_score = 0.7 if parameters.couleur != "aucune" else 0.3
+        texture_score = 0.8 if parameters.texture != "smooth" else 0.2
+        color_score = 0.7 if parameters.color != "none" else 0.3
 
-    # Calcul de l'impact total
+        # Compute total impact score
         total_score = (
-            param_weights["epaisseur"] * epaisseur_score
-            + param_weights["isolant"] * isolant_score
-            + param_weights["isolation_acoustique"] * acoustique_score
+            param_weights["thickness"] * thickness_score
+            + param_weights["insulation"] * insulation_score
+            + param_weights["acoustic_insulation"] * acoustic_score
             + param_weights["texture"] * texture_score
-            + param_weights["couleur"] * couleur_score
+            + param_weights["color"] * color_score
         )
 
-    # Récupération des matériaux
+        # Retrieve materials
         materials = Material.query.all()
         base_quantities = [random.uniform(0.8, 1.2) for _ in materials]
 
-    # Ajuster les quantités en fonction du score total
+        # Adjust quantities based on total score
         adjusted_quantities = [
             round(base * (1 + total_score), 2) for base in base_quantities
         ]
 
-    # Normaliser les quantités pour que la somme fasse 100%
+        # Normalize quantities so their sum is 100%
         total = sum(adjusted_quantities)
         normalized_quantities = [round(q / total * 100, 2) for q in adjusted_quantities]
 
-    # Créer ou mettre à jour les compositions
+        # Create or update compositions
         compositions = []
         for material, quantity in zip(materials, normalized_quantities):
             existing_composition = Composition.query.filter_by(
@@ -376,31 +373,31 @@ class Composition(db.Model):
 
 class Parameters(db.Model):
     """
-    Modèle représentant les paramètres associés à une vidéo.
+    Model representing the parameters associated with a video.
 
-    Attributs :
-        - id : Identifiant unique des paramètres (clé primaire).
-        - epaisseur : Épaisseur du matériau (optionnel).
-        - isolant : Type d'isolant utilisé (optionnel).
-        - isolation_acoustique : Niveau d'isolation acoustique (optionnel).
-        - texture : Type de texture du matériau (optionnel).
-        - couleur : Couleur du matériau (optionnel).
-        - created_at : Date et heure de création des paramètres.
-        - video_id : Référence à l'identifiant de la vidéo associée.
+    Attributes:
+        - id: Unique identifier for the parameters (primary key).
+        - thickness: Material thickness (optional).
+        - insulation: Type of insulation used (optional).
+        - acoustic_insulation: Level of acoustic insulation (optional).
+        - texture: Type of material texture (optional).
+        - color: Material color (optional).
+        - created_at: Date and time when the parameters were created.
+        - video_id: Reference to the associated video's identifier.
 
-    Relations :
-        - video : Relation avec la classe Video, représentant la vidéo associée à ces paramètres.
-        - compositions : Relation avec la classe Composition, représentant les compositions utilisant ces paramètres.
+    Relationships:
+        - video: Relationship with the Video class, representing the video associated with these parameters.
+        - compositions: Relationship with the Composition class, representing compositions using these parameters.
     """
 
     __tablename__ = "parameters"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    epaisseur: Mapped[int] = mapped_column(Integer, nullable=True)
-    isolant: Mapped[str] = mapped_column(String(50), nullable=True)
-    isolation_acoustique: Mapped[str] = mapped_column(String(50), nullable=True)
+    thickness: Mapped[int] = mapped_column(Integer, nullable=True)
+    insulation: Mapped[str] = mapped_column(String(50), nullable=True)
+    acoustic_insulation: Mapped[str] = mapped_column(String(50), nullable=True)
     texture: Mapped[str] = mapped_column(String(50), nullable=True)
-    couleur: Mapped[str] = mapped_column(String(50), nullable=True)
+    color: Mapped[str] = mapped_column(String(50), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, nullable=False
     )
