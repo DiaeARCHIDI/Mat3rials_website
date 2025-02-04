@@ -59,7 +59,7 @@ class User(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
     cell: Mapped[str] = mapped_column(String(120), nullable=False)
     type: Mapped[str] = mapped_column(String(50), nullable=False, default="user")
-    user_review: Mapped[str] = mapped_column(String(50), nullable=True)
+    user_review: Mapped[int] = mapped_column(Integer, nullable=True)
 
     # Define relationships
     videos: Mapped[list["Video"]] = relationship(

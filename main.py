@@ -1102,15 +1102,23 @@ def submit_feedback():
 
     # Récupérer les données envoyées depuis le frontend
     data = request.get_json()
-    user_review = data.get("user_review")
+    user_review = data.get("user_review")  # Ce sera un entier (1, 2, 3, 4 ou 5)
     user_id = data.get("user_id")
+
+    # Vérifier que l'avis est dans la plage valide
+    if user_review not in [1, 2, 3, 4, 5]:
+        return jsonify({"error": "L'avis doit être compris entre 1 et 5"}), 400
 
     # Vérifier si l'utilisateur existe
     user = User.query.get(user_id)
     if user:
-        # Mise à jour de l'avis
+        # Mise à jour de l'avis avec le nombre d'étoiles
         user.user_review = user_review
+        print(
+            f"Mise à jour de l'avis pour {user.username}: {user.user_review} étoiles"
+        )  # Affichage de l'avis
         db.session.commit()
+        db.session.flush()  # Pour s'assurer que la session est mise à jour immédiatement
         return jsonify({"message": "Avis enregistré avec succès"}), 200
     else:
         return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -1121,10 +1129,6 @@ def submit_feedback():
 def admin_users():
     """
     Permet à un SuperAdmin de voir le tableau de bord avec tous les utilisateurs et les statistiques d'avis.
-
-    - Vérifie que l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
-    - Si valide, récupère tous les utilisateurs et les statistiques d'avis.
     """
     # Vérifier si l'utilisateur connecté est SuperAdmin
     if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
@@ -1133,20 +1137,24 @@ def admin_users():
 
     # Récupérer tous les utilisateurs
     users = User.query.all()
-    user_review = [user.user_review for user in users if user.user_review]
+    user_review = [
+        user.user_review for user in users if user.user_review is not None
+    ]  # Récupérer les avis
 
     # Compter les occurrences de chaque type d'avis
     count_user_review = dict(Counter(user_review))
 
-    count_user_review.setdefault("très insatisfait", 0)
-    count_user_review.setdefault("insatisfait", 0)
-    count_user_review.setdefault("satisfait", 0)
-    count_user_review.setdefault("très satisfait", 0)
-
+    count_user_review.setdefault("1", 0)
+    count_user_review.setdefault("2", 0)
+    count_user_review.setdefault("3", 0)
+    count_user_review.setdefault("4", 0)
+    count_user_review.setdefault("5", 0)
     # Sérialisation pour JSON
     count_user_review = {str(k): int(v) for k, v in count_user_review.items()}
     total_votes = len(user_review)
-    print(count_user_review, total_votes)
+    print("Résumé des avis:", count_user_review)
+    print("Total des votes:", total_votes)
+
     return render_template(
         "admin_users.html",
         users=users,
