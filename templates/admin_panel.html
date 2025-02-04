@@ -77,13 +77,14 @@
 </head>
 
 <body>
-  <!-- Barre de navigation -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
+
     <div class="nav-buttons">
         <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
         <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
     </div>
+
     <div class="profile-menu">
         <button id="profile-btn"><i class="fas fa-user"></i></button>
         <div id="dropdown" class="dropdown-content">
@@ -98,17 +99,15 @@
           {% endif %}
         {% endif %}
         </div>
+    
     </div>
   </nav>
 
-
-  <!-- En-tête principale -->
   <header>
     <h1>Panneau de gestion des SuperAdmins</h1>
   </header>
 
   <main>
-    <!-- Messages flash (seulement pour les erreurs) -->
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     <ul class="flashes">
@@ -121,7 +120,6 @@
     {% endif %}
     {% endwith %}
 
-    <!-- Liste des SuperAdmins -->
     <section>
       <h2>Liste des SuperAdmins</h2>
       <table>
@@ -146,7 +144,6 @@
             </td>
           </tr>
           {% endfor %}
-          <!-- Ligne pour ajouter un nouveau SuperAdmin -->
           <tr>
             <td colspan="3" class="show-add-form" onclick="toggleAddForm()">+</td>
           </tr>
@@ -154,7 +151,6 @@
       </table>
     </section>
 
-    <!-- Formulaire pour ajouter un SuperAdmin -->
     <section id="add-form-section" class="hidden">
       <h2>Ajouter un SuperAdmin</h2>
       <form action="{{ url_for('add_superadmin') }}" method="POST" class="add-form">
@@ -169,13 +165,11 @@
     </section>
   </main>
 
-  <!-- Pied de page -->
   <footer>
     <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
   </footer>
 
   <script>
-    // Fonction pour afficher/cacher le formulaire d'ajout
     function toggleAddForm() {
       const formSection = document.getElementById('add-form-section');
       formSection.classList.toggle('hidden');

@@ -1143,12 +1143,9 @@ def admin_users():
 
     # Compter les occurrences de chaque type d'avis
     count_user_review = dict(Counter(user_review))
-
-    count_user_review.setdefault("1", 0)
-    count_user_review.setdefault("2", 0)
-    count_user_review.setdefault("3", 0)
-    count_user_review.setdefault("4", 0)
-    count_user_review.setdefault("5", 0)
+    print("Résumé des avis:", count_user_review)
+    for i in range(1, 6):
+        count_user_review.setdefault(i, 0)
     # Sérialisation pour JSON
     count_user_review = {str(k): int(v) for k, v in count_user_review.items()}
     total_votes = len(user_review)

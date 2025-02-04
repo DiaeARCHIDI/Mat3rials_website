@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-    <!-- Barre de navigation -->
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
         <div class="menu">
@@ -17,20 +16,18 @@
             <a href="#upload"><i class="fas fa-upload"></i>Upload Vidéo</a>
             <a href="#reconstruction"><i class="fas fa-cubes"></i>Reconstruction 3D</a>
             <a href="#composition"><i class="fas fa-paint-brush"></i>Composition</a>
-            <a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a> <!-- Lien vers la section FAQ -->
+            <a href="#faq"><i class="fas fa-question-circle"></i>FAQ</a>
         </div>
         <div class="login-container">
             <a href="/login" style="color: white; text-decoration: none;">Se connecter</a>
         </div>
     </nav>
 
-    <!-- Conteneur principal avec image de fond et texte centré -->
     <div class="header-container">
         <h1>Explorez le futur du recyclage des matériaux</h1>
         <button onclick="location.href='#about'">Explorer</button>
     </div>
 
-    <!-- Section "À propos" -->
     <div id="about" class="about-section">
         <div class="about-text">
             <h1>À propos</h1>
@@ -38,7 +35,6 @@
         </div>
     </div>
 
-    <!-- Contenu horizontal -->
     <div class="horizontal-sections">
         <div id="upload" class="section">
             <h1>Uploader une Vidéo</h1>
@@ -83,13 +79,11 @@
             const addQuestionSection = document.getElementById('add-question-section');
             const addButton = document.getElementById('add-button');
 
-            // Charger les FAQ depuis l'API Flask
             async function loadFAQ() {
                 try {
                     const response = await fetch('/get_faq');
                     const faqItems = await response.json();
 
-                    // Réinitialiser le contenu de la FAQ
                     faqContainer.innerHTML = `
                         <div class="faq-title">
                             <h2>FAQ</h2>
@@ -102,7 +96,6 @@
                 }
             }
 
-            // Fonction pour ajouter une FAQ au conteneur
             function addFaqItem(item) {
                 const faqItem = document.createElement('div');
                 faqItem.className = 'faq-item';
@@ -118,7 +111,6 @@
                 faqItem.appendChild(question);
                 faqItem.appendChild(answer);
 
-                // Ajouter l'interaction pour afficher/masquer la réponse
                 question.addEventListener('click', () => {
                     faqItem.classList.toggle('active');
                 });
@@ -126,7 +118,6 @@
                 faqContainer.appendChild(faqItem);
             }
 
-            // Gérer le formulaire de soumission
             document.getElementById('add-question-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const question = document.getElementById('question').value;
@@ -151,20 +142,15 @@
                 }
             });
 
-            // Afficher/masquer le formulaire
             addButton.addEventListener('click', () => {
                 const isVisible = getComputedStyle(addQuestionSection).display === 'block';
                 addQuestionSection.style.display = isVisible ? 'none' : 'block';
             });
 
-            // Charger les FAQ au chargement de la page
             loadFAQ();
         });
     </script>
 
-
-
-    <!-- Pied de page -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>

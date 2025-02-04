@@ -89,9 +89,8 @@
                 </div>
 
                 <button type="submit">Se connecter</button>
-            </form>
 
-            <!-- Affichage des messages flash -->
+            </form>
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -109,25 +108,25 @@
         </div>
     </main>
 
-    <footer>
-        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
-    </footer>
-
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const togglePassword = document.querySelector(".toggle-password");
             const passwordInput = document.getElementById("password");
-
             togglePassword.addEventListener("click", function () {
                 if (passwordInput.type === "password") {
                     passwordInput.type = "text";
-                    togglePassword.innerHTML = '<i class="fas fa-eye"></i>'; // Icône œil ouvert
+                    togglePassword.innerHTML = '<i class="fas fa-eye"></i>';
                 } else {
                     passwordInput.type = "password";
-                    togglePassword.innerHTML = '<i class="fas fa-eye-slash"></i>'; // Icône œil barré
+                    togglePassword.innerHTML = '<i class="fas fa-eye-slash"></i>';
                 }
             });
         });
     </script>
+    
+    <footer>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+    </footer>
+
 </body>
 </html>

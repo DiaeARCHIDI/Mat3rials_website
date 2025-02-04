@@ -56,9 +56,9 @@
     </style>
 </head>
 <body>
-    <!-- Barre de navigation -->
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
+
         <div class="nav-buttons">
         <a href="{{ url_for('home') }}" class="button">Accueil</a>
         {% if current_user.is_authenticated %}
@@ -66,21 +66,23 @@
             <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
         {% endif %}
         </div>
+
         <div class="profile-menu">
-        <button id="profile-btn"><i class="fas fa-user"></i></button>
-        <div id="dropdown" class="dropdown-content">
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('logout') }}"> <i class="fas fa-sign-out-alt"></i> Déconnexion </a>
-                <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
-                <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
-                {% if current_user.role == "SuperAdmin" %}
-                    <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
-                    <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
-                    <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
+            <button id="profile-btn"><i class="fas fa-user"></i></button>
+            <div id="dropdown" class="dropdown-content">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}"> <i class="fas fa-sign-out-alt"></i> Déconnexion </a>
+                    <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
+                    <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
+                    {% if current_user.role == "SuperAdmin" %}
+                        <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
+                        <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
+                        <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
+                    {% endif %}
                 {% endif %}
-            {% endif %}
+            </div>
         </div>
-        </div>
+
     </nav>
 
     <h1>Reconstruction 3D de l'image</h1>
@@ -121,6 +123,7 @@
                 <input type="range" id="pointSize" min="0.01" max="1" value="0.1" step="0.01">
                 <span id="pointSizeValue">0.1</span>
             </div>
+
             <div>
                 <h3>Animation automatique</h3>
                 <button id="rotateX">Tourner sur X</button>
@@ -128,6 +131,7 @@
                 <button id="stopRotation">Arrêter Rotation</button>
                 <button id="resetView">Recentrer la vue</button>
             </div>
+            
         </div>
     </div>
 

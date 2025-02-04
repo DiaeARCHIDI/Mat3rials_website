@@ -6,7 +6,7 @@
     <title>Gestion des Utilisateurs</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Ajouter Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -93,18 +93,19 @@
     </footer>
     
     <script>
-        
         // Vérification des données dans la console
+        const countuser_review = {{ count_user_review | default({}, true) | tojson }};
+        const totalVotes = {{ total_votes | default(0, true) }};
+        
+        console.log(countuser_review);
+        console.log(totalVotes);
+    
         console.log({{ count_user_review | tojson }});
         console.log({{ total_votes }});
 
         // Préparer les labels et données pour le graphique
         const labels = ['1 étoile', '2 étoiles', '3 étoiles', '4 étoiles', '5 étoiles'];
 
-        // Créez une nouvelle structure pour les données en utilisant les labels textuels
-        const countuser_review = {{ count_user_review | tojson }};
-        const totalVotes = {{ total_votes }};
-        
         const data = [
             countuser_review['1'] || 0,
             countuser_review['2'] || 0,
@@ -116,7 +117,7 @@
         // Créer le graphique avec Chart.js
         const ctx = document.getElementById('feedbackChart').getContext('2d');
         const feedbackChart = new Chart(ctx, {
-            type: 'pie',  // Gardez le graphique en secteurs (pie)
+            type: 'pie',
             data: {
                 labels: labels,
                 datasets: [{
@@ -136,7 +137,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(tooltipItem) {
-                                const percentage = (tooltipItem.raw / {{ total_votes }} * 100).toFixed(1);
+                                const percentage = (tooltipItem.raw / totalVotes * 100).toFixed(1);
                                 return tooltipItem.label + ': ' + tooltipItem.raw + ' votes (' + percentage + '%)';
                             }
                         }
@@ -144,10 +145,13 @@
                 }
             }
         });
-    </script>    
-    
-    <script src="static/script.js"></script>
+    </script>
+       
+    <script>
+        document.getElementById('profile-btn').addEventListener('click', function() {
+          document.querySelector('.profile-menu').classList.toggle('active');
+        });
+    </script>
 
 </body>
 </html>
-

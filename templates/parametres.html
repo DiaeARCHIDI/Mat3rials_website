@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
     <style>
-        /* Styles pour le formulaire */
         form {
             width: 90%;
             max-width: 600px;
@@ -58,7 +57,6 @@
 
 </head>
 <body>
-    <!-- Barre de navigation -->
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
         <div class="nav-buttons">
@@ -85,13 +83,12 @@
     </nav>
 
     <form id="parametresForm" action="{{ url_for('parametres', video_id=video.id) }}" method="POST">
-        <!-- Épaisseur -->
+
         <div class="form-group">
             <label for="thickness">Épaisseur (mm) :</label>
             <input type="number" id="thickness" name="thickness" min="10" max="500" required>
         </div>
-    
-        <!-- Type d'isolant -->
+        
         <div class="form-group">
             <label for="insulation">Type d'isolant :</label>
             <select id="insulation" name="insulation" required>
@@ -101,8 +98,7 @@
                 <option value="aucun">Aucun</option>
             </select>
         </div>
-    
-        <!-- Isolation acoustique -->
+        
         <div class="form-group">
             <label for="acoustic_insulation">Isolation acoustique :</label>
             <select id="acoustic_insulation" name="acoustic_insulation" required>
@@ -111,8 +107,7 @@
                 <option value="forte">Forte</option>
             </select>
         </div>
-    
-        <!-- Texture visuelle -->
+        
         <div class="form-group">
             <label for="texture">Texture visuelle :</label>
             <select id="texture" name="texture" required>
@@ -122,8 +117,7 @@
                 <option value="mixte">Mixte</option>
             </select>
         </div>
-    
-        <!-- Couleur dominante -->
+        
         <div class="form-group">
             <label for="color">Couleur dominante :</label>
             <select id="color" name="color" required>
@@ -140,9 +134,9 @@
 
     <script src="static/script.js"></script>
     
-    <!-- Pied de page -->
-    <footer class="fixed-footer">
+    <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
+    
 </body>
 </html>
