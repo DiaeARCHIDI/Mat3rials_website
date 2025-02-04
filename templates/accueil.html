@@ -167,7 +167,7 @@
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    avis: rating,
+                    user_review: rating,
                     user_id: "{{ current_user.id }}"  // Assurez-vous d'envoyer l'ID de l'utilisateur
                 }),
             })

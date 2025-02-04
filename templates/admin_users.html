@@ -95,28 +95,28 @@
     <script>
         
         // Vérification des données dans la console
-        console.log({{ count_avis | tojson }});
+        console.log({{ count_user_review | tojson }});
         console.log({{ total_votes }});
 
         // Préparer les labels et données pour le graphique
         const labels = ['Très insatisfait', 'Insatisfait', 'Satisfait', 'Très satisfait'];
 
         // Créez une nouvelle structure pour les données en utilisant les labels textuels
-        const countAvis = {{ count_avis | tojson }};
+        const countuser_review = {{ count_user_review | tojson }};
         const totalVotes = {{ total_votes }};
         // Remarquez que nous associons les valeurs aux labels ici
         const data = [
-            countAvis['très insatisfait'] || 0,  // Remplir avec 0 si la clé n'existe pas
-            countAvis['insatisfait'] || 0,
-            countAvis['satisfait'] || 0,
-            countAvis['très satisfait'] || 0
+            countuser_review['très insatisfait'] || 0,  // Remplir avec 0 si la clé n'existe pas
+            countuser_review['insatisfait'] || 0,
+            countuser_review['satisfait'] || 0,
+            countuser_review['très satisfait'] || 0
         ];
 
         // Vérification des valeurs
-        console.log('Très insatisfait:', countAvis['très insatisfait'] || 0);
-        console.log('Insatisfait:', countAvis['insatisfait'] || 0);
-        console.log('Satisfait:', countAvis['satisfait'] || 0);
-        console.log('Très satisfait:', countAvis['très satisfait'] || 0);
+        console.log('Très insatisfait:', countuser_review['très insatisfait'] || 0);
+        console.log('Insatisfait:', countuser_review['insatisfait'] || 0);
+        console.log('Satisfait:', countuser_review['satisfait'] || 0);
+        console.log('Très satisfait:', countuser_review['très satisfait'] || 0);
 
         // Créer le graphique avec Chart.js
         const ctx = document.getElementById('feedbackChart').getContext('2d');

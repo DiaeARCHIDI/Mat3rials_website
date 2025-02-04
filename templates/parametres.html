@@ -87,14 +87,14 @@
     <form id="parametresForm" action="{{ url_for('parametres', video_id=video.id) }}" method="POST">
         <!-- Épaisseur -->
         <div class="form-group">
-            <label for="epaisseur">Épaisseur (mm) :</label>
-            <input type="number" id="epaisseur" name="epaisseur" min="10" max="500" required>
+            <label for="thickness">Épaisseur (mm) :</label>
+            <input type="number" id="thickness" name="thickness" min="10" max="500" required>
         </div>
     
         <!-- Type d'isolant -->
         <div class="form-group">
-            <label for="isolant">Type d'isolant :</label>
-            <select id="isolant" name="isolant" required>
+            <label for="insulation">Type d'isolant :</label>
+            <select id="insulation" name="insulation" required>
                 <option value="laine_de_verre">Laine de verre</option>
                 <option value="laine_de_roche">Laine de roche</option>
                 <option value="polystyrene">Polystyrène</option>
@@ -104,8 +104,8 @@
     
         <!-- Isolation acoustique -->
         <div class="form-group">
-            <label for="isolationAcoustique">Isolation acoustique :</label>
-            <select id="isolationAcoustique" name="isolationAcoustique" required>
+            <label for="acoustic_insulation">Isolation acoustique :</label>
+            <select id="acoustic_insulation" name="acoustic_insulation" required>
                 <option value="faible">Faible</option>
                 <option value="moderee">Modérée</option>
                 <option value="forte">Forte</option>
@@ -125,8 +125,8 @@
     
         <!-- Couleur dominante -->
         <div class="form-group">
-            <label for="couleur">Couleur dominante :</label>
-            <select id="couleur" name="couleur" required>
+            <label for="color">Couleur dominante :</label>
+            <select id="color" name="color" required>
                 <option value="blanc">Blanc</option>
                 <option value="gris_clair">Gris clair</option>
                 <option value="beige">Beige</option>
