@@ -22,9 +22,7 @@
                 
                 <div class="form-group">
                     <label for="password">Mot de passe :</label>
-                    <!-- Champ de mot de passe avec un événement onclick -->
                     <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe" onclick="showPasswordHint()">
-                    <!-- Message qui s'affichera au clic -->
                     <span id="password-hint" class="password-hint">Le mot de passe doit contenir au moins 8 caractères.</span>
                 </div>
                 
@@ -46,7 +44,6 @@
         </div>
     </main>
 
-    <!-- Pied de page -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
@@ -54,8 +51,9 @@
     <script>
         function showPasswordHint() {
             const hint = document.getElementById('password-hint');
-            hint.style.display = 'block'; // Afficher le message au clic
+            hint.style.display = 'block';
         }
     </script>
+    
 </body>
 </html>

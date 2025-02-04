@@ -6,7 +6,7 @@
     <title>Gestion des Utilisateurs</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Ajouter Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -93,35 +93,34 @@
     </footer>
     
     <script>
-        
         // Vérification des données dans la console
-        console.log({{ count_avis | tojson }});
-        console.log({{ total_votes }});
-
+        const countUserReview = {{ count_user_review | default({}, true) | tojson }};
+        const totalVotes = {{ total_votes | default(0, true) }};
+        
+        console.log(countUserReview);
+        console.log(totalVotes);
+    
         // Préparer les labels et données pour le graphique
         const labels = ['Très insatisfait', 'Insatisfait', 'Satisfait', 'Très satisfait'];
-
-        // Créez une nouvelle structure pour les données en utilisant les labels textuels
-        const countAvis = {{ count_avis | tojson }};
-        const totalVotes = {{ total_votes }};
-        // Remarquez que nous associons les valeurs aux labels ici
+    
+        // Création des données du graphique en s'assurant que les valeurs existent
         const data = [
-            countAvis['très insatisfait'] || 0,  // Remplir avec 0 si la clé n'existe pas
-            countAvis['insatisfait'] || 0,
-            countAvis['satisfait'] || 0,
-            countAvis['très satisfait'] || 0
+            countUserReview['très insatisfait'] || 0,
+            countUserReview['insatisfait'] || 0,
+            countUserReview['satisfait'] || 0,
+            countUserReview['très satisfait'] || 0
         ];
-
+    
         // Vérification des valeurs
-        console.log('Très insatisfait:', countAvis['très insatisfait'] || 0);
-        console.log('Insatisfait:', countAvis['insatisfait'] || 0);
-        console.log('Satisfait:', countAvis['satisfait'] || 0);
-        console.log('Très satisfait:', countAvis['très satisfait'] || 0);
-
-        // Créer le graphique avec Chart.js
+        console.log('Très insatisfait:', data[0]);
+        console.log('Insatisfait:', data[1]);
+        console.log('Satisfait:', data[2]);
+        console.log('Très satisfait:', data[3]);
+    
+        // Création du graphique avec Chart.js
         const ctx = document.getElementById('feedbackChart').getContext('2d');
         const feedbackChart = new Chart(ctx, {
-            type: 'pie',  // Gardez le graphique en secteurs (pie)
+            type: 'pie',
             data: {
                 labels: labels,
                 datasets: [{
@@ -141,7 +140,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(tooltipItem) {
-                                const percentage = (tooltipItem.raw / {{ total_votes }} * 100).toFixed(1);
+                                const percentage = (tooltipItem.raw / totalVotes * 100).toFixed(1);
                                 return tooltipItem.label + ': ' + tooltipItem.raw + ' votes (' + percentage + '%)';
                             }
                         }
@@ -149,10 +148,13 @@
                 }
             }
         });
-    </script>    
-    
-    <script src="static/script.js"></script>
+    </script>
+       
+    <script>
+        document.getElementById('profile-btn').addEventListener('click', function() {
+          document.querySelector('.profile-menu').classList.toggle('active');
+        });
+    </script>
 
 </body>
 </html>
-
