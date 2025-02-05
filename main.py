@@ -15,6 +15,11 @@ import json
 from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
+#
+from models import FAQ 
+from models import UserQuestion 
+
+#
 
 from collections import Counter
 
@@ -34,7 +39,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 
-# Initialisation de SQLAlchemy
+# Initialization of SQLAlchemy
 db.init_app(app)
 
 # Configuration de Flask-Login
@@ -117,40 +122,7 @@ def index():
     Rend la page d'accueil.
     """
     return render_template("index.html")
-
-
-USER_QUESTIONS_FILE = "user_questions.json"
-FAQ_FILE = "faq_data.json"
-
-
-def load_faq_data():
-    """Charge les FAQ depuis le fichier JSON."""
-    if os.path.exists(FAQ_FILE):
-        with open(FAQ_FILE, "r") as file:
-            return json.load(file)
-    return []
-
-
-def save_faq_data(faq_items):
-    """Sauvegarde les FAQ dans le fichier JSON."""
-    with open(FAQ_FILE, "w") as file:
-        json.dump(faq_items, file, indent=4)
-
-
-def load_user_questions():
-    """Charge les questions des utilisateurs depuis le fichier JSON."""
-    if os.path.exists(USER_QUESTIONS_FILE):
-        with open(USER_QUESTIONS_FILE, "r") as file:
-            return json.load(file)
-    return []
-
-
-def save_user_questions(questions):
-    """Sauvegarde les questions des utilisateurs dans le fichier JSON."""
-    with open(USER_QUESTIONS_FILE, "w") as file:
-        json.dump(questions, file, indent=4)
-
-
+##FAQ
 @app.route("/add_question", methods=["POST"])
 def add_question():
     """
@@ -161,60 +133,67 @@ def add_question():
     if "question" not in data:
         return jsonify({"error": "Le champ 'question' est requis."}), 400
 
-    user_questions = load_user_questions()
-    user_questions.append({"question": data["question"], "status": "pending"})
-    save_user_questions(user_questions)
+    # Si l'utilisateur est connecté, obtenir son ID
+    user_id = current_user.id if current_user.is_authenticated else None
 
-    return " ", 201
+    if not user_id:
+        return jsonify({"error": "Utilisateur non authentifié."}), 401  # Si pas d'utilisateur connecté
 
+    # Créer la question en base de données
+    user_question = UserQuestion(question=data["question"], status="pending", user_id=user_id)
+    db.session.add(user_question)
+    db.session.commit()
+
+    return jsonify({"message": "Question soumise avec succès."}), 201
 
 @app.route("/get_user_questions", methods=["GET"])
 def get_user_questions():
-    """
-    Renvoie la liste des questions soumises par les utilisateurs.
-    """
-    return jsonify(load_user_questions())
-
-
+    questions = UserQuestion.query.filter_by(status="pending").all()
+    return jsonify([{"question": q.question, "status": q.status} for q in questions])
 @app.route("/manage_question", methods=["POST"])
 def manage_question():
-    """
-    Permet aux superadmins de répondre ou de supprimer une question.
-    """
     data = request.get_json()
+
     if "question" not in data or "action" not in data:
         return jsonify({"error": "Les champs 'question' et 'action' sont requis."}), 400
 
-    question = data["question"]
+    question_text = data["question"]
     action = data["action"]
-    user_questions = load_user_questions()
+    answer = data.get("answer")
 
-    for q in user_questions:
-        if q["question"] == question:
-            if action == "approve" and "answer" in data:
-                # Ajouter à la FAQ
-                faq_items = load_faq_data()
-                faq_items.append({"question": question, "answer": data["answer"]})
-                save_faq_data(faq_items)
-            # Supprimer la question
-            user_questions.remove(q)
-            save_user_questions(user_questions)
-            return " ", 200
+    user_question = UserQuestion.query.filter_by(question=question_text, status="pending").first()
 
-    return " ", 404
+    if not user_question:
+        return "Question non trouvée.", 404
 
+    if action == "approve" and answer:
+        # Ajouter à la FAQ
+        faq_item = FAQ(question=question_text, answer=answer)
+        db.session.add(faq_item)
 
+        # Mettre à jour le statut de la question
+        user_question.status = "approved"
+    
+    elif action == "delete":
+        db.session.delete(user_question)
+    
+    db.session.commit()
+
+    return " ", 200
+@app.route("/get_faq", methods=["GET"])
+def get_faq():
+    faq_items = FAQ.query.all()
+    return jsonify([{"question": f.question, "answer": f.answer} for f in faq_items])
 @app.route("/user_questions")
 @login_required
 def user_questions():
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
-        return redirect(
-            url_for("index")
-        )  # Redirige l'utilisateur s'il n'est pas SuperAdmin
+        return redirect(url_for("index"))
 
     return render_template("questions_utilisateurs.html")
+
 
 
 @app.context_processor
@@ -225,12 +204,6 @@ def inject_user_permissions():
     return {"is_super_admin": getattr(current_user, "is_super_admin", False)}
 
 
-@app.route("/get_faq", methods=["GET"])
-def get_faq():
-    """
-    Renvoie la liste des FAQ.
-    """
-    return jsonify(load_faq_data())
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -1102,15 +1075,23 @@ def submit_feedback():
 
     # Récupérer les données envoyées depuis le frontend
     data = request.get_json()
-    user_review = data.get("user_review")
+    user_review = data.get("user_review")  # Ce sera un entier (1, 2, 3, 4 ou 5)
     user_id = data.get("user_id")
+
+    # Vérifier que l'avis est dans la plage valide
+    if user_review not in [1, 2, 3, 4, 5]:
+        return jsonify({"error": "L'avis doit être compris entre 1 et 5"}), 400
 
     # Vérifier si l'utilisateur existe
     user = User.query.get(user_id)
     if user:
-        # Mise à jour de l'avis
+        # Mise à jour de l'avis avec le nombre d'étoiles
         user.user_review = user_review
+        print(
+            f"Mise à jour de l'avis pour {user.username}: {user.user_review} étoiles"
+        )  # Affichage de l'avis
         db.session.commit()
+        db.session.flush()  # Pour s'assurer que la session est mise à jour immédiatement
         return jsonify({"message": "Avis enregistré avec succès"}), 200
     else:
         return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -1121,10 +1102,6 @@ def submit_feedback():
 def admin_users():
     """
     Permet à un SuperAdmin de voir le tableau de bord avec tous les utilisateurs et les statistiques d'avis.
-
-    - Vérifie que l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
-    - Si valide, récupère tous les utilisateurs et les statistiques d'avis.
     """
     # Vérifier si l'utilisateur connecté est SuperAdmin
     if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
@@ -1133,20 +1110,21 @@ def admin_users():
 
     # Récupérer tous les utilisateurs
     users = User.query.all()
-    user_review = [user.user_review for user in users if user.user_review]
+    user_review = [
+        user.user_review for user in users if user.user_review is not None
+    ]  # Récupérer les avis
 
     # Compter les occurrences de chaque type d'avis
     count_user_review = dict(Counter(user_review))
-
-    count_user_review.setdefault("très insatisfait", 0)
-    count_user_review.setdefault("insatisfait", 0)
-    count_user_review.setdefault("satisfait", 0)
-    count_user_review.setdefault("très satisfait", 0)
-
+    print("Résumé des avis:", count_user_review)
+    for i in range(1, 6):
+        count_user_review.setdefault(i, 0)
     # Sérialisation pour JSON
     count_user_review = {str(k): int(v) for k, v in count_user_review.items()}
     total_votes = len(user_review)
-    print(count_user_review, total_votes)
+    print("Résumé des avis:", count_user_review)
+    print("Total des votes:", total_votes)
+
     return render_template(
         "admin_users.html",
         users=users,
