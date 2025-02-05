@@ -412,3 +412,46 @@ class Parameters(db.Model):
     compositions: Mapped["Composition"] = relationship(
         "Composition", back_populates="parameters"
     )
+
+
+
+class UserQuestion(db.Model):
+    """
+    Model representing an unanswered user question.
+
+    Attributes:
+    id (int): Unique identifier of the question (primary key).
+    question (str): Content of the user's question.
+    status (str): Status of the question (pending or approved).
+    user_id (int): Identifier of the user who asked the question.
+    created_at (datetime): Date and time of the question.
+    """
+    
+    __tablename__ = "user_questions"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    question: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default="pending")
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("Users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship("User", backref="questions")
+
+
+class FAQ(db.Model):
+    """
+    Model representing a question-answer in the FAQ.
+
+    Attributes:
+    id (int): Unique identifier of the question-answer (primary key).
+    question (str): Question asked by a user.
+    answer (str): Answer provided by an admin.
+    created_at (datetime): Date and time of addition to the FAQ.
+    """
+    
+    __tablename__ = "faq"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    question: Mapped[str] = mapped_column(String(255), nullable=False)
+    answer: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
