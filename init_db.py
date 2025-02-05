@@ -7,7 +7,7 @@ def initialize_database():
     - Ajoute des matériaux par défaut dans la table `Material` si elle est vide.
     - Crée des utilisateurs avec le rôle "SuperAdmin" si les utilisateurs par défaut n'existent pas.
     """
-    from models import db, User, Admin, Video, Material, Composition, Parameters
+    from models import db, User, Admin, Material
     
     # Créer toutes les tables
     db.create_all()
