@@ -4,9 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>S'inscrire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
+    <style>
+        .back-button {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background-color: #ecf0f1;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .back-button i {
+            font-size: 16px;
+        }
+
+        .back-button:hover {
+            background-color: #5a6268;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .back-button:active {
+            transform: scale(1);
+            box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.15);
+        }
+    </style>
 </head>
 <body>
+    <a href="{{ url_for('index') }}" class="back-button">
+        <i class="fas fa-arrow-left"></i>
+    </a>
     <header class="navbar">
         <h1>Inscription</h1>
         <p>Créez un compte pour accéder à votre espace</p>

@@ -62,14 +62,50 @@
         .toggle-password:hover {
             color: #333;
         }
+
+        .back-button {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        text-decoration: none;
+        color: #2c3e50;
+        font-size: 14px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 12px;
+        background-color: #ecf0f1;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        border-radius: 4px;
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .back-button i {
+        font-size: 16px;
+    }
+
+    .back-button:hover {
+        background-color: #5a6268;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+        transform: scale(1.05);
+    }
+
+    .back-button:active {
+        transform: scale(1);
+        box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.15);
+    }
     </style>
 </head>
 <body>
     <header class="navbar">
+        <a href="{{ url_for('index') }}" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+        </a>
         <h1>Connexion</h1>
         <p>Connectez-vous pour accéder à votre espace</p>
     </header>
-    
+
     <main class="header-container">
         <div class="login-form">
             <form method="POST">
