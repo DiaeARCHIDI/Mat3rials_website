@@ -15,11 +15,8 @@ import json
 from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
-#
 from models import FAQ 
-from models import UserQuestion 
 
-#
 
 from collections import Counter
 
@@ -126,64 +123,64 @@ def index():
 @app.route("/add_question", methods=["POST"])
 def add_question():
     """
-    Permet aux utilisateurs d'ajouter une question sans réponse.
+    Allows users to submit a question anonymously.
     """
     data = request.get_json()
 
     if "question" not in data:
-        return jsonify({"error": "Le champ 'question' est requis."}), 400
+        return jsonify({"error": "The 'question' field is required."}), 400
 
-    # Si l'utilisateur est connecté, obtenir son ID
-    user_id = current_user.id if current_user.is_authenticated else None
+    new_question = FAQ(
+        question=data["question"],
+        status="pending"
+    )
 
-    if not user_id:
-        return jsonify({"error": "Utilisateur non authentifié."}), 401  # Si pas d'utilisateur connecté
-
-    # Créer la question en base de données
-    user_question = UserQuestion(question=data["question"], status="pending", user_id=user_id)
-    db.session.add(user_question)
+    db.session.add(new_question)
     db.session.commit()
 
-    return jsonify({"message": "Question soumise avec succès."}), 201
+    return jsonify({"message": "Question submitted successfully."}), 201
+@app.route("/get_pending_questions", methods=["GET"])
+def get_pending_questions():
+    questions = FAQ.query.filter_by(status="pending").all()
+    return jsonify([{"id": q.id, "question": q.question, "status": q.status} for q in questions])
 
-@app.route("/get_user_questions", methods=["GET"])
-def get_user_questions():
-    questions = UserQuestion.query.filter_by(status="pending").all()
-    return jsonify([{"question": q.question, "status": q.status} for q in questions])
+
+
 @app.route("/manage_question", methods=["POST"])
 def manage_question():
+    """
+    Allows an admin to approve or delete a pending question.
+    """
     data = request.get_json()
 
     if "question" not in data or "action" not in data:
-        return jsonify({"error": "Les champs 'question' et 'action' sont requis."}), 400
+        return jsonify({"error": "Fields 'question' and 'action' are required."}), 400
 
     question_text = data["question"]
     action = data["action"]
-    answer = data.get("answer")
+    answer = data.get("answer")  # Réponse ajoutée
 
-    user_question = UserQuestion.query.filter_by(question=question_text, status="pending").first()
+    faq_item = FAQ.query.filter_by(question=question_text, status="pending").first()
 
-    if not user_question:
-        return "Question non trouvée.", 404
+    if not faq_item:
+        return jsonify({"error": "Question not found."}), 404
 
     if action == "approve" and answer:
-        # Ajouter à la FAQ
-        faq_item = FAQ(question=question_text, answer=answer)
-        db.session.add(faq_item)
-
-        # Mettre à jour le statut de la question
-        user_question.status = "approved"
-    
+        # Ajouter la réponse et approuver la question
+        faq_item.answer = answer
+        faq_item.status = "approved"
     elif action == "delete":
-        db.session.delete(user_question)
-    
-    db.session.commit()
+        db.session.delete(faq_item)
 
-    return " ", 200
-@app.route("/get_faq", methods=["GET"])
+    db.session.commit()
+    return jsonify({"message": "Action completed successfully."}), 200
+
+@app.route('/get_faq')
 def get_faq():
-    faq_items = FAQ.query.all()
-    return jsonify([{"question": f.question, "answer": f.answer} for f in faq_items])
+    faqs = FAQ.query.all()
+    faq_list = [{'question': faq.question, 'answer': faq.answer} for faq in faqs]
+    return jsonify(faq_list)
+
 @app.route("/user_questions")
 @login_required
 def user_questions():
