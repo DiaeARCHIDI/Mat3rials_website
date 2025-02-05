@@ -15,7 +15,9 @@ import json
 from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
+
 from models import FAQ 
+
 
 
 from collections import Counter
@@ -23,9 +25,7 @@ from collections import Counter
 from init_db import initialize_database
 
 # Useful for the function for changing the password
-from flask_wtf import FlaskForm
-from wtforms import PasswordField
-from wtforms.validators import DataRequired, Length
+from werkzeug.security import check_password_hash
 
 
 app = Flask(__name__)
@@ -66,51 +66,38 @@ def load_user(user_id):
     return User.query.get(user_id)
 
 
-class ChangePasswordForm(FlaskForm):
-    current_password = PasswordField("Mot de passe actuel", validators=[DataRequired()])
-    new_password = PasswordField(
-        "Nouveau mot de passe",
-        validators=[
-            DataRequired(),
-            Length(
-                min=8, message="Le mot de passe doit contenir au moins 8 caractères."
-            ),
-        ],
-    )
-    confirm_password = PasswordField(
-        "Confirmer le nouveau mot de passe", validators=[DataRequired()]
-    )
-
-
 @app.route("/change_password", methods=["GET", "POST"])
 @login_required
 def change_password():
-    form = ChangePasswordForm()
-
-    if form.validate_on_submit():
-        current_password = form.current_password.data
-        new_password = form.new_password.data
-        confirm_password = form.confirm_password.data
+    if request.method == "POST":
+        current_password = request.form.get("current_password")
+        new_password = request.form.get("new_password")
+        confirm_password = request.form.get("confirm_password")
 
         user = current_user
         if user is None:
             flash("Utilisateur non trouvé.", "danger")
             return redirect(url_for("change_password"))
 
-        if not user.check_password(current_password, user.cell):
+        if not check_password_hash(user.password_hash, current_password):
             flash("Mot de passe actuel incorrect.", "danger")
             return redirect(url_for("change_password"))
+
+        if len(new_password) < 8:
+            flash("Le mot de passe doit contenir au moins 8 caractères.", "danger")
+            return redirect(url_for("change_password"))
+
         if new_password != confirm_password:
             flash("Les nouveaux mots de passe ne correspondent pas.", "danger")
             return redirect(url_for("change_password"))
-        user.set_password(new_password, user.cell)
 
+        user.set_password(new_password, user.cell)
         db.session.commit()
 
         flash("Mot de passe changé avec succès.", "success")
         return redirect(url_for("change_password"))
 
-    return render_template("change_password.html", form=form)
+    return render_template("change_password.html")
 
 
 @app.route("/")
