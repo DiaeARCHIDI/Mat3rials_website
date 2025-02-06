@@ -1,181 +1,185 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Vidéo</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-container {
+      flex: 1;
+      max-width: 800px;
+      margin: 2rem auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333333;
+    }
+
+    .user-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background-color: #f7f7f7;
+    }
+
+    .user-question button {
+      margin-left: 10px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .approve-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .approve-btn:hover {
+      background-color: #218838;
+    }
+
+    .delete-btn:hover {
+      background-color: #c82333;
+    }
+
+    footer {
+      background-color: #333;
+      color: white;
+      text-align: center;
+      padding: 10px 0;
+      width: 100%;
+    }
+  </style>
+
 </head>
+
 <body>
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
     <div class="nav-buttons">
-        <a href="{{ url_for('home') }}" class="button">Accueil</a>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
-        {% endif %}
+      <a href="{{ url_for('home') }}" class="button">Accueil</a>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
+      {% endif %}
     </div>
     <div class="profile-menu">
-        <button id="profile-btn"><i class="fas fa-user"></i></button>
-        <div id="dropdown" class="dropdown-content">
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('logout') }}"> <i class="fas fa-sign-out-alt"></i> Déconnexion </a>
-                <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
-                <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
-                {% if current_user.role == "SuperAdmin" %}
-                    <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
-                    <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
-                    <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
-                {% endif %}
-            {% endif %}
-        </div>
+      <button id="profile-btn"><i class="fas fa-user"></i></button>
+      <div id="dropdown" class="dropdown-content">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('logout') }}"> <i class="fas fa-sign-out-alt"></i> Déconnexion </a>
+        <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
+        <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
+        {% if current_user.role == "SuperAdmin" %}
+        <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
+        <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
+        <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
+        {% endif %}
+        {% endif %}
+      </div>
     </div>
   </nav>
-    
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-        }
-        .admin-container {
-            flex: 1;
-            max-width: 800px;
-            margin: 2rem auto;
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
 
-        h1 {
-            text-align: center;
-            color: #333333;
-        }
+  <div class="admin-container">
+    <h1>Questions des Utilisateurs</h1>
+    <div id="user-questions"></div>
+  </div>
 
-        .user-question {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #f7f7f7;
-        }
+  <script>
+    async function loadUserQuestions() {
+      try {
+        const response = await fetch('/get_pending_questions');
+        const questions = await response.json();
 
-        .user-question button {
-            margin-left: 10px;
-            padding: 5px 10px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
+        const container = document.getElementById('user-questions');
+        container.innerHTML = '';
 
-        .approve-btn {
-            background-color: #28a745;
-            color: white;
-        }
+        questions.forEach((q) => {
+          const questionDiv = document.createElement('div');
+          questionDiv.className = 'user-question';
+          questionDiv.textContent = q.question;
 
-        .delete-btn {
-            background-color: #dc3545;
-            color: white;
-        }
+          const approveButton = document.createElement('button');
+          approveButton.textContent = 'Approuver';
+          approveButton.className = 'approve-btn';
+          approveButton.addEventListener('click', () => manageQuestion(q.id, 'approve'));
 
-        .approve-btn:hover {
-            background-color: #218838;
-        }
+          const deleteButton = document.createElement('button');
+          deleteButton.textContent = 'Supprimer';
+          deleteButton.className = 'delete-btn';
+          deleteButton.addEventListener('click', () => manageQuestion(q.id, 'delete'));
 
-        .delete-btn:hover {
-            background-color: #c82333;
-        }
-
-        footer {
-            background-color: #333;
-            color: white;
-            text-align: center;
-            padding: 10px 0;
-            width: 100%;
-        }
-    </style>
-</head>
-<body>
-    <div class="admin-container">
-        <h1>Questions des Utilisateurs</h1>
-        <div id="user-questions">
-        </div>
-    </div>
-
-    <script>
-        async function loadUserQuestions() {
-            try {
-                const response = await fetch('/get_user_questions');
-                const questions = await response.json();
-
-                const container = document.getElementById('user-questions');
-                container.innerHTML = '';
-
-                questions.forEach((q) => {
-                    const questionDiv = document.createElement('div');
-                    questionDiv.className = 'user-question';
-                    questionDiv.textContent = q.question;
-
-                    const approveButton = document.createElement('button');
-                    approveButton.textContent = 'Approuver';
-                    approveButton.className = 'approve-btn';
-                    approveButton.addEventListener('click', () => manageQuestion(q.question, 'approve'));
-
-                    const deleteButton = document.createElement('button');
-                    deleteButton.textContent = 'Supprimer';
-                    deleteButton.className = 'delete-btn';
-                    deleteButton.addEventListener('click', () => manageQuestion(q.question, 'delete'));
-
-                    questionDiv.appendChild(approveButton);
-                    questionDiv.appendChild(deleteButton);
-                    container.appendChild(questionDiv);
-                });
-            } catch (error) {
-                console.error('Erreur lors du chargement des questions :', error);
-            }
-        }
-
-        async function manageQuestion(question, action) {
-            const answer = action === 'approve' ? prompt('Entrez une réponse :') : null;
-            try {
-                const response = await fetch('/manage_question', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question, action, answer }),
-                });
-
-                if (response.ok) {
-                    loadUserQuestions();
-                } else {
-                    const error = await response.json();
-                    alert(`Erreur : ${error.error}`);
-                }
-            } catch (error) {
-                console.error('Erreur réseau :', error);
-            }
-        }
-
-        loadUserQuestions();
-
-        document.getElementById('profile-btn').addEventListener('click', function(event) {
-            event.stopPropagation();
-            document.querySelector('.profile-menu').classList.toggle('active');
+          questionDiv.appendChild(approveButton);
+          questionDiv.appendChild(deleteButton);
+          container.appendChild(questionDiv);
         });
-        
-        document.addEventListener('click', function() {
-            document.querySelector('.profile-menu').classList.remove('active');
-        });
-    </script>
+      } catch (error) {
+        console.error('Erreur lors du chargement des questions :', error);
+      }
+    }
 
-    <footer>
-        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
-    </footer>
+    async function manageQuestion(questionId, action) {
+      const answer = action === 'approve' ? prompt('Entrez une réponse :') : null;
+      try {
+        const response = await fetch('/manage_question', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question_id: questionId, action, answer }),
+        });
+
+        if (response.ok) {
+          loadUserQuestions();
+        } else {
+          const error = await response.json();
+          alert(`Erreur : ${error.error}`);
+        }
+      } catch (error) {
+        console.error('Erreur réseau :', error);
+      }
+    }
+
+    loadUserQuestions();
+
+    document.getElementById('profile-btn').addEventListener('click', function (event) {
+      event.stopPropagation();
+      document.querySelector('.profile-menu').classList.toggle('active');
+    });
+
+    document.addEventListener('click', function () {
+      document.querySelector('.profile-menu').classList.remove('active');
+    });
+  </script>
+
+  <footer>
+    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+  </footer>
 </body>
+
 </html>
