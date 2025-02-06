@@ -1,40 +1,70 @@
 def initialize_database():
     """
-    Initialise la base de données en créant les tables nécessaires et en ajoutant des données par défaut.
-        
-    Résultat :
-    - Crée toutes les tables de la base de données.
-    - Ajoute des matériaux par défaut dans la table `Material` si elle est vide.
-    - Crée des utilisateurs avec le rôle "SuperAdmin" si les utilisateurs par défaut n'existent pas.
+    Initializes the database by creating necessary tables and adding default data.
+
+    Result:
+    - Creates all the tables in the database.
+    - Adds default materials to the `Material` table if it is empty.
+    - Creates users with the "SuperAdmin" role if the default users do not exist.
+    - Adds default FAQs if the FAQ table is empty.
     """
-    from models import db, User, Admin, Material
-    
-    # Créer toutes les tables
+    from models import db, User, Admin, Material, FAQ
+
+    # Create all tables
     db.create_all()
 
-    # Ajouter des matériaux par défaut si la table est vide
+    # Add default materials if the table is empty
     if not Material.query.first():
-        default_materials = ["Plâtre", "Béton", "Bois", "Métal", "Autres"]
+        default_materials = ["Plaster", "Concrete", "Wood", "Metal", "Other"]
         for material_name in default_materials:
             new_material = Material(name=material_name)
             db.session.add(new_material)
         db.session.commit()
         print("Materials initialized with default data.")
+    
+    # Add default FAQs if the table is empty
+    if not FAQ.query.first():
+        default_faqs = [
+            {
+                "question": "Y a-t-il des restrictions sur la taille des fichiers vidéo ?",
+                "answer": "Oui, la taille maximale des fichiers vidéo pour les téléchargements est de 2 Go. Si votre vidéo dépasse cette taille, nous vous recommandons de la compresser avant de la télécharger.",
+                "status": "répondu"
+            },
+            {
+                "question": "Que faire si je rencontre un problème technique ?",
+                "answer": "Si vous rencontrez un problème technique, vérifiez d'abord votre connexion Internet et actualisez la page. Si le problème persiste, contactez notre support via le formulaire de contact disponible sur le site.",
+                "status": "répondu"
+            },
+            {
+                "question": "Mes vidéos sont-elles protégées et privées ?",
+                "answer": "Les vidéos que vous téléchargez sont strictement privées et protégées. Elles sont cryptées à l'aide d'algorithmes de sécurité avancés et accessibles uniquement via votre compte.",
+                "status": "répondu"
+            },
+            {
+                "question": "Quels types de vidéos puis-je télécharger sur la plateforme ?",
+                "answer": "Vous pouvez télécharger des vidéos dans des formats courants tels que MP4, MOV et AVI. Assurez-vous que la vidéo soit de bonne qualité pour obtenir des résultats précis.",
+                "status": "répondu"
+            }
+        ]
         
-    # Créer des utilisateurs par défaut s'ils n'existent pas
+        for faq in default_faqs:
+            new_faq = FAQ(question=faq["question"], answer=faq["answer"], status=faq["status"])
+            db.session.add(new_faq)
+
+        db.session.commit()
+        print("FAQ initialized with default data.")
+
+    # Create default users if they do not exist
     if not User.query.filter_by(username='diae').first():
-        #user1 = User.create_user(username='diae', password='12345678')  # Crée un utilisateur
-        admin1 = Admin.create_admin(username='diae', password='12345678')  # Crée un admin associé à cet utilisateur
+        admin1 = Admin.create_admin(username='diae', password='12345678')
         print(f"SuperAdmin 'diae' created with role: {admin1.role}")
 
     if not User.query.filter_by(username='meryem').first():
-        #user2 = User.create_user(username='meryem', password='12345678')  # Crée un utilisateur
-        admin2 = Admin.create_admin(username='meryem', password='12345678')  # Crée un admin associé à cet utilisateur
+        admin2 = Admin.create_admin(username='meryem', password='12345678')
         print(f"SuperAdmin 'meryem' created with role: {admin2.role}")
 
     if not User.query.filter_by(username='fatima-zahrae').first():
-        #user3 = User.create_user(username='fatima-zahrae', password='12345678')  # Crée un utilisateur
-        admin3 = Admin.create_admin(username='fatima-zahrae', password='12345678')  # Crée un admin associé à cet utilisateur
+        admin3 = Admin.create_admin(username='fatima-zahrae', password='12345678')
         print(f"SuperAdmin 'fatima-zahrae' created with role: {admin3.role}")
 
     db.session.commit()
