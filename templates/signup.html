@@ -52,6 +52,18 @@
     
     <main class="header-container">
         <div class="signup-form">
+            <!-- Affichage des messages d'erreur ou de succès -->
+            {% with messages = get_flashed_messages(with_categories=True) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <form method="POST">
                 <div class="form-group">
                     <label for="username">Identifiant :</label>
@@ -72,12 +84,6 @@
                 <button type="submit">S'inscrire</button>
             </form>
 
-            {% if error %}
-            <div class="error-message">
-                <p>{{ error }}</p>
-            </div>
-            {% endif %}
-
             <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
         </div>
     </main>
@@ -92,6 +98,6 @@
             hint.style.display = 'block';
         }
     </script>
-    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

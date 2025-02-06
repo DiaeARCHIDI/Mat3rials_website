@@ -16,9 +16,7 @@ from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
 
-from models import FAQ 
-
-
+from models import FAQ
 
 from collections import Counter
 
@@ -188,8 +186,6 @@ def inject_user_permissions():
     return {"is_super_admin": getattr(current_user, "is_super_admin", False)}
 
 
-
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """
@@ -213,10 +209,10 @@ def login():
                 flash(
                     "Mot de passe incorrect.", "error"
                 )  # Message pour mot de passe incorrect
-        else:
+        """else:
             flash(
                 "Nom d'utilisateur incorrect.", "error"
-            )  # Message pour utilisateur incorrect
+            )  # Message pour utilisateur incorrect"""
 
     return render_template("login.html")
 
