@@ -68,6 +68,7 @@ def load_user(user_id):
 @login_required
 def change_password():
     if request.method == "POST":
+        # Récupération des champs du formulaire
         current_password = request.form.get("current_password")
         new_password = request.form.get("new_password")
         confirm_password = request.form.get("confirm_password")
@@ -77,18 +78,22 @@ def change_password():
             flash("Utilisateur non trouvé.", "danger")
             return redirect(url_for("change_password"))
 
-        if not check_password_hash(user.password_hash, current_password):
+        # Vérification du mot de passe actuel
+        if not user.check_password(current_password, user.cell):
             flash("Mot de passe actuel incorrect.", "danger")
             return redirect(url_for("change_password"))
 
+        # Vérification de la longueur du nouveau mot de passe
         if len(new_password) < 8:
             flash("Le mot de passe doit contenir au moins 8 caractères.", "danger")
             return redirect(url_for("change_password"))
 
+        # Vérification que les deux nouveaux mots de passe correspondent
         if new_password != confirm_password:
             flash("Les nouveaux mots de passe ne correspondent pas.", "danger")
             return redirect(url_for("change_password"))
 
+        # Mise à jour du mot de passe de l'utilisateur
         user.set_password(new_password, user.cell)
         db.session.commit()
 
