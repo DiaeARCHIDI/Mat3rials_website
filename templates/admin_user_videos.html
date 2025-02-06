@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
 </head>
 <body>
-  <!-- Barre de navigation -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
     <div class="nav-buttons">
@@ -44,15 +43,12 @@
             <h3>{{ video.title }}</h3>
             <p><strong>Date de téléchargement :</strong> {{ video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</p>
 
-            <!-- Affichage de la vidéo -->
             <video width="640" height="360" controls>
               <source src="{{ url_for('static', filename='uploads/' + video.filename) }}" type="video/mp4">
               Votre navigateur ne supporte pas la lecture de vidéos.
             </video>
-            
-            <!-- Lien pour supprimer la vidéo -->
+
             {% if is_superadmin or video.author_id == current_user.id %}
-            <!-- Bouton de suppression -->
              
             <form action="{{ url_for('delete_video_by_admin', video_id=video.id) }}" method="POST">
               <button type="submit" class="button delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette vidéo ?')">Supprimer</button>
@@ -68,17 +64,22 @@
     {% endif %}
   </main>
 
-  <!-- Pied de page -->
   <footer>
     <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
   </footer>
 
   <script>
-    document.getElementById('profile-btn').addEventListener('click', function() {
+    document.getElementById('profile-btn').addEventListener('click', function(event) {
+      event.stopPropagation();
       document.querySelector('.profile-menu').classList.toggle('active');
     });
+
+    document.addEventListener('click', function() {
+        document.querySelector('.profile-menu').classList.remove('active');
+    });
+
   </script>
-  
+
 </body>
 
 </html>

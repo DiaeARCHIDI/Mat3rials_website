@@ -132,7 +132,16 @@
         <button type="submit">Enregistrer et afficher la composition</button>
     </form>
 
-    <script src="static/script.js"></script>
+    <script>
+        document.getElementById('profile-btn').addEventListener('click', function(event) {
+            event.stopPropagation();
+            document.querySelector('.profile-menu').classList.toggle('active');
+        });
+        
+        document.addEventListener('click', function() {
+            document.querySelector('.profile-menu').classList.remove('active');
+        });
+    </script>
     
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>

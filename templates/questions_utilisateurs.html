@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <!-- Barre de navigation -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
     <div class="nav-buttons">
@@ -35,7 +34,6 @@
   </nav>
     
     <style>
-        /* Assure que la page occupe toute la hauteur de l'écran */
         html, body {
             height: 100%;
             margin: 0;
@@ -43,8 +41,6 @@
             display: flex;
             flex-direction: column;
         }
-
-        /* Conteneur principal pour pousser le pied de page en bas */
         .admin-container {
             flex: 1;
             max-width: 800px;
@@ -97,7 +93,6 @@
             background-color: #c82333;
         }
 
-        /* Style du pied de page fixé en bas */
         footer {
             background-color: #333;
             color: white;
@@ -111,7 +106,6 @@
     <div class="admin-container">
         <h1>Questions des Utilisateurs</h1>
         <div id="user-questions">
-            <!-- Les questions des utilisateurs seront chargées ici dynamiquement -->
         </div>
     </div>
 
@@ -168,13 +162,18 @@
             }
         }
 
-        // Charger les questions des utilisateurs au chargement de la page
         loadUserQuestions();
+
+        document.getElementById('profile-btn').addEventListener('click', function(event) {
+            event.stopPropagation();
+            document.querySelector('.profile-menu').classList.toggle('active');
+        });
+        
+        document.addEventListener('click', function() {
+            document.querySelector('.profile-menu').classList.remove('active');
+        });
     </script>
 
-    <script src="static/script.js"></script>
-
-    <!-- Pied de page -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
