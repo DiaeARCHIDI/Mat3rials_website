@@ -108,12 +108,12 @@ def index():
 @app.route("/add_question", methods=["POST"])
 def add_question():
     """
-    Allows users to submit a question anonymously.
+    Permet à un utilisateur de soumettre une question de manière anonyme.
     """
     data = request.get_json()
 
     if "question" not in data:
-        return jsonify({"error": "The 'question' field is required."}), 400
+        return jsonify({"error": "Le champ 'question' est requis."}), 400
 
     new_question = FAQ(
         question=data["question"],
@@ -123,7 +123,8 @@ def add_question():
     db.session.add(new_question)
     db.session.commit()
 
-    return jsonify({"message": "Question submitted successfully."}), 201
+    return jsonify({"message": "Question soumise avec succès."}), 201
+
 @app.route("/get_pending_questions", methods=["GET"])
 def get_pending_questions():
     questions = FAQ.query.filter_by(status="pending").all()
@@ -133,32 +134,29 @@ def get_pending_questions():
 
 @app.route("/manage_question", methods=["POST"])
 def manage_question():
-    """
-    Allows an admin to approve or delete a pending question.
-    """
     data = request.get_json()
 
-    if "question" not in data or "action" not in data:
-        return jsonify({"error": "Fields 'question' and 'action' are required."}), 400
+    if "question_id" not in data or "action" not in data:
+        return jsonify({"error": "Les champs 'question_id' et 'action' sont requis."}), 400
 
-    question_text = data["question"]
+    question_id = data["question_id"]
     action = data["action"]
-    answer = data.get("answer")  # Réponse ajoutée
+    answer = data.get("answer")
 
-    faq_item = FAQ.query.filter_by(question=question_text, status="pending").first()
+    faq_item = FAQ.query.filter_by(id=question_id, status="pending").first()
 
     if not faq_item:
-        return jsonify({"error": "Question not found."}), 404
+        return jsonify({"error": "Question non trouvée."}), 404
 
     if action == "approve" and answer:
-        # Ajouter la réponse et approuver la question
         faq_item.answer = answer
-        faq_item.status = "approved"
+        faq_item.status = "answered"
     elif action == "delete":
         db.session.delete(faq_item)
 
     db.session.commit()
-    return jsonify({"message": "Action completed successfully."}), 200
+    return jsonify({"message": "Action effectuée avec succès."}), 200
+
 
 @app.route('/get_faq')
 def get_faq():
