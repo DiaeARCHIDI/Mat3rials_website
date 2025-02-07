@@ -4,9 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique des Vidéos</title>
+    <!-- Linking external stylesheets and scripts -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
     <style>
+        /* General page styling */
+        html, body {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Roboto', sans-serif;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+
+        main {
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        /* Footer styling */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 18px 0;
+            margin-top: auto;
+            width: 100%;
+        }
+
+
+        /* Toast notification styles */
         .toast {
             position: fixed;
             top: 70px;
@@ -46,6 +75,7 @@
     </style>
 </head>
 <body>
+    <!-- Navigation bar with links to different pages -->
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
 
@@ -54,6 +84,7 @@
             <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
         </div>
 
+        <!-- Profile menu with authentication options -->
         <div class="profile-menu">
             <button id="profile-btn"><i class="fas fa-user"></i></button>
             <div id="dropdown" class="dropdown-content">
@@ -71,9 +102,12 @@
         </div>
     </nav>
 
+    <!-- Video history section -->
     <div class="history-container">
         <h1>Historique des compositions</h1>
 
+
+        <!-- Search and sort options for filtering videos -->
         <div class="search-sort">
             <input type="text" id="searchTitle" placeholder="Rechercher par titre..." oninput="filterVideos()" class="search-bar">
             <select id="sortSelect" onchange="sortVideos()" class="sort-dropdown">
@@ -84,6 +118,7 @@
             </select>
         </div>
 
+        <!-- List of video history entries -->
         <div id="videoList">
             {% for entry in history_data %}
                 <div class="history-entry" data-title="{{ entry.video_title }}" data-date="{{ entry.created_at }}">
@@ -91,6 +126,7 @@
                     <p><strong>Créé le :</strong> {{ entry.created_at }}</p>
                     <button class="button" onclick="toggleDetails('{{ loop.index }}')">Afficher les paramètres et la composition</button>
 
+                    <!-- Video parameters section -->
                     <div id="parameters-{{ loop.index }}" class="parameters">
                         <h4>Paramètres :</h4>
                         <ul>
@@ -102,6 +138,7 @@
                         </ul>
                     </div>
 
+                    <!-- Video compositions details-->
                     <div id="compositions-{{ loop.index }}" class="compositions">
                         <h4>Compositions :</h4>
                         <ul>
@@ -117,13 +154,19 @@
         </div>
     </div>
 
+    <!-- Footer section -->
     <div id="toast" class="toast"></div>
 
-    <footer class="fixed-footer">
+    <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
     <script>
+        /**
+         * Displays a toast message with a specific type.
+         * @param {string} message - The message to display.
+         * @param {string} type - The type of toast (success, error, confirm).
+         */
         function showToast(message, type) {
             var toast = document.getElementById("toast");
             toast.textContent = message;
@@ -133,6 +176,10 @@
             }, 3000);
         }
 
+        /**
+         * Displays a confirmation toast message.
+         * @param {string} message - The message to display.
+         */
         function showConfirmToast(message) {
             var toast = document.getElementById("toast");
             toast.textContent = message;
@@ -142,6 +189,12 @@
             }, 3000);
         }
 
+
+        /**
+         * Handles the deletion of a composition after user confirmation.
+         * @param {string} index - The index of the composition.
+         * @param {string} parametersId - The ID of the parameters to delete.
+         */
         function deleteComposition(index, parametersId) {
             showConfirmToast("Êtes-vous sûr de vouloir supprimer cette composition ?");
             if (confirm("Êtes-vous sûr de vouloir supprimer cette composition ?")) {
@@ -166,6 +219,10 @@
             }
         }
 
+        /**
+         * Toggles the display of parameters and compositions for a given entry.
+         * @param {string} index - The index of the entry to toggle.
+         */
         function toggleDetails(index) {
             var parameters = document.getElementById('parameters-' + index);
             var compositions = document.getElementById('compositions-' + index);
@@ -184,6 +241,9 @@
             }
         }
 
+        /**
+         * Sorts videos based on user selection.
+         */
         function sortVideos() {
             var sortBy = document.getElementById('sortSelect').value;
             var videoList = document.getElementById('videoList');
@@ -211,6 +271,9 @@
             });
         }
 
+        /**
+         * Filters videos based on search input.
+         */
         function filterVideos() {
             var searchValue = document.getElementById('searchTitle').value.toLowerCase();
             var videoList = document.getElementById('videoList');
@@ -226,11 +289,18 @@
             });
         }
 
+
+        /**
+         * Toggles the profile menu on click.
+         */
         document.getElementById('profile-btn').addEventListener('click', function(event) {
             event.stopPropagation();
             document.querySelector('.profile-menu').classList.toggle('active');
         });
         
+        /**
+         * Closes the profile menu when clicking outside.
+         */
         document.addEventListener('click', function() {
             document.querySelector('.profile-menu').classList.remove('active');
         });
