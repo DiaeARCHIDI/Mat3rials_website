@@ -15,13 +15,10 @@ import json
 from flask import jsonify
 from models import db, User, Admin, Video, Composition, Parameters
 from flask import session
-
 from models import FAQ
-
 from collections import Counter
-
 from init_db import initialize_database
-
+from werkzeug.security import check_password_hash
 
 
 app = Flask(__name__)
@@ -35,7 +32,7 @@ os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 # Initialization of SQLAlchemy
 db.init_app(app)
 
-# Configuration de Flask-Login
+# Configuration of Flask-Login
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login"
@@ -49,11 +46,10 @@ with app.app_context():
 @login_manager.user_loader
 def load_user(user_id):
     """
-    Charge un utilisateur depuis son identifiant unique.
-
-    - user_id : Identifiant (int ou convertible en int).
-    - Retourne l'objet `User` correspondant ou `None` si l'ID est invalide ou inexistant.
-    - Vérifie la validité de l'ID et gère les exceptions (`ValueError`, `TypeError`).
+    Loads a user from their unique identifier.
+    - user_id: Identifier (int or convertible to int).
+    - Returns the corresponding User object or None if the ID is invalid or does not exist.
+    - Checks the validity of the ID and handles exceptions (ValueError, TypeError).
     """
     try:
         user_id = int(user_id)
@@ -65,8 +61,13 @@ def load_user(user_id):
 @app.route("/change_password", methods=["GET", "POST"])
 @login_required
 def change_password():
+    """
+    Handles password change for the current user.
+    - Verifies the current password, checks the new password's length, and ensures the new password matches the confirmation.
+    - Updates the password if all validations pass, and flashes success or error messages accordingly.
+    """
     if request.method == "POST":
-        # Récupération des champs du formulaire
+        # Retrieving form fields
         current_password = request.form.get("current_password")
         new_password = request.form.get("new_password")
         confirm_password = request.form.get("confirm_password")
@@ -76,22 +77,21 @@ def change_password():
             flash("Utilisateur non trouvé.", "danger")
             return redirect(url_for("change_password"))
 
-        # Vérification du mot de passe actuel
         if not user.check_password(current_password, user.cell):
             flash("Mot de passe actuel incorrect.", "danger")
             return redirect(url_for("change_password"))
 
-        # Vérification de la longueur du nouveau mot de passe
+        # Checking the length of the new password
         if len(new_password) < 8:
             flash("Le mot de passe doit contenir au moins 8 caractères.", "danger")
             return redirect(url_for("change_password"))
 
-        # Vérification que les deux nouveaux mots de passe correspondent
+        # Checking that the two new passwords match
         if new_password != confirm_password:
             flash("Les nouveaux mots de passe ne correspondent pas.", "danger")
             return redirect(url_for("change_password"))
 
-        # Mise à jour du mot de passe de l'utilisateur
+        # Updating the user's password
         user.set_password(new_password, user.cell)
         db.session.commit()
 
@@ -104,43 +104,54 @@ def change_password():
 @app.route("/")
 def index():
     """
-    Rend la page d'accueil.
+    Return the homepage.
     """
     return render_template("index.html")
-##FAQ
+
+
 @app.route("/add_question", methods=["POST"])
 def add_question():
     """
-    Permet à un utilisateur de soumettre une question de manière anonyme.
+    Allows a user to submit a question anonymously.
     """
     data = request.get_json()
 
     if "question" not in data:
         return jsonify({"error": "Le champ 'question' est requis."}), 400
 
-    new_question = FAQ(
-        question=data["question"],
-        status="pending"
-    )
-
+    new_question = FAQ(question=data["question"], status="pending")
     db.session.add(new_question)
     db.session.commit()
-
     return jsonify({"message": "Question soumise avec succès."}), 201
+
 
 @app.route("/get_pending_questions", methods=["GET"])
 def get_pending_questions():
+    """
+    Retrieves all questions with 'pending' status from the FAQ.
+    """
     questions = FAQ.query.filter_by(status="pending").all()
-    return jsonify([{"id": q.id, "question": q.question, "status": q.status} for q in questions])
-
+    return jsonify(
+        [{"id": q.id, "question": q.question, "status": q.status} for q in questions]
+    )
 
 
 @app.route("/manage_question", methods=["POST"])
 def manage_question():
+    """
+    Manages the actions for a pending question in the FAQ.
+    - Requires 'question_id' and 'action' fields in the request data.
+    - 'approve' action updates the question's answer and changes the status to 'answered'.
+    - 'delete' action removes the question from the database.
+    - Returns a success or error message based on the action performed.
+    """
     data = request.get_json()
 
     if "question_id" not in data or "action" not in data:
-        return jsonify({"error": "Les champs 'question_id' et 'action' sont requis."}), 400
+        return (
+            jsonify({"error": "Les champs 'question_id' et 'action' sont requis."}),
+            400,
+        )
 
     question_id = data["question_id"]
     action = data["action"]
@@ -161,22 +172,31 @@ def manage_question():
     return jsonify({"message": "Action effectuée avec succès."}), 200
 
 
-@app.route('/get_faq')
+@app.route("/get_faq")
 def get_faq():
+    """
+    Retrieves all FAQs from the database.
+    """
     faqs = FAQ.query.all()
-    faq_list = [{'question': faq.question, 'answer': faq.answer} for faq in faqs]
+    faq_list = [{"question": faq.question, "answer": faq.answer} for faq in faqs]
     return jsonify(faq_list)
+
 
 @app.route("/user_questions")
 @login_required
 def user_questions():
+    """
+    Verifies if the current user is a SuperAdmin and allows access to the user questions page.
+    - Checks if the current user is an Admin with the "SuperAdmin" role.
+    - If not, flashes an error message and redirects to the home page.
+    - If the user is a SuperAdmin, renders the 'questions_utilisateurs.html' template.
+    """
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
         return redirect(url_for("index"))
 
     return render_template("questions_utilisateurs.html")
-
 
 
 @app.context_processor
@@ -190,10 +210,10 @@ def inject_user_permissions():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """
-    Gère la connexion d'un utilisateur via un formulaire.
-
-    - Récupère `username` et `password` en POST et vérifie les identifiants.
-    - Si validé, l'utilisateur est connecté et redirigé. Sinon, un message d'erreur est affiché.
+    Manages user login via a form.
+    Retrieves username and password via POST and checks the credentials.
+    If valid, the user is logged in and redirected.
+    Otherwise, an error message is displayed.
     """
     if request.method == "POST":
         username = request.form.get("username")
@@ -202,14 +222,12 @@ def login():
         user = User.query.filter_by(username=username).first()
 
         if user:
-            # Vérifier si le mot de passe est correct
+            # Check if the password is correct
             if user.check_password(password, user.cell):
                 login_user(user)
                 return redirect(url_for("home"))
             else:
-                flash(
-                    "Mot de passe incorrect.", "error"
-                )  # Message pour mot de passe incorrect
+                flash("Mot de passe incorrect.", "error")
         """else:
             flash(
                 "Nom d'utilisateur incorrect.", "error"
@@ -221,12 +239,12 @@ def login():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     """
-    Gère l'inscription d'un nouvel utilisateur via un formulaire.
+    Manages the registration of a new user via a form.
 
-    - Vérifie la disponibilité de l'identifiant, la correspondance des mots de passe et leur longueur.
-    - Si valide, crée un nouvel utilisateur et redirige vers la page de connexion.
-    - Affiche des messages d'erreur pour les cas invalides (identifiant existant, mots de passe non correspondants, ou trop court).
-    - En cas d'exception (erreur lors de la création de l'utilisateur), un message générique peut être affiché.
+    - Checks the availability of the username, the match of passwords, and their length.
+    - If valid, creates a new user and redirects to the login page.
+    - Displays error messages for invalid cases (existing username, non-matching passwords, or too short).
+    - In case of an exception (error during user creation), a generic message can be displayed.
     """
     if request.method == "POST":
         username = request.form.get("username")
@@ -240,7 +258,7 @@ def signup():
         elif len(password) < 8:
             flash("Le mot de passe doit contenir au moins 8 caractères.")
         else:
-            # Utiliser la méthode create_user pour créer un nouvel utilisateur
+            # Use the create_user method to create a new user.
             new_user = User.create_user(username=username, password=password)
 
             flash("Inscription réussie. Veuillez vous connecter.")
@@ -252,20 +270,16 @@ def signup():
 @login_required
 def admin_panel():
     """
-    Affiche le panneau d'administration pour les SuperAdmins.
+    Displays the admin panel for SuperAdmins.
 
-    - Vérifie si l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'a pas le rôle "SuperAdmin", l'accès est refusé et une redirection vers la page d'accueil se produit.
-    - Récupère tous les administrateurs avec le rôle "SuperAdmin" et les passe au modèle `admin_panel.html`.
+    - Checks if the logged-in user is a SuperAdmin.
+    - If the user does not have the 'SuperAdmin' role, access is denied and a redirection to the homepage occurs.
+    - Retrieves all administrators with the 'SuperAdmin' role and passes them to the `admin_panel.html` template."
     """
-    # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
         return redirect(url_for("home"))
-
-    # Récupère tous les administrateurs
-    # superadmins = User.query.join(Admin).filter(Admin.role == 'SuperAdmin').all()
     superadmins = Admin.query.filter_by(role="SuperAdmin").all()
     return render_template("admin_panel.html", superadmins=superadmins)
 
@@ -274,15 +288,13 @@ def admin_panel():
 @login_required
 def add_superadmin():
     """
-    Permet à un SuperAdmin d'ajouter un nouvel administrateur.
-
-    - Vérifie si l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'est pas SuperAdmin, l'accès est refusé et une redirection vers la page d'accueil a lieu.
-    - Vérifie que le nom d'utilisateur n'existe pas déjà dans la base de données avant de créer un nouvel administrateur.
-    - Si l'utilisateur existe, affiche un message d'erreur et redirige vers le panneau d'administration.
-    - Si valide, crée un nouvel administrateur et redirige vers le panneau d'administration avec un message de succès.
+    Allows a SuperAdmin to add a new administrator.
+    - Checks if the logged-in user is a SuperAdmin.
+    - If the user is not a SuperAdmin, access is denied and a redirection to the homepage occurs.
+    - Verifies that the username does not already exist in the database before creating a new administrator.
+    - If the user exists, displays an error message and redirects to the admin panel.
+    - If valid, creates a new administrator and redirects to the admin panel with a success message.
     """
-    # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.", "danger")
@@ -294,10 +306,7 @@ def add_superadmin():
     if User.query.filter_by(username=username).first():
         flash("Un utilisateur avec ce nom existe déjà.", "danger")
         return redirect(url_for("admin_panel"))
-
-    # Créer un nouvel administrateur
     new_admin = Admin.create_admin(username=username, password=password)
-
     flash("SuperAdmin ajouté avec succès.")
     return redirect(url_for("admin_panel"))
 
@@ -306,23 +315,19 @@ def add_superadmin():
 @login_required
 def delete_superadmin(user_id):
     """
-    Permet à un SuperAdmin de supprimer un autre SuperAdmin.
-
-    - Vérifie que l'utilisateur connecté est un SuperAdmin.
-    - Empêche la suppression du dernier SuperAdmin (si un seul SuperAdmin reste, la suppression est interdite).
-    - Récupère l'utilisateur et son rôle administrateur via l'ID, puis les supprime de la base de données.
-    - Si la suppression réussit, redirige vers le panneau d'administration avec un message de succès.
-
-    Exceptions :
-    - Si l'utilisateur n'existe pas ou si l'ID est invalide, une exception `get_or_404` est levée.
+    Allows a SuperAdmin to delete another SuperAdmin.
+    - Checks that the logged-in user is a SuperAdmin.
+    - Prevents the deletion of the last SuperAdmin (if there is only one SuperAdmin left, deletion is forbidden).
+    - Retrieves the user and their admin role via the ID, then deletes them from the database.
+    - If the deletion is successful, redirects to the admin panel with a success message.
+    Exceptions:
+    If the user does not exist or if the ID is invalid, a get_or_404 exception is raised.
     """
-    # Vérifie si l'utilisateur est un SuperAdmin
     admin = Admin.query.filter_by(id=current_user.id).first()
     if not admin or admin.role != "SuperAdmin":
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
         return redirect(url_for("home"))
 
-    # Empêcher la suppression du dernier SuperAdmin
     superadmins = Admin.query.filter_by(role="SuperAdmin").count()
     if superadmins <= 1:
         flash("Vous ne pouvez pas supprimer le dernier SuperAdmin.")
@@ -338,61 +343,26 @@ def delete_superadmin(user_id):
     return redirect(url_for("admin_panel"))
 
 
-"""
-@app.route("/admin/users")
-@login_required
-def admin_users():
-    
-    Permet à un SuperAdmin de récupérer la liste de tous les utilisateurs.
-
-    - Vérifie que l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
-    - Si valide, récupère tous les utilisateurs et les passe au modèle `admin_users.html`.
-
-    Exceptions :
-    - Aucun mécanisme d'exception spécifique n'est implémenté, mais des erreurs peuvent survenir
-    si la base de données est inaccessible.
-    
-    # Vérifier si l'utilisateur connecté est SuperAdmin
-    # if not current_user.admin or current_user.admin.role != 'SuperAdmin':
-    if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
-        flash("Accès refusé. Réservé aux administrateurs.", "danger")
-        return redirect(url_for("home"))
-
-    # Récupérer tous les utilisateurs
-    users = User.query.all()
-    return render_template("admin_users.html", users=users, count_avis=count_avis)
-"""
-
-
 @app.route("/admin/user/<int:user_id>")
 @login_required
 def admin_user_videos(user_id):
     """
-    Permet à un SuperAdmin de consulter les vidéos d'un utilisateur spécifique.
-
-    - Vérifie si l'utilisateur connecté est un SuperAdmin.
-    - Si l'utilisateur n'est pas un SuperAdmin, l'accès est refusé et redirigé vers la page d'accueil.
-    - Charge les informations de l'utilisateur et ses vidéos, puis les passe au modèle `admin_user_videos.html`.
-
-    Exceptions :
-    - Si l'utilisateur spécifié n'existe pas, une exception `get_or_404` est levée.
+    Allows a SuperAdmin to view the videos of a specific user.
+    - Checks if the logged-in user is a SuperAdmin.
+    - If the user is not a SuperAdmin, access is denied and redirected to the homepage.
+    - Loads the user's information and their videos, then passes them to the admin_user_videos.html template.
+    Exceptions:
+    - If the specified user does not exist, a get_or_404 exception is raised.
     """
-    # Vérifiez si l'utilisateur est un SuperAdmin
     is_superadmin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
-
-    # Redirection si l'utilisateur n'est pas autorisé
     if not is_superadmin:
         flash("Accès refusé. Réservé aux administrateurs.", "danger")
         return redirect(url_for("home"))
-
-    # Charger les informations de l'utilisateur et des vidéos
     user = User.query.get_or_404(user_id)
     videos = Video.query.filter_by(user_id=user.id).all()
 
-    # Passer le contexte explicite au template
     return render_template(
         "admin_user_videos.html", user=user, videos=videos, is_superadmin=is_superadmin
     )
