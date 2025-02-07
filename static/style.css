@@ -889,7 +889,8 @@ section.video-preview a:hover {
 
 /* Améliorer l'espace entre les entrées */
 .history-container {
-    max-width: 1000px;
+    width: 90%;
+    max-width: 1800px;
     margin: 0 auto;
     padding: 40px;
     padding-bottom: 80px;
