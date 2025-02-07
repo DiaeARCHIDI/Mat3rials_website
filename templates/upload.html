@@ -6,6 +6,9 @@
   <title>Upload Vidéo</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
   <style>
     /* Conteneur d'erreur */
     .error-message {
@@ -116,6 +119,20 @@
       margin-top: 20px;
     }
 
+    /* Conteneur des messages Toastify */
+    #toast-container {
+      position: relative;
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .custom-toast {
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px 20px;
+    }
+
   </style>
 </head>
 <body>
@@ -143,6 +160,8 @@
       </div>
     </div>
   </nav>
+
+  <div id="toast-container"></div>
 
   <main>
     <div class="form-container">
@@ -313,6 +332,43 @@
       document.querySelector('.profile-menu').classList.remove('active');
     });
 
+    
+
+  
+    
+    document.addEventListener("DOMContentLoaded", function () {
+      // Récupérer les messages flash
+      const messages = {{ get_flashed_messages() | tojson }};
+      
+      // Liste des messages autorisés
+      const allowedMessages = [
+        "Cette vidéo a déjà été téléchargée.",
+        "Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre."
+      ];
+
+      // Afficher uniquement les messages autorisés
+      messages.forEach(msg => {
+        if (allowedMessages.includes(msg)) {
+          Toastify({
+            text: `⚠️ ${msg}`,  // Ajoute une icône d'avertissement au début
+            duration: 4000,
+            gravity: "top",
+            position: "center",
+            stopOnFocus: true,
+            className: "custom-toast",
+            style: {
+              background: "rgba(255, 71, 87, 0.8)", // Transparence
+              color: "#fff",
+              padding: "15px 20px",
+              borderRadius: "10px",
+              boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.2)",
+              fontSize: "16px",
+              fontWeight: "bold",
+            }
+          }).showToast();
+        }
+      });
+    });
   </script>
   
   <footer>
