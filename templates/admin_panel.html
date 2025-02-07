@@ -8,6 +8,20 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <style>
+    /* General body styling with Flexbox for footer positioning */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh; /* Ensure the body takes at least the full viewport height */
+      margin: 0;
+    }
+
+    /* Main content area to grow and push the footer down */
+    main {
+      flex: 1; /* Allows main to take up remaining space */
+      padding: 20px;
+    }
+
     /* Table styling */
     table {
       width: 100%;
@@ -51,6 +65,25 @@
     .add-form button:hover {
       background-color: darkgreen;
     }
+
+    /* Center the + button in the table row */
+    .show-add-form {
+      text-align: center;
+      cursor: pointer;
+      font-size: 1.5em;
+    }
+
+    /* Hide the add SuperAdmin form by default */
+    .hidden {
+      display: none;
+    }
+
+    /* Footer styling to stick to the bottom */
+    footer {
+      padding: 10px;
+      text-align: center;
+      margin-top: auto; /* Pushes the footer to the bottom */
+    }
   </style>
 </head>
 
@@ -70,8 +103,8 @@
           <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
           <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
           {% if current_user.role == "SuperAdmin" %}
-            <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
             <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
+            <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
           {% endif %}
         {% endif %}
         </div>
@@ -121,6 +154,7 @@
             </td>
           </tr>
           {% endfor %}
+          <!-- Centered + button to toggle the add SuperAdmin form -->
           <tr>
             <td colspan="3" class="show-add-form" onclick="toggleAddForm()">+</td>
           </tr>
@@ -128,7 +162,7 @@
       </table>
     </section>
 
-    <!-- Form to add a new SuperAdmin -->
+    <!-- Form to add a new SuperAdmin (hidden by default) -->
     <section id="add-form-section" class="hidden">
       <h2>Ajouter un SuperAdmin</h2>
       <form action="{{ url_for('add_superadmin') }}" method="POST" class="add-form">
@@ -143,8 +177,13 @@
     </section>
   </main>
 
+  <!-- Footer section -->
+  <footer>
+    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+  </footer>
+
   <script>
-    // Function to toggle the add SuperAdmin form
+    // Function to toggle the add SuperAdmin form visibility
     function toggleAddForm() {
       const formSection = document.getElementById('add-form-section');
       formSection.classList.toggle('hidden');
@@ -160,11 +199,5 @@
         document.querySelector('.profile-menu').classList.remove('active');
     });
   </script>
-
-  <!-- Footer section -->
-  <footer>
-    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
-  </footer>
-
 </body>
 </html>

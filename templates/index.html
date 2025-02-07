@@ -116,7 +116,7 @@
 
                 const question = document.createElement('div');
                 question.className = 'faq-question';
-                question.innerHTML = <strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>;
+                question.innerHTML = `<strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>`;
 
                 const answer = document.createElement('div');
                 answer.className = 'faq-answer';
@@ -152,7 +152,7 @@
                         document.getElementById('add-question-form').reset();
                     } else {
                         const error = await response.json();
-                        alert(Erreur : ${error.error});
+                        alert(`Erreur : ${error.error}`);
                     }
                 } catch (error) {
                     console.error('Erreur lors de la soumission :', error);
