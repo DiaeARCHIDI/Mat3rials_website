@@ -22,8 +22,6 @@ from collections import Counter
 
 from init_db import initialize_database
 
-# Useful for the function for changing the password
-from werkzeug.security import check_password_hash
 
 
 app = Flask(__name__)
