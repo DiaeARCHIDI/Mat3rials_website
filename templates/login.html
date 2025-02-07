@@ -4,12 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Se Connecter</title>
+    <!-- Link to FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Link to custom login page styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
     <style>
+        /* Error message styling */
         .error-password {
             position: fixed;
-            top: 10px; 
+            top: 10px;
             left: 50%;
             transform: translateX(-50%);
             width: 40%;
@@ -34,6 +37,7 @@
             color: #721c24;
         }
 
+        /* Password input field container styling */
         .password-container {
             position: relative;
             display: flex;
@@ -42,6 +46,7 @@
             margin: auto;
         }
 
+        /* Styling for the password input field */
         .password-container input {
             width: 100%;
             padding-right: 40px;
@@ -52,6 +57,7 @@
             border-radius: 5px;
         }
 
+        /* Styling for the password toggle eye icon */
         .toggle-password {
             position: absolute;
             right: 10px;
@@ -63,6 +69,7 @@
             color: #333;
         }
 
+        /* Styling for the back button */
         .back-button {
         position: absolute;
         top: 10px;
@@ -85,12 +92,14 @@
         font-size: 16px;
     }
 
+    /* Hover effect for the back button */
     .back-button:hover {
         background-color: #5a6268;
         box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
         transform: scale(1.05);
     }
 
+    /* Active effect for the back button */
     .back-button:active {
         transform: scale(1);
         box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.15);
@@ -99,34 +108,40 @@
 </head>
 <body>
     <header class="navbar">
+        <!-- Back button with an icon to navigate to the home page -->
         <a href="{{ url_for('index') }}" class="back-button">
             <i class="fas fa-arrow-left"></i>
         </a>
-        <h1>Connexion</h1>
-        <p>Connectez-vous pour accéder à votre espace</p>
+        <h1>Connexion</h1> <!-- Heading for the login page -->
+        <p>Connectez-vous pour accéder à votre espace</p> <!-- Description text for login -->
     </header>
 
     <main class="header-container">
         <div class="login-form">
             <form method="POST">
                 <div class="form-group">
+                    <!-- Label and input field for the username -->
                     <label for="username">Identifiant :</label>
                     <input type="text" name="username" id="username" required placeholder="Entrez votre identifiant" aria-label="Identifiant">
                 </div>
 
                 <div class="form-group">
+                    <!-- Label and input field for the password -->
                     <label for="password">Mot de passe :</label>
                     <div class="password-container">
                         <input type="password" name="password" id="password" required placeholder="Mot de passe">
+                        <!-- Eye icon to toggle password visibility -->
                         <span class="toggle-password">
                             <i class="fas fa-eye-slash"></i>
                         </span>
                     </div>
                 </div>
 
+                <!-- Submit button for login -->
                 <button type="submit">Se connecter</button>
-
             </form>
+
+            <!-- Error message display if login fails -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -140,6 +155,7 @@
                 {% endif %}
             {% endwith %}
 
+            <!-- Link to signup page for users without an account -->
             <p>Pas encore de compte ? <a href="{{ url_for('signup') }}">S'inscrire</a></p>
         </div>
     </main>
@@ -148,6 +164,8 @@
         document.addEventListener("DOMContentLoaded", function () {
             const togglePassword = document.querySelector(".toggle-password");
             const passwordInput = document.getElementById("password");
+            
+            // Toggle the password input field type between "password" and "text" to show or hide the password
             togglePassword.addEventListener("click", function () {
                 if (passwordInput.type === "password") {
                     passwordInput.type = "text";
@@ -160,6 +178,7 @@
         });
     </script>
     
+    <!-- Footer section -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
