@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <style>
-    /* Style pour la galerie d'images */
     .image-gallery {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -37,7 +36,7 @@
       align-items: center;
       gap: 10px;
       padding: 10px 0;
-      background-color: #f8f9fa; /* Optionnel : ajoute un fond clair pour bien voir les boutons */
+      background-color: #f8f9fa;
     }
 
     .image-card input[type="radio"] {
@@ -137,10 +136,6 @@
     {% endif %}
   </main>
 
-  <footer>
-    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
-  </footer>
-
   <script>
     document.getElementById('profile-btn').addEventListener('click', function(event) {
       event.stopPropagation();
@@ -152,6 +147,9 @@
     });
   </script>
 
+  <footer>
+    <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
+  </footer>
+
 </body>
 </html>
-

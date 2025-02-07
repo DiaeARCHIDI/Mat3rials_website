@@ -483,34 +483,29 @@ def upload_video():
     video = request.files["video"]
     title = request.form.get("title")
 
-    # Vérifier si le fichier vidéo est valide
     if not video or video.filename == "":
         flash("Erreur : fichier vidéo invalide.")
         return redirect(url_for("upload"))
 
     filepath = os.path.join(app.config["UPLOAD_FOLDER"], video.filename)
 
-    # Sauvegarder temporairement la vidéo pour calculer son hash
     video.save(filepath)
 
-    # Créer une instance temporaire de Video pour calculer le hash
     temp_video = Video(
         title=title, filepath=filepath, filename=video.filename, user_id=current_user.id
     )
     video_hash = temp_video.generate_video_hash()
 
-    # Vérification des doublons
     if Video.query.filter_by(video_hash=video_hash, user_id=current_user.id).first():
-        os.remove(filepath)  # Supprimer le fichier temporaire
-        flash("Cette vidéo a déjà été téléchargée.")
+        os.remove(filepath)
+        flash("Cette vidéo a déjà été téléchargée.", "error")
         return redirect(url_for("upload"))
 
     if Video.query.filter_by(title=title, user_id=current_user.id).first():
-        os.remove(filepath)  # Supprimer le fichier temporaire
-        flash("Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre.")
+        os.remove(filepath)
+        flash("Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre.", "error")
         return redirect(url_for("upload"))
 
-    # Si tout est correct, enregistrer la vidéo dans la base de données
     new_video = Video(
         title=title,
         filepath=filepath,
@@ -521,7 +516,6 @@ def upload_video():
     db.session.add(new_video)
     db.session.commit()
 
-    # Extraction des images de la vidéo
     output_folder = os.path.join(
         app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
     )
