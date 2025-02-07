@@ -1,4 +1,4 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -118,6 +118,9 @@
       display: block;
       margin-top: 20px;
     }
+    #progress-bar {
+      width: 100%;
+    }
 
     /* Conteneur des messages Toastify */
     #toast-container {
@@ -139,8 +142,8 @@
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
     <div class="nav-buttons">
-        <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
-        <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
+      <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
     </div>
     <div class="profile-menu">
       <button id="profile-btn"><i class="fas fa-user"></i></button>
@@ -163,7 +166,7 @@
 
   <main>
     <div class="form-container">
-      <form id="upload-form" action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" onsubmit="playSound(); showProgressBar();">
+      <form id="upload-form" action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data">
         <label for="title">Titre :</label>
         <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
 
@@ -173,8 +176,8 @@
         <button type="submit" class="upload-btn" id="upload-btn">Uploader</button>
       </form>
     </div>
-    
-    <div id="progress-container" style="display:none;">
+
+    <div id="progress-container">
       <label for="progress-bar">Téléchargement en cours :</label>
       <progress id="progress-bar" value="0" max="100"></progress>
     </div>
@@ -190,32 +193,24 @@
         <a href="{{ url_for('parametres', video_id=video.id) }}">Configurer les paramètres</a>
       </section>
     {% endif %}
-
   </main>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
   <script>
-    function playSound() {
-      document.getElementById('upload-sound').play();
-    }
+    document.getElementById("upload-form").addEventListener("submit", function(event) {
+      let formData = new FormData(this);
+      let xhr = new XMLHttpRequest();
+      let progressBar = document.getElementById("progress-bar");
+      let progressContainer = document.getElementById("progress-container");
 
-    function showProgressBar() {
-      document.getElementById('progress-container').style.display = 'block';
+      progressContainer.style.display = "block";
 
-      var progressBar = document.getElementById('progress-bar');
-      var progress = 0;
-
-      var interval = setInterval(function() {
-        progress += 10;
-        progressBar.value = progress;
-
-        if (progress >= 100) {
-          clearInterval(interval);
-          progressBar.style.backgroundColor = 'green';
-          document.getElementById('video-preview').style.display = 'block';
+      xhr.upload.addEventListener("progress", function(event) {
+        if (event.lengthComputable) {
+          let percentComplete = (event.loaded / event.total) * 100;
+          progressBar.value = percentComplete;
         }
-      }, 20);
-    }
+      });
+    });
 
     document.getElementById('video').addEventListener('change', function(event) {
       const file = event.target.files[0];
