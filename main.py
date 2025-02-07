@@ -571,7 +571,7 @@ def view_composition(video_id):
         ).all()
         if not composition:
             flash("Aucune composition calculée pour ces paramètres.", "danger")
-            return redirect(url_for("parametres", video_id=video_id))
+            return redirect(url_for("parameters", video_id=video_id))
     else:
         flash("Aucun paramètre configuré pour cette vidéo.", "danger")
         composition = None  # Aucun paramètre, donc pas de composition à afficher
@@ -712,46 +712,46 @@ def logout():
     return redirect(url_for("login"))
 
 
-@app.route("/parametres/<int:video_id>", methods=["GET", "POST"])
+@app.route("/parameters/<int:video_id>", methods=["GET", "POST"])
 @login_required
-def parametres(video_id):
+def parameters(video_id):
     """
-    Permet à un utilisateur de configurer les paramètres associés à une vidéo.
+    Allows a user to configure the parameters associated with a video.
 
-    Arguments :
-    - video_id : ID de la vidéo pour laquelle les paramètres sont définis.
+    Args:
+    - video_id (int): ID of the video for which the parameters are being set.
 
-    Résultat :
-    - Vérifie les droits de l'utilisateur pour configurer les paramètres de la vidéo.
-    - Si le formulaire est soumis, valide les données et enregistre les paramètres dans la base de données.
-    - Redirige vers la page de calcul de composition après un enregistrement réussi ou affiche un message d'erreur si nécessaire.
+    Returns:
+    - Redirects the user if they do not have permission to configure the video.
+    - If the form is submitted, validates the data and saves the parameters to the database.
+    - Redirects to the composition calculation page upon successful saving, or displays an error message if needed.
     """
     video = Video.query.get_or_404(video_id)
+
+    # Ensure the user is authorized to modify the video parameters
     if video.user_id != current_user.id:
-        flash("Vous n'êtes pas autorisé à configurer les paramètres de cette vidéo.")
+        flash(
+            "Vous n'êtes pas autorisé à configurer les paramètres de cette vidéo.",
+            "danger",
+        )
         return redirect(url_for("view_uploaded_videos"))
 
     parameters = None
 
     if request.method == "POST":
-        # Récupérer les valeurs du formulaire
-        thickness = request.form.get("thickness", type=int)  # Convertir en entier
+        # Retrieve form values and convert thickness to an integer
+        thickness = request.form.get("thickness", type=int)
         insulation = request.form.get("insulation")
         acoustic_insulation = request.form.get("acoustic_insulation")
         texture = request.form.get("texture")
         color = request.form.get("color")
 
-        # Validation des données (vous pouvez ajouter plus de validations si nécessaire)
-        if (
-            not thickness
-            or not insulation
-            or not acoustic_insulation
-            or not texture
-            or not color
-        ):
+        # Validate input data (ensuring all fields are filled)
+        if not all([thickness, insulation, acoustic_insulation, texture, color]):
             flash("Tous les champs doivent être remplis.", "danger")
-            return redirect(url_for("parametres", video_id=video_id))
+            return redirect(url_for("parameters", video_id=video_id))
 
+        # Save parameters to the database
         parameters = Parameters(
             thickness=thickness,
             insulation=insulation,
@@ -761,40 +761,39 @@ def parametres(video_id):
             video_id=video_id,
         )
         db.session.add(parameters)
-        # Sauvegarder les modifications
-        db.session.commit()
+        db.session.commit()  # Commit changes
 
         flash("Les paramètres ont été enregistrés avec succès.", "success")
-        # return redirect(url_for('calcul_composition', video_id=video_id))
         return redirect(url_for("calcul_composition", video_id=video_id))
 
-    # Affichage du formulaire avec les paramètres existants
-    return render_template("parametres.html", parameters=parameters, video=video)
+    # Render the form with existing parameters
+    return render_template("parameters.html", parameters=parameters, video=video)
 
 
 @app.route("/calcul_composition/<int:video_id>", methods=["GET"])
 @login_required
 def calcul_composition(video_id):
     """
-    Permet à un utilisateur de calculer la composition d'une vidéo en fonction de ses paramètres.
+    Allows a user to calculate the composition of a video based on its parameters.
 
-    Arguments :
-    - video_id : ID de la vidéo pour laquelle la composition doit être calculée.
+    Args:
+    - video_id (int): ID of the video for which the composition should be calculated.
 
-    Résultat :
-    - Vérifie que l'utilisateur est autorisé à calculer la composition et que les paramètres sont configurés.
-    - Calcule et enregistre la composition, puis redirige vers la page de visualisation de la composition.
-    - En cas d'erreur, un message d'erreur est affiché et l'utilisateur est redirigé vers la page des paramètres.
+    Returns:
+    - Checks if the user is authorized to calculate the composition and if the parameters are configured.
+    - Computes and saves the composition, then redirects to the composition viewing page.
+    - If an error occurs, an error message is displayed, and the user is redirected to the parameters page.
     """
-    # Vérification des droits de l'utilisateur
-    video = Video.query.get_or_404(
-        video_id
-    )  # Récupérer l'instance de la vidéo à partir de l'ID
+    # Verify user authorization
+    video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
-        flash("Vous n'êtes pas autorisé à calculer la composition de cette vidéo.")
+        flash(
+            "Vous n'êtes pas autorisé à calculer la composition de cette vidéo.",
+            "danger",
+        )
         return redirect(url_for("view_uploaded_videos"))
 
-    # Récupérer les paramètres associés à cette vidéo
+    # Retrieve parameters associated with this video
     parameters = (
         Parameters.query.filter_by(video_id=video.id)
         .order_by(Parameters.created_at.desc())
@@ -802,165 +801,115 @@ def calcul_composition(video_id):
     )
 
     if not parameters:
-        flash("Veuillez configurer les paramètres avant de calculer la composition.")
-        return redirect(url_for("parametres", video_id=video.id))
+        flash(
+            "Veuillez configurer les paramètres avant de calculer la composition.",
+            "danger",
+        )
+        return redirect(url_for("parameters", video_id=video.id))
 
     try:
-        # Générer la composition en utilisant la méthode de Composition
-        composition = Composition.generate_compositions(
-            video, parameters
-        )  # Passer l'instance `video` ici
-        flash("La composition a été calculée et enregistrée avec succès.")
+        # Generate composition using Composition method
+        composition = Composition.generate_compositions(video, parameters)
+        flash("La composition a été calculée et enregistrée avec succès.", "success")
         return redirect(url_for("view_composition", video_id=video.id))
-
     except ValueError as e:
-        flash(f"Erreur lors du calcul : {str(e)}")
-        return redirect(url_for("parametres", video_id=video.id))
-
-
-def get_random_frame_from_extracted(saved_frames_folder):
-    """
-    Récupère un frame aléatoire à partir des images extraites d'une vidéo.
-
-    Arguments :
-    - saved_frames_folder : Chemin vers le dossier contenant les images extraites.
-
-    Résultat :
-    - Retourne le chemin du fichier d'un frame choisi aléatoirement, ou None si le dossier est vide.
-    - Lève une exception `FileNotFoundError` si le dossier n'existe pas.
-    """
-    if not os.path.exists(saved_frames_folder):
-        raise FileNotFoundError(f"Le dossier '{saved_frames_folder}' n'existe pas.")
-
-    saved_frames = os.listdir(saved_frames_folder)
-    if saved_frames:
-        random_frame = random.choice(saved_frames)
-        return os.path.join(saved_frames_folder, random_frame)
-    else:
-        return None
-
-
-def generate_3d_point_cloud(image_path, resize_dim=(256, 256)):
-    """
-    Génère un nuage de points 3D à partir d'une image en niveaux de gris.
-
-    Arguments :
-    - image_path : Chemin vers l'image à traiter.
-    - resize_dim : Dimensions (largeur, hauteur) pour redimensionner l'image avant traitement (par défaut (256, 256)).
-
-    Résultat :
-    - Retourne une liste de points 3D (X, Y, Z) représentant le nuage de points généré à partir de l'image.
-    - Lève une exception `FileNotFoundError` si l'image n'existe pas.
-    - Lève une exception `ValueError` si l'image ne peut pas être lue correctement.
-
-    """
-    if not os.path.exists(image_path):
-        raise FileNotFoundError(f"Le fichier image '{image_path}' n'existe pas.")
-
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-    if image is None:
-        raise ValueError(
-            "Impossible de lire l'image. Vérifiez qu'il s'agit d'un fichier image valide."
-        )
-
-    image = cv2.resize(image, resize_dim)
-
-    h, w = image.shape
-    x, y = np.meshgrid(np.arange(w), np.arange(h))
-    z = image.astype(float)
-
-    points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
-    return points.tolist()
+        flash(f"Erreur lors du calcul : {str(e)}", "danger")
+        return redirect(url_for("parameters", video_id=video.id))
 
 
 @app.route("/reconstruction_3d", methods=["GET", "POST"])
 @login_required
 def reconstruction_3d():
     """
-    Génère un nuage de points 3D à partir d'une image en niveaux de gris.
+    Generates a 3D point cloud from a grayscale image.
 
-    Arguments :
-    - image_path : Chemin vers l'image à traiter.
-    - resize_dim : Dimensions (largeur, hauteur) pour redimensionner l'image avant traitement (par défaut (256, 256)).
-
-    Résultat :
-    - Retourne une liste de points 3D (X, Y, Z) représentant le nuage de points généré à partir de l'image.
-    - Lève une exception `FileNotFoundError` si l'image n'existe pas.
-    - Lève une exception `ValueError` si l'image ne peut pas être lue correctement.
-
+    Returns:
+    - A list of 3D points (X, Y, Z) representing the generated point cloud.
+    - Raises a `FileNotFoundError` if the image does not exist.
+    - Raises a `ValueError` if the image cannot be read properly.
     """
-    # Récupérer l'ID de la vidéo depuis la session
+    # Retrieve video ID from session
     video_id = session.get("video_id")
 
     if not video_id:
-        flash("Vidéo non trouvée.")
+        flash("Vidéo non trouvée.", "danger")
         return redirect(url_for("view_uploaded_videos"))
 
     if request.method == "POST":
-        # Récupérer l'URL de l'image sélectionnée
+        # Retrieve the selected image URL
         selected_image_url = request.form.get("selected_image")
         if not selected_image_url:
-            flash("Aucune image sélectionnée.")
+            flash("Aucune image sélectionnée.", "danger")
             return redirect(url_for("view_images", video_id=video_id))
 
-        # Extraire le nom de fichier de l'URL de l'image
+        # Extract filename from the image URL
         image_filename = selected_image_url.split("/")[-1]
 
-        # Construire le chemin de l'image à partir de son nom de fichier
+        # Construct the image path from the filename
         output_folder = os.path.join("static/uploads", f"frames_video_{video_id}")
         image_path = os.path.join(output_folder, image_filename)
 
-        # Vérifier si le fichier existe
+        # Verify if the file exists
         if not os.path.exists(image_path):
-            flash(f"Le fichier {image_filename} n'existe pas dans {output_folder}.")
+            flash(
+                f"Le fichier {image_filename} n'existe pas dans {output_folder}.",
+                "danger",
+            )
             return redirect(url_for("view_images", video_id=video_id))
-        # Charger l'image
+
+        # Load the image
         image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
 
         if image is None:
-            flash("Erreur lors du chargement de l'image.")
+            flash("Erreur lors du chargement de l'image.", "danger")
             return redirect(url_for("view_images", video_id=video_id))
 
-        # Redimensionner pour réduire la complexité (optionnel)
+        # Resize to reduce complexity (optional)
         image = cv2.resize(image, (256, 256))
 
-        # Générer les coordonnées 3D (X, Y, Z)
+        # Generate 3D coordinates (X, Y, Z)
         h, w = image.shape
         x, y = np.meshgrid(np.arange(w), np.arange(h))
         z = image.astype(float)
 
-        # Créer un nuage de points
+        # Create a point cloud
         points = np.stack((x.flatten(), y.flatten(), z.flatten()), axis=-1)
 
-        # Exporter les points au format JSON
-        points_json = points.tolist()  # Convertir les points en liste Python
+        # Export points to JSON format
+        points_json = points.tolist()
         with open("static/points_3d.json", "w") as f:
             json.dump(points_json, f)
 
-        # Rendre la page HTML avec Three.js pour afficher le nuage de points
+        # Render HTML page with Three.js to display the point cloud
         return render_template("reconstruction_3D.html")
 
-    # Si la méthode est GET, afficher le formulaire ou la page d'instructions
+    # If GET method, display form or instructions page
     return render_template("select_image_for_reconstruction.html")
 
 
 @app.route("/history")
 @login_required
 def history():
+    """
+    Retrieves the history of videos, their parameters, and compositions for the logged-in user.
+
+    Returns:
+    - Renders the history page displaying all user-uploaded videos along with their configurations and compositions.
+    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
-    # Récupérer les vidéos de l'utilisateur actuel
+    # Fetch all videos uploaded by the current user
     user_videos = Video.query.filter_by(user_id=current_user.id).all()
 
-    # Construire une liste des informations nécessaires
+    # Build a structured history data list
     history_data = []
     for video in user_videos:
-        # Récupérer tous les paramètres associés à la vidéo
+        # Retrieve all parameters associated with the video
         parameters_list = Parameters.query.filter_by(video_id=video.id).all()
 
         for parameters in parameters_list:
-            # Récupérer toutes les compositions associées à ces paramètres
+            # Retrieve all compositions linked to these parameters
             compositions = Composition.query.filter_by(
                 parameters_id=parameters.id
             ).all()
@@ -974,7 +923,7 @@ def history():
                     }
                 )
 
-            # Ajouter les données de la vidéo et des paramètres
+            # Add video and parameter data to the history
             history_data.append(
                 {
                     "video_title": video.title,
@@ -991,7 +940,7 @@ def history():
                 }
             )
 
-    # Rendre la page avec les données
+    # Render the history page with the compiled data
     return render_template(
         "history.html", history_data=history_data, is_super_admin=is_super_admin
     )
@@ -1000,17 +949,25 @@ def history():
 @app.route("/delete_composition/<int:parameters_id>", methods=["POST"])
 @login_required
 def delete_composition(parameters_id):
-    # Vérifier que les paramètres existent et appartiennent à l'utilisateur actuel
+    """
+    Deletes a composition and its associated parameters based on the given parameter ID.
+
+    Arguments:
+    - parameters_id: ID of the parameters to be deleted.
+
+    Returns:
+    - JSON response indicating success or failure of the deletion.
+    """
+    # Check if parameters exist and belong to the current user
     parameters = Parameters.query.filter_by(id=parameters_id).first()
 
-    # Si les paramètres n'existent pas ou la vidéo associée n'appartient pas à l'utilisateur actuel
     if not parameters or parameters.video.user_id != current_user.id:
         return jsonify({"error": "Paramètres introuvables ou non autorisés"}), 404
 
-    # Supprimer toutes les compositions associées
+    # Delete all compositions associated with these parameters
     Composition.query.filter_by(parameters_id=parameters_id).delete()
 
-    # Supprimer les paramètres
+    # Remove the parameters from the database
     db.session.delete(parameters)
     db.session.commit()
 
@@ -1020,29 +977,31 @@ def delete_composition(parameters_id):
 @app.route("/submit_feedback", methods=["POST"])
 @login_required
 def submit_feedback():
-    # Vérification de l'utilisateur connecté
+    """
+    Allows a user to submit feedback by rating between 1 and 5.
+
+    Returns:
+    - JSON response confirming feedback submission or indicating errors.
+    """
     if not current_user.is_authenticated:
         return jsonify({"error": "Utilisateur non authentifié"}), 403
 
-    # Récupérer les données envoyées depuis le frontend
+    # Retrieve data from the request
     data = request.get_json()
-    user_review = data.get("user_review")  # Ce sera un entier (1, 2, 3, 4 ou 5)
+    user_review = data.get("user_review")  # Rating (1 to 5)
     user_id = data.get("user_id")
 
-    # Vérifier que l'avis est dans la plage valide
+    # Validate rating range
     if user_review not in [1, 2, 3, 4, 5]:
         return jsonify({"error": "L'avis doit être compris entre 1 et 5"}), 400
 
-    # Vérifier si l'utilisateur existe
+    # Fetch user and update the review score
     user = User.query.get(user_id)
     if user:
-        # Mise à jour de l'avis avec le nombre d'étoiles
         user.user_review = user_review
-        print(
-            f"Mise à jour de l'avis pour {user.username}: {user.user_review} étoiles"
-        )  # Affichage de l'avis
+        print(f"Mise à jour de l'avis pour {user.username}: {user.user_review} étoiles")
         db.session.commit()
-        db.session.flush()  # Pour s'assurer que la session est mise à jour immédiatement
+        db.session.flush()
         return jsonify({"message": "Avis enregistré avec succès"}), 200
     else:
         return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -1052,29 +1011,28 @@ def submit_feedback():
 @login_required
 def admin_users():
     """
-    Permet à un SuperAdmin de voir le tableau de bord avec tous les utilisateurs et les statistiques d'avis.
+    Allows a SuperAdmin to view the user dashboard and review statistics.
+
+    Returns:
+    - Renders the admin dashboard with user details and feedback analytics.
     """
-    # Vérifier si l'utilisateur connecté est SuperAdmin
     if not isinstance(current_user, Admin) or current_user.role != "SuperAdmin":
         flash("Accès refusé. Réservé aux administrateurs.", "danger")
         return redirect(url_for("home"))
 
-    # Récupérer tous les utilisateurs
+    # Fetch all users
     users = User.query.all()
-    user_review = [
-        user.user_review for user in users if user.user_review is not None
-    ]  # Récupérer les avis
+    user_review = [user.user_review for user in users if user.user_review is not None]
 
-    # Compter les occurrences de chaque type d'avis
+    # Count occurrences of each rating
     count_user_review = dict(Counter(user_review))
-    print("Résumé des avis:", count_user_review)
+
     for i in range(1, 6):
         count_user_review.setdefault(i, 0)
-    # Sérialisation pour JSON
+
+    # Serialize for JSON
     count_user_review = {str(k): int(v) for k, v in count_user_review.items()}
     total_votes = len(user_review)
-    print("Résumé des avis:", count_user_review)
-    print("Total des votes:", total_votes)
 
     return render_template(
         "admin_users.html",
@@ -1084,9 +1042,10 @@ def admin_users():
     )
 
 
-# Création des tables
+# Create database tables within the application context
 with app.app_context():
     db.create_all()
+
 
 if __name__ == "__main__":
     app.run(debug=True)
