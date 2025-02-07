@@ -4,11 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mat3rials</title>
+    <!-- External CSS for icons and custom styles -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 
 <body>
+    <!-- Navigation bar with logo, menu, and login link -->
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
         <div class="menu">
@@ -23,11 +25,13 @@
         </div>
     </nav>
 
+    <!-- Header section with a call-to-action button -->
     <div class="header-container">
         <h1>Explorez le futur du recyclage des matériaux</h1>
         <button onclick="location.href='#about'">Explorer</button>
     </div>
 
+    <!-- About section -->
     <div id="about" class="about-section">
         <div class="about-text">
             <h1>À propos</h1>
@@ -35,6 +39,7 @@
         </div>
     </div>
 
+    <!-- Horizontal sections for Upload, 3D Reconstruction, and Composition -->
     <div class="horizontal-sections">
         <div id="upload" class="section">
             <h1>Uploader une Vidéo</h1>
@@ -53,18 +58,20 @@
         </div>
     </div>
     
+    <!-- FAQ section -->
     <div id="faq" class="faq-section">
         <div class="faq-title">
             <h2>FAQ</h2>
         </div>
     </div>
 
-
+    <!-- Button to add a question -->
     <div id="add-button" class="add-button">
         <span>+</span>
         <p>Vous voulez poser une question ?</p>
     </div>
 
+    <!-- Hidden form to submit a new question -->
     <div id="add-question-section" class="add-question-hidden">
         <form id="add-question-form">
             <label for="question">Question :</label>
@@ -76,6 +83,7 @@
         </form>
     </div>
 
+    <!-- JavaScript for dynamic FAQ loading and form submission -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const faqContainer = document.getElementById('faq');
@@ -83,6 +91,7 @@
             const addButton = document.getElementById('add-button');
             const checkIcon = document.getElementById('check-icon');
 
+            // Load FAQ items from the server
             async function loadFAQ() {
                 try {
                     const response = await fetch('/get_faq');
@@ -100,13 +109,14 @@
                 }
             }
 
+            // Add a single FAQ item to the container
             function addFaqItem(item) {
                 const faqItem = document.createElement('div');
                 faqItem.className = 'faq-item';
 
                 const question = document.createElement('div');
                 question.className = 'faq-question';
-                question.innerHTML = `<strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>`;
+                question.innerHTML = <strong>${item.question}</strong> <i class="fas fa-chevron-down"></i>;
 
                 const answer = document.createElement('div');
                 answer.className = 'faq-answer';
@@ -122,6 +132,7 @@
                 faqContainer.appendChild(faqItem);
             }
 
+            // Handle form submission for adding a new question
             document.getElementById('add-question-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const question = document.getElementById('question').value;
@@ -134,18 +145,14 @@
                     });
 
                     if (response.ok) {
-                        // Afficher le check vert
                         checkIcon.style.display = 'inline-block';
-
-                        // Cacher le check vert après 2 secondes
                         setTimeout(() => {
                             checkIcon.style.display = 'none';
                         }, 2000);
-
                         document.getElementById('add-question-form').reset();
                     } else {
                         const error = await response.json();
-                        alert(`Erreur : ${error.error}`);
+                        alert(Erreur : ${error.error});
                     }
                 } catch (error) {
                     console.error('Erreur lors de la soumission :', error);
@@ -153,6 +160,7 @@
                 }
             });
 
+            // Toggle visibility of the add-question form
             addButton.addEventListener('click', () => {
                 const isVisible = getComputedStyle(addQuestionSection).display === 'block';
                 addQuestionSection.style.display = isVisible ? 'none' : 'block';
@@ -162,6 +170,7 @@
         });
     </script>
 
+    <!-- Footer section -->
     <footer>
         <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>

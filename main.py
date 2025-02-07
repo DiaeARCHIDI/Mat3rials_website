@@ -228,10 +228,10 @@ def login():
                 return redirect(url_for("home"))
             else:
                 flash("Mot de passe incorrect.", "error")
-        """else:
+        else:
             flash(
                 "Nom d'utilisateur incorrect.", "error"
-            )  # Message pour utilisateur incorrect"""
+            )
 
     return render_template("login.html")
 
