@@ -804,7 +804,7 @@ section.video-preview a:hover {
     transform: scale(1.1);
 }
 
-/* Style pour la section des paramètres */
+/* Style for the history entry section */
 .history-entry h4 {
     font-size: 1.4rem;
     color: #34495e;
@@ -812,7 +812,7 @@ section.video-preview a:hover {
     text-decoration: underline;
 }
 
-/* Paramètres sous forme de liste */
+/* Parameters listed as a list */
 .history-entry ul {
     list-style-type: none;
     padding-left: 0;
@@ -834,7 +834,7 @@ section.video-preview a:hover {
     margin-right: 10px;
 }
 
-/* Style des compositions */
+/* Style for compositions */
 .history-entry h4 + ul {
     background-color: #ecf0f1;
     padding: 15px;
@@ -855,7 +855,7 @@ section.video-preview a:hover {
     margin-right: 15px;
 }
 
-/* Style des éléments de composition */
+/* Style for composition items */
 .history-entry ul li .material {
     font-weight: bold;
     color: #2c3e50;
@@ -866,13 +866,14 @@ section.video-preview a:hover {
     color: #7f8c8d;
 }
 
-/* Ajouter une ligne de séparation */
+/* Add a separator line between items */
 .history-entry ul li + li {
     border-top: 1px solid #ccc;
     padding-top: 10px;
 }
 
-/* Ajouter une couleur d'arrière-plan légère pour améliorer la lisibilité */
+
+/* Add a light background color to improve readability */
 .history-entry {
     background-color: white;
     border-radius: 8px;
@@ -881,7 +882,7 @@ section.video-preview a:hover {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-/* Améliorer l'espace entre les entrées */
+/* Improve spacing between history entries */
 .history-container {
     width: 90%;
     max-width: 1800px;
@@ -896,21 +897,24 @@ section.video-preview a:hover {
     margin-bottom: 10px;
 }
 
-/* Ajout d'une bordure et de la couleur pour les titres */
+
+/* Add a border and color to section titles */
 .history-entry h3,
 .history-entry h4 {
     border-bottom: 2px solid #2980b9;
     padding-bottom: 5px;
 }
 
-/* Ajout du CSS pour masquer initialement les sections */
+
+/* CSS for hiding sections initially */
 .parameters, .compositions {
     display: none;
     margin-top: 15px;
 }
 
+/* Style for filter container */
 .toggle-btn {
-    background-color: #4CAF50; /* Couleur du bouton */
+    background-color: #4CAF50;
     color: white;
     border: none;
     padding: 10px 15px;
@@ -933,8 +937,9 @@ section.video-preview a:hover {
     margin-right: 10px;
 }
 
+/* Style for delete button */
 .delete-button {
-    background-color: #dc3545; /* Couleur rouge pour suppression */
+    background-color: #dc3545;
     color: white;
     border: none;
     padding: 10px 20px;
@@ -942,11 +947,11 @@ section.video-preview a:hover {
 }
 
 .delete-button:hover {
-    background-color: #c82333; /* Rouge plus foncé au survol */
+    background-color: #c82333; 
 }
 
 
-/* Style pour la notification toast */
+/* Style for toast notification */
 .toast {
     position: fixed;
     bottom: 20px;
@@ -956,20 +961,20 @@ section.video-preview a:hover {
     color: white;
     padding: 10px 20px;
     border-radius: 5px;
-    display: none; /* Cacher la notification par défaut */
+    display: none; 
     opacity: 0;
     transition: opacity 0.5s ease;
-    z-index: 9999; /* Assurez-vous que la notification est au-dessus des autres éléments */
+    z-index: 9999; 
 }
 
-/* Classe "show" pour afficher la notification */
+/* "show" class to display the notification */
 .toast.show {
     display: block;
     opacity: 1;
 }
 
 
-/* Style de la boîte modale */
+/* Style for modal box */
 .modal {
     display: none;
     position: fixed;
@@ -991,6 +996,7 @@ section.video-preview a:hover {
 
 
 
+/* Style for "Later" button */
 .later-btn {
     background: none;
     border: none;
