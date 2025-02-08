@@ -1,5 +1,4 @@
-
-/* Style global */
+/* Global style for the body */
 body {
     font-family: 'Roboto', sans-serif;
     margin: 0;
@@ -7,95 +6,17 @@ body {
     background-color: #f4f4f9;
 }
 
-/* Barre de navigation stylisée */
+/* Styled navigation bar */
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background-color: #2c3e50;
-    color: white;/* Style pour le bouton de profil */
-    .profile-menu {
-        position: relative;
-        display: inline-block;
-    }
+    color: white;
     
-    #profile-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px;
-    }
-    
-    #profile-btn img {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        transition: transform 0.2s ease;
-    }
-    
-    #profile-btn:hover img {
-        transform: scale(1.1);
-    }
-    
-    /* Menu déroulant */
-    .dropdown-content {
-        display: none;
-        position: absolute;
-        top: 40px;
-        right: 0;
-        background-color: #fff;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        border-radius: 5px;
-        overflow: hidden;
-        z-index: 1000;
-        animation: fadeIn 0.3s ease;
-    }
-    
-    .dropdown-content a {
-        display: block;
-        padding: 10px 15px;
-        text-decoration: none;
-        color: #333;
-        font-size: 14px;
-        transition: background-color 0.2s ease;
-    }
-    
-    .dropdown-content a:hover {
-        background-color: #f1f1f1;
-    }
-    
-    /* Afficher le menu déroulant */
-    .profile-menu.active .dropdown-content {
-        display: block;
-    }
-    
-    /* Animation du menu déroulant */
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    /* Ajout de l'animation et style de survol */
-    #profile-btn:hover .dropdown-content {
-        display: block;
-    }
-    
-    padding: 15px 30px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-    position: sticky;
-    top: 0;
-    z-index: 9999;
 }
 
+/* Styling for the logo inside the navbar */
 .navbar .logo {
     font-size: 1.8rem;
     font-weight: bold;
@@ -103,11 +24,13 @@ body {
     cursor: pointer;
 }
 
+/* Navbar menu container with flex layout */
 .navbar .menu {
     display: flex;
     gap: 20px;
 }
 
+/* Styling for the anchor links inside the menu */
 .navbar .menu a {
     text-decoration: none;
     color: white;
@@ -117,6 +40,7 @@ body {
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
+/* Hover effect for the anchor links */
 .navbar .menu a:hover {
     background-color: #34495e;
     transform: scale(1.1);
@@ -126,6 +50,7 @@ body {
     margin-right: 8px;
 }
 
+/* Styling for the login container button */
 .navbar .login-container {
     background-color: transparent;
     width: 120px;
@@ -138,7 +63,7 @@ body {
     cursor: pointer;
 }
 
-/* Conteneur principal avec image de fond et contenu centré */
+/* Main container with background image and centered content */
 .header-container {
     position: relative;
     background-image: url('/static/images/Aa.png');
@@ -148,7 +73,7 @@ body {
     padding: 60px 20px;
     text-align: center;
     color: white;
-    height: 70vh;; /* Occupation complète de la hauteur de la fenêtre */
+    height: 70vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -156,13 +81,12 @@ body {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
 }
 
-/* Style du titre */
+/* Styling for the header title */
 .header-container h1 {
     font-size: 2.5rem;
     margin-bottom: 20px;
 }
 
-/* Style du bouton */
 .header-container button {
     background-color: #c1c9e9;
     color: white;
@@ -179,8 +103,7 @@ body {
     transform: scale(1.1);
 }
 
-
-/* Section "À propos" */
+/* styling of section "A propos3" in index.html and home.html */
 .about-section {
     background-image: url('/static/images/Aa.png');
     background-size: cover;
@@ -193,13 +116,14 @@ body {
     animation: fadeIn 2s forwards;
 }
 
+/* Fade-in animation for the "About" section */
 @keyframes fadeIn {
     to {
         opacity: 1;
     }
 }
 
-/* Texte de la section "À propos" */
+/* Styling for the text inside the "About" section */
 .about-text {
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 10px;
@@ -210,7 +134,7 @@ body {
     line-height: 1.6;
 }
 
-/* Contenu horizontal */
+/* Horizontal sections layout */
 .horizontal-sections {
     display: flex;
     justify-content: space-around;
@@ -219,6 +143,7 @@ body {
     margin: 40px;
 }
 
+/* Styling for each section in the horizontal layout */
 .horizontal-sections .section {
     background-color: #ecf0f1;
     border-radius: 10px;
@@ -229,6 +154,7 @@ body {
     position: relative;
 }
 
+/* Title styling inside each horizontal section */
 .horizontal-sections .section h1 {
     color: #fff;
     background-color: #34495e;
@@ -239,6 +165,7 @@ body {
     text-align: center;
 }
 
+/* Styling for images inside each horizontal section */
 .horizontal-sections .section img {
     width: 100%;
     height: 200px;
@@ -252,7 +179,7 @@ body {
     margin-top: 15px;
 }
 
-/* Pied de page */
+/* Footer styling */
 footer {
     background-color: #2c3e50;
     color: white;
@@ -289,9 +216,9 @@ footer {
 }
 
 
-/* page d'accueil */ 
+/* Page Layout - Homepage */
 
-/* Navbar */
+/* Navbar styling */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -316,15 +243,16 @@ footer {
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
+/* Hover effect for navigation buttons */
 .nav-buttons .button:hover {
     background-color: #a993b3a3;
     transform: scale(1.1);
 }
 
 
+/* Upload Page */
 
-/* page de upload*/
-/* Barre de navigation stylisée */
+/* Navigation bar styling */
 nav.navbar {
     display: flex;
     justify-content: space-between;
@@ -369,6 +297,7 @@ nav .profile-menu {
     position: relative;
 }
 
+/* Button to trigger the profile menu */
 nav .profile-menu #profile-btn {
     background: none;
     border: none;
@@ -394,6 +323,7 @@ nav .profile-menu.active .dropdown-content {
     display: block;
 }
 
+/* Links inside the dropdown */
 nav .profile-menu .dropdown-content a {
     padding: 10px;
     text-decoration: none;
@@ -407,7 +337,7 @@ nav .profile-menu .dropdown-content a:hover {
     background-color: #ecf0f1;
 }
 
-/* Conteneur du formulaire */
+/* Styling the form container */
 main .form-container {
     max-width: 500px;
     margin: 30px auto;
@@ -450,7 +380,7 @@ main .form-container .upload-btn:hover {
     background-color: #34495e;
 }
 
-/* Affichage de la vidéo uploadée */
+/* Video preview section */
 section.video-preview {
     max-width: 640px;
     margin: 20px auto;
@@ -470,7 +400,6 @@ section.video-preview video {
     margin-bottom: 10px;
 }
 
-/* Lien stylisé comme un bouton */
 section.video-preview a {
     display: inline-block;
     background-color: #2c3e50;
@@ -489,33 +418,8 @@ section.video-preview a:hover {
     transform: scale(1.1);
 }
 
-/* Messages flash */
-ul.flashes {
-    list-style: none;
-    padding: 0;
-    max-width: 600px;
-    margin: 20px auto;
-}
-
-ul.flashes li {
-    margin-bottom: 10px;
-    padding: 10px;
-    border-radius: 5px;
-}
-
-ul.flashes .flash-success {
-    background-color: #d4edda;
-    color: #155724;
-}
-
-ul.flashes .flash-error {
-    background-color: #f8d7da;
-    color: #721c24;
-}
-
 
 /* page view uploaded videos */
-
 
 .nav-buttons a {
     color: white;
@@ -531,8 +435,6 @@ ul.flashes .flash-error {
     background-color: #2980b9;
 }
 
-
-/* Contenu principal */
 main {
     display: flex;
     flex-direction: column;
@@ -541,6 +443,7 @@ main {
     min-height: 60vh;
 }
 
+/* for sorted search section */
 .search-sort {
     display: flex;
     gap: 10px;
@@ -594,7 +497,7 @@ main {
 }
 
 .button.active {
-    background-color: #e74c3c; /* Couleur après clic */
+    background-color: #e74c3c;
     color: white;
 }
 
@@ -603,6 +506,7 @@ main {
     transform: scale(1.1);
 }
 
+/* Style for the delte button */
 .delete {
     background-color: #e74c3c;
 }
@@ -611,7 +515,7 @@ main {
     background-color: #c0392b;
 }
 
-/* Style pour le bouton "Voir les Images Extraites" */
+/* Style for the "View Extracted Images" button */
 section.video-preview a {
     display: inline-block;
     background-color: #2c3e50;
@@ -630,6 +534,7 @@ section.video-preview a:hover {
     transform: scale(1.1);
     }
 
+
 /* Section FAQ */
 .faq-section {
     margin: 50px auto;
@@ -639,6 +544,7 @@ section.video-preview a:hover {
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
 /* FAQ Section Title Styling */
 .faq-title h2 {
     text-align: center;
@@ -646,6 +552,7 @@ section.video-preview a:hover {
     color: #2c3e50;
     margin-bottom: 20px;
 }
+
 /* Styling for individual FAQ items */
 .faq-item {
     border: 1px solid #ccc;
@@ -655,10 +562,12 @@ section.video-preview a:hover {
     background-color: white;
     transition: all 0.3s ease;
 }
+
 /* Add shadow effect on hover for FAQ items */
 .faq-item:hover {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
+
 /* Styling for the FAQ question button */
 .faq-question {
     width: 95%;
@@ -674,11 +583,13 @@ section.video-preview a:hover {
     cursor: pointer;
     font-weight: bold;
 }
+
 /* Styling for the icon inside the FAQ question button */
 .faq-question i {
     font-size: 16px;
     transition: transform 0.3s ease;
 }
+
 /* Styling for the FAQ answer section (hidden by default) */
 .faq-answer {
     display: none;
@@ -692,15 +603,18 @@ section.video-preview a:hover {
     max-height: 0;
     overflow: hidden;
 }
+
 /* Styling for the FAQ answer when the item is active */
 .faq-item.active .faq-answer {
     display: block;
     max-height: 1000px;
 }
+
 /* Styling for the active FAQ item */
 .faq-item.active {
     background-color: #e9f7ff;
 }
+
 /* Styling for the FAQ question when the item is active */
 .faq-item.active .faq-question {
     background-color: #d1e7ff;
@@ -754,11 +668,13 @@ section.video-preview a:hover {
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
 /* Styling for the add question section title */
 #add-question-section h3 {
     margin-bottom: 15px;
     color: #333;
 }
+
 /* Styling for the form labels */
 #add-faq-form label {
     font-weight: bold;
@@ -766,6 +682,7 @@ section.video-preview a:hover {
     display: block;
     margin-bottom: 5px;
 }
+
 /* Styling for the input and textarea fields in the add FAQ form */
 #add-faq-form input,
 #add-faq-form textarea {
@@ -832,7 +749,7 @@ section.video-preview a:hover {
 
 .history-entry li strong {
     color: #2c3e50;
-    width: 150px; /* Fixe la largeur des labels */
+    width: 150px;
     text-align: right;
     margin-right: 10px;
 }
@@ -875,7 +792,6 @@ section.video-preview a:hover {
     padding-top: 10px;
 }
 
-
 /* Add a light background color to improve readability */
 .history-entry {
     background-color: white;
@@ -900,7 +816,6 @@ section.video-preview a:hover {
     margin-bottom: 10px;
 }
 
-
 /* Add a border and color to section titles */
 .history-entry h3,
 .history-entry h4 {
@@ -908,8 +823,7 @@ section.video-preview a:hover {
     padding-bottom: 5px;
 }
 
-
-/* CSS for hiding sections initially */
+/* style for hiding sections initially */
 .parameters, .compositions {
     display: none;
     margin-top: 15px;
@@ -940,19 +854,6 @@ section.video-preview a:hover {
     margin-right: 10px;
 }
 
-/* Style for delete button */
-.delete-button {
-    background-color: #dc3545;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    cursor: pointer;
-}
-
-.delete-button:hover {
-    background-color: #c82333; 
-}
-
 
 /* Style for toast notification */
 .toast {
@@ -976,7 +877,6 @@ section.video-preview a:hover {
     opacity: 1;
 }
 
-
 /* Style for modal box */
 .modal {
     display: none;
@@ -997,8 +897,6 @@ section.video-preview a:hover {
     position: relative;
 }
 
-
-
 /* Style for "Later" button */
 .later-btn {
     background: none;
@@ -1008,10 +906,3 @@ section.video-preview a:hover {
     cursor: pointer;
     margin-top: 10px;
 }
-
-
-
-
-
-
-

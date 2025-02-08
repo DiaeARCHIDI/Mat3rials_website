@@ -440,7 +440,7 @@ def home():
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
-    return render_template("accueil.html", is_super_admin=is_super_admin)
+    return render_template("home.html", is_super_admin=is_super_admin)
 
 
 @app.route("/upload", methods=["GET", "POST"])

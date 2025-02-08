@@ -4,124 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Vidéo</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <!-- Linking external stylesheets and scripts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-  <style>
-    .error-message {
-      color: red;
-      font-size: 14px;
-      margin-top: 5px;
-      display: block;
-    }
-    
-    .upload-btn:disabled {
-      background-color: #ccc;
-      cursor: not-allowed;
-    }
-    
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f4f9;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
 
-    main {
-      flex: 1;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: auto;
-      padding: 10px;
-      background-color: #2c3e50;
-      color: white;
-    }
-
-    nav {
-      background-color: #333;
-      color: white;
-      padding: 10px;
-    }
-
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo {
-      font-size: 24px;
-      font-weight: bold;
-    }
-
-    .nav-buttons a, .profile-menu a {
-      color: white;
-      text-decoration: none;
-      margin: 0 10px;
-      font-size: 16px;
-    }
-
-    .nav-buttons a:hover, .profile-menu a:hover {
-      color: #ddd;
-    }
-
-    .form-container {
-      max-width: 600px;
-      margin: 50px auto;
-      background-color: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    form {
-      display: flex;
-      flex-direction: column;
-    }
-
-    label {
-      margin-bottom: 5px;
-    }
-
-    input[type="text"], input[type="file"] {
-      padding: 10px;
-      margin-bottom: 10px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-
-    button {
-      padding: 10px 20px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #0056b3;
-    }
-    
-    #progress-container {
-      display: block;
-      margin-top: 20px;
-    }
-  </style>
 </head>
 <body>
+  <!-- Navigation bar with links to different pages -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
+
     <div class="nav-buttons">
       <a href="{{ url_for('home') }}" class="button">Accueil</a>
       <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
     </div>
+
+    <!-- User profile menu with authentication options -->
     <div class="profile-menu">
       <button id="profile-btn"><i class="fas fa-user"></i></button>
       <div id="dropdown" class="dropdown-content">
@@ -142,7 +42,10 @@
   
 
   <main>
+    <!-- Main container for the form -->
     <div class="form-container">
+
+      <!-- Form to upload video -->
       <form id="upload-form" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
         <label for="title">Titre :</label>
         <input type="text" name="title" id="title" placeholder="Entrez le titre de la vidéo" required />
@@ -152,24 +55,33 @@
 
         <button type="submit" class="upload-btn" id="upload-btn">Uploader</button>
       </form>
+
     </div>
 
 
     {% if video_filename %}
       <section class="video-preview">
+        <!-- Video preview section -->
         <h2>Visionnez votre Vidéo</h2>
+
         <video width="640" height="360" controls>
           <source src="{{ url_for('static', filename='uploads/' + video_filename) }}" type="video/mp4">
           Votre navigateur ne supporte pas la lecture de vidéos.
         </video>
+
         <a href="{{ url_for('view_images', video_id=video.id) }}">Voir les images extraites</a>
         <a href="{{ url_for('parameters', video_id=video.id) }}">Configurer les paramètres</a>
       </section>
     {% endif %}
+
   </main>
 
   <script>
     let hasErrors = false;
+    /**
+     *Function to show a toast notification with a custom message.
+     * @param {string} message - The message to display in the toast.
+     */
     function showToast(message) {
       Toastify({
         text: `⚠️ ${message}`,
@@ -188,6 +100,10 @@
       }).showToast();
     }
   
+    /**
+     * Flask integration to show error messages from server-side flash messages.
+     * Displays a toast notification if there are any error messages.
+     */
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, message in messages %}
@@ -198,6 +114,10 @@
       {% endif %}
     {% endwith %}
 
+    /**
+     * Event listener for the file input that triggers validation checks.
+     * Checks the selected file type, duration, and quality of the video.
+     */
     document.getElementById('video').addEventListener('change', async function (event) {
       const file = event.target.files[0];
       const uploadButton = document.getElementById('upload-btn');
@@ -216,8 +136,9 @@
       
       videoElement.onloadedmetadata = async function () {
         const duration = videoElement.duration;
+        // Check if the video is too long (greater than 3 minutes)
         if (duration > 180) {
-          showToast('La vidéo doit être inférieure à 2 minutes.');
+          showToast('La vidéo doit être inférieure à 3 minutes.');
           hasErrors = true;
         }
   
@@ -231,6 +152,11 @@
       };
     });
   
+    /**
+     * Function to check if the video is blurry by analyzing the frames.
+     * @param {HTMLVideoElement} videoElement - The video element to check.
+     * @returns {Promise} - Resolves with `true` if the video is blurry, otherwise `false`.
+     */
     function checkBlur(videoElement) {
       return new Promise((resolve, reject) => {
         const canvas = document.createElement('canvas');
@@ -255,7 +181,13 @@
       });
     }
   
-    // Fonctions utilitaires pour la détection de flou
+    /**
+     * Converts RGB pixel data to grayscale.
+     * @param {Uint8ClampedArray} pixels - The pixel data from the video frame.
+     * @param {number} width - The width of the video frame.
+     * @param {number} height - The height of the video frame.
+     * @returns {Float32Array} - An array of grayscale values.
+     */
     function convertToGrayscale(pixels, width, height) {
       const gray = new Float32Array(width * height);
       for (let i = 0; i < pixels.length; i += 4) {
@@ -267,6 +199,13 @@
       return gray;
     }
   
+    /**
+     * Applies the Laplacian filter to detect edges (blurriness).
+     * @param {Float32Array} gray - The grayscale pixel data.
+     * @param {number} width - The width of the video frame.
+     * @param {number} height - The height of the video frame.
+     * @returns {Float32Array} - The result of applying the Laplacian filter.
+     */
     function applyLaplacian(gray, width, height) {
       const kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0];
       const result = new Float32Array(gray.length);
@@ -286,28 +225,37 @@
       return result;
     }
   
+    /**
+     * Calculates the variance of pixel values to measure sharpness.
+     * @param {Float32Array} data - The Laplacian values of the video frame.
+     * @returns {number} - The variance of the data.
+     */
     function calculateVariance(data) {
       const mean = data.reduce((acc, val) => acc + val, 0) / data.length;
       return data.reduce((acc, val) => acc + (val - mean) ** 2, 0) / data.length;
     }
 
-
-
+    /**
+     * Toggles the profile menu on click.
+     */
     document.getElementById('profile-btn').addEventListener('click', function(event) {
-            event.stopPropagation();
-            document.querySelector('.profile-menu').classList.toggle('active');
-        });
+      event.stopPropagation();
+      document.querySelector('.profile-menu').classList.toggle('active');
+    });
         
-        document.addEventListener('click', function() {
-            document.querySelector('.profile-menu').classList.remove('active');
-        });
+    /**
+     * Closes the profile menu when clicking outside.
+     */
+    document.addEventListener('click', function() {
+      document.querySelector('.profile-menu').classList.remove('active');
+    });
 
-    
   </script>
   
-
+  <!-- Footer section -->
   <footer>
     <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
   </footer>
+
 </body>
 </html>
