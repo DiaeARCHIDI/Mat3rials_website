@@ -69,15 +69,13 @@
 <body>
     <nav class="navbar">
         <div class="logo">Mat3rials</div>
-        <div class="nav-buttons">
-            <!-- Link to homepage -->
-            <a href="{{ url_for('home') }}" class="button">Accueil</a>
 
-            <!-- Conditional link to user videos if authenticated -->
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('view_uploaded_videos') }}" class="button">Mes Vidéos</a>
-            {% endif %}
+        <div class="nav-buttons">
+            <a href="{{ url_for('home') }}" class="button">Accueil</a>
+            <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+            <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes Vidéos</a>
         </div>
+        
         <!-- Profile menu with dropdown options for authenticated users -->
         <div class="profile-menu">
             <button id="profile-btn"><i class="fas fa-user"></i></button>

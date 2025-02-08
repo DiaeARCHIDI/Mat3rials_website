@@ -9,7 +9,6 @@ from flask_login import (
 import os
 import cv2
 import numpy as np
-import random
 import time
 import json
 from flask import jsonify
@@ -18,7 +17,6 @@ from flask import session
 from models import FAQ
 from collections import Counter
 from init_db import initialize_database
-from werkzeug.security import check_password_hash
 
 
 app = Flask(__name__)
@@ -306,6 +304,7 @@ def add_superadmin():
     if User.query.filter_by(username=username).first():
         flash("Un utilisateur avec ce nom existe déjà.", "danger")
         return redirect(url_for("admin_panel"))
+
     new_admin = Admin.create_admin(username=username, password=password)
     flash("SuperAdmin ajouté avec succès.")
     return redirect(url_for("admin_panel"))
@@ -372,46 +371,45 @@ def admin_user_videos(user_id):
 @login_required
 def delete_video_by_admin(video_id):
     """
-    Permet à un SuperAdmin de supprimer une vidéo et ses données associées.
+    Allows a SuperAdmin to delete a video and its associated data.
 
-    Arguments :
-    - video_id : ID de la vidéo à supprimer.
+    Arguments:
+    - video_id: ID of the video to be deleted.
 
-    Résultat :
-    - Supprime la vidéo, ses compositions, ses paramètres et ses fichiers associés.
-    - En cas d'erreur, affiche un message d'échec et effectue un rollback de la transaction.
+    Result:
+    - Deletes the video, its compositions, parameters, and associated files.
+    - In case of an error, displays a failure message and rolls back the transaction.
     """
-    # Vérifier si l'utilisateur est un administrateur
+    # We first check if the user is an administrator
     is_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
 
-    # Rediriger si l'utilisateur n'est pas un admin
+    # Redirect if the user is not an admin
     if not is_admin:
-        flash("Vous n'avez pas l'autorisation de supprimer cette vidéo.", "danger")
-        return redirect(url_for("index"))  # Redirection vers la page d'accueil
-    # Récupérer la vidéo à supprimer par son ID
+        flash("Vous n'avez pas l'autorisation de supprimer cette vidéo.", "error")
+        return redirect(url_for("index"))
+    
+    # Retrieve the video to delete by its ID
     video_to_delete = Video.query.get_or_404(video_id)
 
     try:
-        # Supprimer les compositions associées à la vidéo
+        # Delete the compositions associated with the video
         compositions = Composition.query.filter_by(video_id=video_to_delete.id).all()
         for composition in compositions:
-            db.session.delete(composition)  # Supprimer chaque entrée de composition
+            db.session.delete(composition)  # Delete each composition entry
 
-        # Supprimer les paramètres associés à la vidéo
+        # Delete the parameters associated with the video
         parameters = Parameters.query.filter_by(video_id=video_to_delete.id).first()
         if parameters:
-            db.session.delete(
-                parameters
-            )  # Supprimer les paramètres associés à la vidéo
+            db.session.delete(parameters)  # Delete the associated parameters
 
-        db.session.commit()  # Commit des suppressions de compositions
+        db.session.commit()  # Commit the deletion of compositions
 
-        # Supprimer le fichier vidéo
+        # Delete the video file
         if os.path.exists(video_to_delete.filepath):
-            time.sleep(1)  # Attendre 1 seconde pour s'assurer que le fichier est libre
+            time.sleep(1)  # Wait 1 second to ensure the file is free
             os.remove(video_to_delete.filepath)
 
-        # Supprimer les frames associées
+        # Delete the frames associated with the video
         frames_folder = os.path.join(
             app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
         )
@@ -420,13 +418,14 @@ def delete_video_by_admin(video_id):
                 os.remove(os.path.join(frames_folder, file))
             os.rmdir(frames_folder)
 
-        # Supprimer la vidéo de la base de données
+        # Delete the video from the database
         db.session.delete(video_to_delete)
         db.session.commit()
-        flash("Vidéo supprimée avec succès.", "success")
+        flash("Video successfully deleted.", "success")
     except Exception as e:
-        db.session.rollback()  # Rollback en cas d'échec
-        flash(f"Erreur lors de la suppression de la vidéo : {e}", "danger")
+        db.session.rollback()  # Rollback in case of failure
+        flash(f"Error deleting the video: {e}", "danger")
+
     return redirect(
         url_for(
             "admin_user_videos", user_id=video_to_delete.user_id, is_superadmin=is_admin
@@ -438,7 +437,7 @@ def delete_video_by_admin(video_id):
 @login_required
 def home():
     """
-    Affiche la page d'accueil avec un indicateur si l'utilisateur est un SuperAdmin.
+    Affiche la page d'accueil et indique si l'utilisateur est un SuperAdmin.
     """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
@@ -450,8 +449,7 @@ def home():
 @login_required
 def upload():
     """
-    Affiche la page de téléchargement avec un indicateur si l'utilisateur est un SuperAdmin.
-    """
+    Displays the video upload page and indicates if the user is a SuperAdmin.    """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
@@ -462,20 +460,21 @@ def upload():
 @login_required
 def upload_video():
     """
-    Permet à un utilisateur de télécharger une vidéo et d'enregistrer ses informations.
+    Allows a user to upload a video and save its information.
 
-    Arguments :
-    - Aucune, mais la vidéo est obtenue via `request.files` et le titre via `request.form`.
+    Arguments:
+    - None, but the video is obtained via `request.files`, and the title via `request.form`.
 
-    Résultat :
-    - Vérifie la validité du fichier vidéo, détecte les doublons et enregistre la vidéo dans la base de données si tout est valide.
-    - Extrait les images de la vidéo et les sauvegarde.
-    - Si une erreur est détectée (fichier invalide, doublon), un message d'erreur est affiché et l'utilisateur est redirigé vers la page de téléchargement.
+    Result:
+    - Validates the video file, checks for duplicates, and saves the video to the database if valid.
+    - Extracts frames from the video and saves them.
+    - Displays an error message and redirects to the upload page if the file is invalid or a duplicate is detected.
     """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
 
+    # Check if a video file is uploaded
     if "video" not in request.files:
         flash("Aucune vidéo sélectionnée.")
         return redirect(url_for("upload"))
@@ -487,8 +486,8 @@ def upload_video():
         flash("Erreur : fichier vidéo invalide.")
         return redirect(url_for("upload"))
 
+    # Save the video file
     filepath = os.path.join(app.config["UPLOAD_FOLDER"], video.filename)
-
     video.save(filepath)
 
     temp_video = Video(
@@ -496,16 +495,19 @@ def upload_video():
     )
     video_hash = temp_video.generate_video_hash()
 
+    # Check for duplicate videos based on hash
     if Video.query.filter_by(video_hash=video_hash, user_id=current_user.id).first():
         os.remove(filepath)
         flash("Cette vidéo a déjà été téléchargée.", "error")
         return redirect(url_for("upload"))
 
+    # Check for duplicate titles
     if Video.query.filter_by(title=title, user_id=current_user.id).first():
         os.remove(filepath)
         flash("Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre.", "error")
         return redirect(url_for("upload"))
 
+    # Save the new video entry in the database
     new_video = Video(
         title=title,
         filepath=filepath,
@@ -516,6 +518,7 @@ def upload_video():
     db.session.add(new_video)
     db.session.commit()
 
+    # Extract frames from the video
     output_folder = os.path.join(
         app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
     )
@@ -534,41 +537,41 @@ def upload_video():
 @login_required
 def view_composition(video_id):
     """
-    Permet à un utilisateur de visualiser la composition d'une vidéo, si l'utilisateur en est le propriétaire.
+    Allows a user to view the composition of a video if they are the owner.
 
-    Arguments :
-    - video_id : ID de la vidéo dont la composition doit être affichée.
+    Arguments:
+    - video_id: The ID of the video whose composition should be displayed.
 
-    Résultat :
-    - Vérifie si l'utilisateur est autorisé à accéder à la composition de la vidéo.
-    - Récupère et affiche la composition associée à la vidéo en fonction des paramètres configurés.
-    - Affiche un message d'erreur si l'utilisateur n'est pas autorisé ou si aucun paramètre/composition n'est trouvé.
+    Result:
+    - Checks if the user is authorized to access the video's composition.
+    - Retrieves and displays the composition associated with the video based on configured parameters.
+    - Displays an error message if the user is not authorized or if no parameters/composition is found.
     """
-    # Vérification des droits de l'utilisateur
+    
+    # Check if the user owns the video
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à voir la composition de cette vidéo.")
         return redirect(url_for("view_uploaded_videos"))
 
-    # Récupérer les paramètres associés à cette vidéo
+    # Retrieve the most recent parameters associated with the video
     parameters = (
         Parameters.query.filter_by(video_id=video_id)
         .order_by(Parameters.created_at.desc())
         .first()
     )
 
-    # Filtrer les compositions associées aux paramètres sélectionnés
-
+    # Retrieve compositions linked to the selected parameters
+    composition = None
     if parameters:
         composition = Composition.query.filter_by(
             parameters_id=parameters.id, video_id=video_id
         ).all()
         if not composition:
-            flash("Aucune composition calculée pour ces paramètres.", "danger")
+            flash("Aucune composition calculée pour ces paramètres.", "error")
             return redirect(url_for("parameters", video_id=video_id))
     else:
-        flash("Aucun paramètre configuré pour cette vidéo.", "danger")
-        composition = None  # Aucun paramètre, donc pas de composition à afficher
+        flash("Aucun paramètre configuré pour cette vidéo.", "error")
 
     return render_template(
         "video_compositions.html", video=video, composition=composition
@@ -579,15 +582,17 @@ def view_composition(video_id):
 @login_required
 def view_uploaded_videos():
     """
-    Permet à un utilisateur de visualiser ses vidéos téléchargées.
+    Allows a user to view their uploaded videos.
 
-    Résultat :
-    - Récupère toutes les vidéos de l'utilisateur connecté et les affiche sur la page `view_uploaded_videos.html`.
-    - Indique si l'utilisateur est un SuperAdmin pour adapter l'affichage.
+    Result:
+    - Retrieves all videos uploaded by the logged-in user and displays them on the `view_uploaded_videos.html` page.
+    - Indicates if the user is a SuperAdmin to adjust the display accordingly.
     """
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
+
+    # Retrieve all videos uploaded by the current user
     videos = Video.query.filter_by(user_id=current_user.id).all()
 
     return render_template(
@@ -599,37 +604,45 @@ def view_uploaded_videos():
 @login_required
 def view_images(video_id):
     """
-    Permet à un utilisateur ou un SuperAdmin de visualiser les images extraites d'une vidéo.
+    Allows a user or a SuperAdmin to view images extracted from a video.
 
-    Arguments :
-    - video_id : ID de la vidéo dont les images doivent être affichées.
+    Arguments:
+    - video_id: ID of the video whose extracted images should be displayed.
 
-    Résultat :
-    - Vérifie si l'utilisateur est autorisé à voir les images (propriétaire de la vidéo ou SuperAdmin).
-    - Récupère et affiche les images extraites de la vidéo, ou affiche un message si aucune image n'est disponible.
+    Result:
+    - Checks if the user is authorized to view the images (video owner or SuperAdmin).
+    - Retrieves and displays the extracted images, or shows a message if no images are available.
     """
     session["video_id"] = video_id
-    # Vérifier si l'utilisateur est un SuperAdmin
+
+    # Check if the user is a SuperAdmin
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
+
     video = Video.query.get_or_404(video_id)
+
+    # Ensure the user is authorized to view the images
     if video.user_id != current_user.id and not is_super_admin:
         flash("Vous n'êtes pas autorisé à voir ces images.")
         return redirect(url_for("view_uploaded_videos"))
 
+    # Define the folder containing extracted frames
     output_folder = os.path.join(
         app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
     )
+    
     if not os.path.exists(output_folder):
         flash("Aucune image extraite pour cette vidéo.")
         return redirect(url_for("view_uploaded_videos"))
 
+    # Retrieve image file names and construct URLs
     image_files = os.listdir(output_folder)
     image_urls = [
         url_for("static", filename=f"uploads/frames_video_{video_id}/{img}")
         for img in image_files
     ]
+
     return render_template(
         "view_images.html",
         video_title=video.title,
@@ -642,42 +655,44 @@ def view_images(video_id):
 @login_required
 def delete_video(video_id):
     """
-    Permet à un utilisateur de supprimer sa vidéo et ses données associées.
+    Allows a user to delete their video and associated data.
 
-    Arguments :
-    - video_id : ID de la vidéo à supprimer.
+    Arguments:
+    - video_id: ID of the video to be deleted.
 
-    Résultat :
-    - Supprime la vidéo, ses compositions, ses paramètres, ses fichiers et frames associés.
-    - En cas d'erreur, un message d'échec est affiché, et la transaction est annulée.
+    Result:
+    - Deletes the video, its compositions, parameters, files, and associated frames.
+    - In case of an error, a failure message is displayed, and the transaction is rolled back.
     """
     video = Video.query.get_or_404(video_id)
+    
+    # Ensure the user is authorized to delete this video
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à supprimer cette vidéo.")
         return redirect(url_for("view_uploaded_videos"))
 
     try:
-        # Supprimer les compositions associées à la vidéo
+        # Delete compositions associated with the video
         compositions = Composition.query.filter_by(video_id=video.id).all()
         for composition in compositions:
-            db.session.delete(composition)  # Supprimer chaque entrée de composition
+            db.session.delete(composition)  # Delete each composition entry
 
-        # Supprimer les paramètres associés à la vidéo
+        # Delete parameters associated with the video
         parameters = Parameters.query.filter_by(video_id=video.id).first()
         if parameters:
             db.session.delete(
                 parameters
-            )  # Supprimer les paramètres associés à la vidéo
+            )  # Delete the associated parameters
 
-        db.session.commit()  # Commit des suppressions de compositions
+        # Commit the deletion of compositions
+        db.session.commit() 
 
-        # Supprimer le fichier vidéo
+        # Delete the video file
         if os.path.exists(video.filepath):
-            time.sleep(1)  # Attendre 1 seconde pour s'assurer que le fichier est libre
+            time.sleep(1)  # Wait 1 second to ensure the file is free
             os.remove(video.filepath)
 
-        # Supprimer les frames associées
-
+        # Delete associated frames
         frames_folder = os.path.join(
             app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
         )
@@ -686,23 +701,22 @@ def delete_video(video_id):
                 os.remove(os.path.join(frames_folder, file))
             os.rmdir(frames_folder)
 
-        # Supprimer la vidéo de la base de données
+        # Delete the video from the database
         db.session.delete(video)
         db.session.commit()
-        flash("Vidéo supprimée avec succès.", "success")
     except Exception as e:
-        db.session.rollback()  # Rollback en cas d'échec
-        flash(f"Erreur lors de la suppression de la vidéo : {e}", "danger")
+        db.session.rollback()  # Rollback in case of failure
+        flash(f"Erreur lors de la suppression de la vidéo : {e}", "error")
+
     return redirect(url_for("view_uploaded_videos"))
 
 
 @app.route("/logout")
 def logout():
     """
-    Déconnecte l'utilisateur et le redirige vers la page de connexion.
+    Logs out the user and redirects them to the login page.
     """
     logout_user()
-    flash("Déconnecté avec succès.")
     return redirect(url_for("login"))
 
 

@@ -91,10 +91,13 @@
   <!-- Navigation Bar section -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
+
     <div class="nav-buttons">
-        <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
-        <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
+      <a href="{{ url_for('home') }}" class="button">Accueil</a>
+      <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
+      <a href="{{ url_for('view_uploaded_videos') }}" class="button">Voir mes vidéos</a>
     </div>
+
     <div class="profile-menu">
         <button id="profile-btn"><i class="fas fa-user"></i></button>
         <div id="dropdown" class="dropdown-content">
@@ -103,6 +106,7 @@
           <a href="{{ url_for('change_password') }}"> <i class="fas fa-key"></i> Changer le mot de passe </a>
           <a href="{{ url_for('history') }}"> <i class="fas fa-history"></i> Historique </a>
           {% if current_user.role == "SuperAdmin" %}
+            <a href="{{ url_for('admin_panel') }}"> <i class="fas fa-tachometer-alt"></i> Panneau Admin </a>
             <a href="{{ url_for('admin_users') }}"> <i class="fas fa-users-cog"></i> Gérer les Utilisateurs </a>
             <a href="{{ url_for('user_questions') }}"> <i class="fas fa-question-circle"></i> Questions des utilisateurs </a>
           {% endif %}
@@ -154,9 +158,8 @@
             </td>
           </tr>
           {% endfor %}
-          <!-- Centered + button to toggle the add SuperAdmin form -->
           <tr>
-            <td colspan="3" class="show-add-form" onclick="toggleAddForm()">+</td>
+            <td colspan="3" class="show-add-form" id="toggle-button" onclick="toggleAddForm()">+</td>
           </tr>
         </tbody>
       </table>
@@ -183,21 +186,35 @@
   </footer>
 
   <script>
-    // Function to toggle the add SuperAdmin form visibility
+    /**
+     * Function to toggle the add SuperAdmin form visibility
+     */
     function toggleAddForm() {
       const formSection = document.getElementById('add-form-section');
+      const toggleButton = document.getElementById('toggle-button');
       formSection.classList.toggle('hidden');
+      if (formSection.classList.contains('hidden')) {
+        toggleButton.textContent = '+';
+      } else {
+        toggleButton.textContent = '-';
+      }
     }
 
-    // Profile dropdown toggle logic
+    /**
+     * Toggles the profile menu on click.
+     */
     document.getElementById('profile-btn').addEventListener('click', function(event) {
       event.stopPropagation();
       document.querySelector('.profile-menu').classList.toggle('active');
     });
-  
+    
+    /**
+     * Closes the profile menu when clicking outside.
+     */
     document.addEventListener('click', function() {
         document.querySelector('.profile-menu').classList.remove('active');
     });
+
   </script>
 </body>
 </html>
