@@ -227,9 +227,7 @@ def login():
             else:
                 flash("Mot de passe incorrect.", "error")
         else:
-            flash(
-                "Nom d'utilisateur incorrect.", "error"
-            )
+            flash("Nom d'utilisateur incorrect.", "error")
 
     return render_template("login.html")
 
@@ -387,7 +385,7 @@ def delete_video_by_admin(video_id):
     if not is_admin:
         flash("Vous n'avez pas l'autorisation de supprimer cette vidéo.", "error")
         return redirect(url_for("index"))
-    
+
     # Retrieve the video to delete by its ID
     video_to_delete = Video.query.get_or_404(video_id)
 
@@ -445,22 +443,12 @@ def home():
     return render_template("accueil.html", is_super_admin=is_super_admin)
 
 
-@app.route("/upload")
+@app.route("/upload", methods=["GET", "POST"])
 @login_required
 def upload():
     """
-    Displays the video upload page and indicates if the user is a SuperAdmin.    """
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
-    return render_template("upload.html", is_super_admin=is_super_admin)
-
-
-@app.route("/upload_video", methods=["POST"])
-@login_required
-def upload_video():
-    """
     Allows a user to upload a video and save its information.
+    Displays the video upload page and handles the video upload when the form is submitted.
 
     Arguments:
     - None, but the video is obtained via `request.files`, and the title via `request.form`.
@@ -470,67 +458,80 @@ def upload_video():
     - Extracts frames from the video and saves them.
     - Displays an error message and redirects to the upload page if the file is invalid or a duplicate is detected.
     """
+
     is_super_admin = (
         isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     )
 
-    # Check if a video file is uploaded
-    if "video" not in request.files:
-        flash("Aucune vidéo sélectionnée.")
-        return redirect(url_for("upload"))
+    if request.method == "POST":
+        # Logic to handle video upload (same as the original /upload_video route)
+        if "video" not in request.files:
+            flash("Aucune vidéo sélectionnée.")
+            return redirect(url_for("upload"))
 
-    video = request.files["video"]
-    title = request.form.get("title")
+        video = request.files["video"]
+        title = request.form.get("title")
 
-    if not video or video.filename == "":
-        flash("Erreur : fichier vidéo invalide.")
-        return redirect(url_for("upload"))
+        if not video or video.filename == "":
+            flash("Erreur : fichier vidéo invalide.")
+            return redirect(url_for("upload"))
 
-    # Save the video file
-    filepath = os.path.join(app.config["UPLOAD_FOLDER"], video.filename)
-    video.save(filepath)
+        # Save the video file
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], video.filename)
+        video.save(filepath)
 
-    temp_video = Video(
-        title=title, filepath=filepath, filename=video.filename, user_id=current_user.id
-    )
-    video_hash = temp_video.generate_video_hash()
+        temp_video = Video(
+            title=title,
+            filepath=filepath,
+            filename=video.filename,
+            user_id=current_user.id,
+        )
+        video_hash = temp_video.generate_video_hash()
 
-    # Check for duplicate videos based on hash
-    if Video.query.filter_by(video_hash=video_hash, user_id=current_user.id).first():
-        os.remove(filepath)
-        flash("Cette vidéo a déjà été téléchargée.", "error")
-        return redirect(url_for("upload"))
+        # Check for duplicate videos based on hash
+        if Video.query.filter_by(
+            video_hash=video_hash, user_id=current_user.id
+        ).first():
+            os.remove(filepath)
+            flash("Cette vidéo a déjà été téléchargée.", "error")
+            return redirect(url_for("upload"))
 
-    # Check for duplicate titles
-    if Video.query.filter_by(title=title, user_id=current_user.id).first():
-        os.remove(filepath)
-        flash("Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre.", "error")
-        return redirect(url_for("upload"))
+        # Check for duplicate titles
+        if Video.query.filter_by(title=title, user_id=current_user.id).first():
+            os.remove(filepath)
+            flash(
+                "Une vidéo avec ce titre existe déjà. Veuillez en choisir un autre.",
+                "error",
+            )
+            return redirect(url_for("upload"))
 
-    # Save the new video entry in the database
-    new_video = Video(
-        title=title,
-        filepath=filepath,
-        filename=video.filename,
-        user_id=current_user.id,
-        video_hash=video_hash,
-    )
-    db.session.add(new_video)
-    db.session.commit()
+        # Save the new video entry in the database
+        new_video = Video(
+            title=title,
+            filepath=filepath,
+            filename=video.filename,
+            user_id=current_user.id,
+            video_hash=video_hash,
+        )
+        db.session.add(new_video)
+        db.session.commit()
 
-    # Extract frames from the video
-    output_folder = os.path.join(
-        app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
-    )
-    extracted_frames = new_video.extract_frames(output_folder)
+        # Extract frames from the video
+        output_folder = os.path.join(
+            app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
+        )
+        extracted_frames = new_video.extract_frames(output_folder)
 
-    flash("Vidéo téléchargée et images extraites avec succès.")
-    return render_template(
-        "upload.html",
-        video_filename=video.filename,
-        video=new_video,
-        is_super_admin=is_super_admin,
-    )
+        flash("Vidéo téléchargée et images extraites avec succès.")
+        return render_template(
+            "upload.html",
+            video_filename=video.filename,
+            video=new_video,
+            is_super_admin=is_super_admin,
+        )
+
+    # If GET request, display the upload form
+    return render_template("upload.html", is_super_admin=is_super_admin)
 
 
 @app.route("/composition/<int:video_id>", methods=["GET"])
@@ -547,7 +548,7 @@ def view_composition(video_id):
     - Retrieves and displays the composition associated with the video based on configured parameters.
     - Displays an error message if the user is not authorized or if no parameters/composition is found.
     """
-    
+
     # Check if the user owns the video
     video = Video.query.get_or_404(video_id)
     if video.user_id != current_user.id:
@@ -631,7 +632,7 @@ def view_images(video_id):
     output_folder = os.path.join(
         app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
     )
-    
+
     if not os.path.exists(output_folder):
         flash("Aucune image extraite pour cette vidéo.")
         return redirect(url_for("view_uploaded_videos"))
@@ -665,7 +666,7 @@ def delete_video(video_id):
     - In case of an error, a failure message is displayed, and the transaction is rolled back.
     """
     video = Video.query.get_or_404(video_id)
-    
+
     # Ensure the user is authorized to delete this video
     if video.user_id != current_user.id:
         flash("Vous n'êtes pas autorisé à supprimer cette vidéo.")
@@ -680,12 +681,10 @@ def delete_video(video_id):
         # Delete parameters associated with the video
         parameters = Parameters.query.filter_by(video_id=video.id).first()
         if parameters:
-            db.session.delete(
-                parameters
-            )  # Delete the associated parameters
+            db.session.delete(parameters)  # Delete the associated parameters
 
         # Commit the deletion of compositions
-        db.session.commit() 
+        db.session.commit()
 
         # Delete the video file
         if os.path.exists(video.filepath):
