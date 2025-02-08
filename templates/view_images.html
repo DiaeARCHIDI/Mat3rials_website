@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Images Extraites</title>
+  <!-- Linking external stylesheet -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <style>
@@ -84,8 +85,10 @@
   </style>
 </head>
 <body>
+  <!-- Navigation bar with links to different pages -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
+
     <div class="nav-buttons">
       <a href="{{ url_for('home') }}" class="button">Accueil</a>
       {% if current_user.is_authenticated %}
@@ -93,6 +96,8 @@
         <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
       {% endif %}
     </div>
+    
+    <!-- User profile menu with authentication options -->
     <div class="profile-menu">
       <button id="profile-btn"><i class="fas fa-user"></i></button>
       <div id="dropdown" class="dropdown-content">
@@ -111,11 +116,19 @@
   </nav>
 
   <main>
+    <!-- 
+        Image Gallery Section
+        - Displays images extracted from a video chosen among the ones already uploaded.
+        - Provides a form for selecting an image and proceeding with 3D reconstruction.
+        - Includes an option of download button for each image.
+    -->
     {% if image_urls %}
       <section>
         <h2>Galerie des Images extraites de la vidéo : <strong>{{ video_title }}</strong></h2>
+        
         <form action="{{ url_for('reconstruction_3d') }}" method="POST">
           <button type="submit" class="button">Sélectionner une image pour accéder à la reconstruction 3D</button>
+          
           <div class="image-gallery">
             {% for image_url in image_urls %}
               <div class="image-card">
@@ -129,24 +142,34 @@
               </div>
             {% endfor %}
           </div>
+
         </form>
       </section>
+
     {% else %}
       <p>Aucune image n'a pu être extraite de cette vidéo.</p>
     {% endif %}
+
   </main>
 
   <script>
+    /**
+     *Toggles the profile menu on click.
+     */
     document.getElementById('profile-btn').addEventListener('click', function(event) {
       event.stopPropagation();
       document.querySelector('.profile-menu').classList.toggle('active');
     });
         
+    /**
+     * Closes the profile menu when clicking outside.
+     */
     document.addEventListener('click', function() {
       document.querySelector('.profile-menu').classList.remove('active');
     });
   </script>
 
+  <!-- Footer section -->
   <footer>
     <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
   </footer>
