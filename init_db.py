@@ -50,7 +50,11 @@ def initialize_database():
         ]
 
         for faq in default_faqs:
-            new_faq = FAQ(question=faq["question"], answer=faq["answer"], status=faq["status"])
+            new_faq = FAQ(
+                question=faq["question"],
+                answer=faq["answer"],
+                status=faq["status"],
+            )
             db.session.add(new_faq)
 
         db.session.commit()
@@ -66,7 +70,9 @@ def initialize_database():
         print(f"SuperAdmin 'meryem' created with role: {admin2.role}")
 
     if not User.query.filter_by(username="fatima-zahrae").first():
-        admin3 = Admin.create_admin(username="fatima-zahrae", password="12345678")
+        admin3 = Admin.create_admin(
+            username="fatima-zahrae",
+            password="12345678")
         print(f"SuperAdmin 'fatima-zahrae' created with role: {admin3.role}")
 
     db.session.commit()
