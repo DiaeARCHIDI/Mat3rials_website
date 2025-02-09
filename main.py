@@ -129,9 +129,7 @@ def get_pending_questions():
     Retrieves all questions with 'pending' status from the FAQ.
     """
     questions = FAQ.query.filter_by(status="pending").all()
-    return jsonify(
-        [{"id": q.id, "question": q.question, "status": q.status} for q in questions]
-    )
+    return jsonify([{"id": q.id, "question": q.question, "status": q.status} for q in questions])
 
 
 @app.route("/manage_question", methods=["POST"])
@@ -351,9 +349,7 @@ def admin_user_videos(user_id):
     Exceptions:
     - If the specified user does not exist, a get_or_404 exception is raised.
     """
-    is_superadmin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_superadmin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     if not is_superadmin:
         flash("Accès refusé. Réservé aux administrateurs.", "danger")
         return redirect(url_for("home"))
@@ -408,9 +404,7 @@ def delete_video_by_admin(video_id):
             os.remove(video_to_delete.filepath)
 
         # Delete the frames associated with the video
-        frames_folder = os.path.join(
-            app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
-        )
+        frames_folder = os.path.join(app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}")
         if os.path.exists(frames_folder):
             for file in os.listdir(frames_folder):
                 os.remove(os.path.join(frames_folder, file))
@@ -425,9 +419,7 @@ def delete_video_by_admin(video_id):
         flash(f"Error deleting the video: {e}", "danger")
 
     return redirect(
-        url_for(
-            "admin_user_videos", user_id=video_to_delete.user_id, is_superadmin=is_admin
-        )
+        url_for("admin_user_videos", user_id=video_to_delete.user_id, is_superadmin=is_admin)
     )
 
 
@@ -437,9 +429,7 @@ def home():
     """
     Affiche la page d'accueil et indique si l'utilisateur est un SuperAdmin.
     """
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_super_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     return render_template("home.html", is_super_admin=is_super_admin)
 
 
@@ -459,9 +449,7 @@ def upload():
     - Displays an error message and redirects to the upload page if the file is invalid or a duplicate is detected.
     """
 
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_super_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
 
     if request.method == "POST":
         # Logic to handle video upload (same as the original /upload_video route)
@@ -489,9 +477,7 @@ def upload():
         video_hash = temp_video.generate_video_hash()
 
         # Check for duplicate videos based on hash
-        if Video.query.filter_by(
-            video_hash=video_hash, user_id=current_user.id
-        ).first():
+        if Video.query.filter_by(video_hash=video_hash, user_id=current_user.id).first():
             os.remove(filepath)
             flash("Cette vidéo a déjà été téléchargée.", "error")
             return redirect(url_for("upload"))
@@ -517,9 +503,7 @@ def upload():
         db.session.commit()
 
         # Extract frames from the video
-        output_folder = os.path.join(
-            app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
-        )
+        output_folder = os.path.join(app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}")
         extracted_frames = new_video.extract_frames(output_folder)
 
         flash("Vidéo téléchargée et images extraites avec succès.")
@@ -557,9 +541,7 @@ def view_composition(video_id):
 
     # Retrieve the most recent parameters associated with the video
     parameters = (
-        Parameters.query.filter_by(video_id=video_id)
-        .order_by(Parameters.created_at.desc())
-        .first()
+        Parameters.query.filter_by(video_id=video_id).order_by(Parameters.created_at.desc()).first()
     )
 
     # Retrieve compositions linked to the selected parameters
@@ -574,9 +556,7 @@ def view_composition(video_id):
     else:
         flash("Aucun paramètre configuré pour cette vidéo.", "error")
 
-    return render_template(
-        "video_compositions.html", video=video, composition=composition
-    )
+    return render_template("video_compositions.html", video=video, composition=composition)
 
 
 @app.route("/view_uploaded_videos")
@@ -589,9 +569,7 @@ def view_uploaded_videos():
     - Retrieves all videos uploaded by the logged-in user and displays them on the `view_uploaded_videos.html` page.
     - Indicates if the user is a SuperAdmin to adjust the display accordingly.
     """
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_super_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
 
     # Retrieve all videos uploaded by the current user
     videos = Video.query.filter_by(user_id=current_user.id).all()
@@ -617,9 +595,7 @@ def view_images(video_id):
     session["video_id"] = video_id
 
     # Check if the user is a SuperAdmin
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_super_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
 
     video = Video.query.get_or_404(video_id)
 
@@ -629,9 +605,7 @@ def view_images(video_id):
         return redirect(url_for("view_uploaded_videos"))
 
     # Define the folder containing extracted frames
-    output_folder = os.path.join(
-        app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
-    )
+    output_folder = os.path.join(app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}")
 
     if not os.path.exists(output_folder):
         flash("Aucune image extraite pour cette vidéo.")
@@ -640,8 +614,7 @@ def view_images(video_id):
     # Retrieve image file names and construct URLs
     image_files = os.listdir(output_folder)
     image_urls = [
-        url_for("static", filename=f"uploads/frames_video_{video_id}/{img}")
-        for img in image_files
+        url_for("static", filename=f"uploads/frames_video_{video_id}/{img}") for img in image_files
     ]
 
     return render_template(
@@ -692,9 +665,7 @@ def delete_video(video_id):
             os.remove(video.filepath)
 
         # Delete associated frames
-        frames_folder = os.path.join(
-            app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}"
-        )
+        frames_folder = os.path.join(app.config["UPLOAD_FOLDER"], f"frames_video_{video_id}")
         if os.path.exists(frames_folder):
             for file in os.listdir(frames_folder):
                 os.remove(os.path.join(frames_folder, file))
@@ -802,9 +773,7 @@ def calcul_composition(video_id):
 
     # Retrieve parameters associated with this video
     parameters = (
-        Parameters.query.filter_by(video_id=video.id)
-        .order_by(Parameters.created_at.desc())
-        .first()
+        Parameters.query.filter_by(video_id=video.id).order_by(Parameters.created_at.desc()).first()
     )
 
     if not parameters:
@@ -903,9 +872,7 @@ def history():
     Returns:
     - Renders the history page displaying all user-uploaded videos along with their configurations and compositions.
     """
-    is_super_admin = (
-        isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
-    )
+    is_super_admin = isinstance(current_user, Admin) and current_user.role == "SuperAdmin"
     # Fetch all videos uploaded by the current user
     user_videos = Video.query.filter_by(user_id=current_user.id).all()
 
@@ -917,9 +884,7 @@ def history():
 
         for parameters in parameters_list:
             # Retrieve all compositions linked to these parameters
-            compositions = Composition.query.filter_by(
-                parameters_id=parameters.id
-            ).all()
+            compositions = Composition.query.filter_by(parameters_id=parameters.id).all()
 
             composition_data = []
             for composition in compositions:
@@ -948,9 +913,7 @@ def history():
             )
 
     # Render the history page with the compiled data
-    return render_template(
-        "history.html", history_data=history_data, is_super_admin=is_super_admin
-    )
+    return render_template("history.html", history_data=history_data, is_super_admin=is_super_admin)
 
 
 @app.route("/delete_composition/<int:parameters_id>", methods=["POST"])

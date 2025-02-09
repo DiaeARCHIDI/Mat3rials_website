@@ -215,9 +215,7 @@ def test_generate_compositions(setup_db):
     for composition in compositions:
         assert composition.quantity > 0  # Check that quantity is positive
         assert composition.video_id == video.id  # Check that the video ID matches
-        assert (
-            composition.parameters_id == parameters.id
-        )  # Check that the parameters ID matches
+        assert composition.parameters_id == parameters.id  # Check that the parameters ID matches
 
     # Verify that the composition links correctly to materials
     materials = Material.query.all()
@@ -256,9 +254,7 @@ def test_extract_frames(synthetic_video):
     """
     with TemporaryDirectory() as output_folder:
         video_instance = Video(filepath=synthetic_video)
-        extracted_frames = video_instance.extract_frames(
-            output_folder, frame_interval=2
-        )
+        extracted_frames = video_instance.extract_frames(output_folder, frame_interval=2)
 
         assert len(extracted_frames) == 3
 
@@ -334,10 +330,7 @@ def test_signup_password_too_short(test_client):
     )
     assert response.status_code == 200
     soup = BeautifulSoup(response.data, "html.parser")
-    assert (
-        soup.find(string="Le mot de passe doit contenir au moins 8 caractères.")
-        is not None
-    )
+    assert soup.find(string="Le mot de passe doit contenir au moins 8 caractères.") is not None
 
 
 def test_login_success(test_client):

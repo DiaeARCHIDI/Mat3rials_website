@@ -50,9 +50,7 @@ def initialize_database():
         ]
 
         for faq in default_faqs:
-            new_faq = FAQ(
-                question=faq["question"], answer=faq["answer"], status=faq["status"]
-            )
+            new_faq = FAQ(question=faq["question"], answer=faq["answer"], status=faq["status"])
             db.session.add(new_faq)
 
         db.session.commit()

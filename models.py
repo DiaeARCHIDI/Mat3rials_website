@@ -63,9 +63,7 @@ class User(UserMixin, db.Model):
     user_review: Mapped[int] = mapped_column(Integer, nullable=True)
 
     # Define relationships
-    videos: Mapped[list["Video"]] = relationship(
-        "Video", back_populates="author", lazy="select"
-    )
+    videos: Mapped[list["Video"]] = relationship("Video", back_populates="author", lazy="select")
 
     __mapper_args__ = {
         "polymorphic_identity": "user",
@@ -121,9 +119,7 @@ class Admin(User):
     role: Mapped[str] = mapped_column(
         String(50), nullable=False, default="SuperAdmin"
     )  # Unique role: SuperAdmin
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, default=datetime.utcnow
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
 
     __mapper_args__ = {
         "polymorphic_identity": "admin",
@@ -177,9 +173,7 @@ class Video(db.Model):
     )
 
     # Relationship with User
-    user_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("Users.id"), nullable=False
-    )
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("Users.id"), nullable=False)
     author: Mapped["User"] = relationship("User", back_populates="videos")
 
     compositions: Mapped["Composition"] = relationship(
@@ -279,24 +273,14 @@ class Composition(db.Model):
     __tablename__ = "compositions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    video_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("videos.id"), nullable=False
-    )
-    material_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("materials.id"), nullable=False
-    )
+    video_id: Mapped[int] = mapped_column(Integer, ForeignKey("videos.id"), nullable=False)
+    material_id: Mapped[int] = mapped_column(Integer, ForeignKey("materials.id"), nullable=False)
     quantity: Mapped[float] = mapped_column(db.Float, nullable=False)
-    parameters_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("parameters.id"), nullable=False
-    )
+    parameters_id: Mapped[int] = mapped_column(Integer, ForeignKey("parameters.id"), nullable=False)
 
     video: Mapped["Video"] = relationship("Video", back_populates="compositions")
-    material: Mapped["Material"] = relationship(
-        "Material", back_populates="compositions"
-    )
-    parameters: Mapped["Parameters"] = relationship(
-        "Parameters", back_populates="compositions"
-    )
+    material: Mapped["Material"] = relationship("Material", back_populates="compositions")
+    parameters: Mapped["Parameters"] = relationship("Parameters", back_populates="compositions")
 
     @staticmethod
     def generate_compositions(video, parameters):
@@ -317,9 +301,7 @@ class Composition(db.Model):
         }
 
         # Normalize parameter values
-        thickness_score = min(
-            max(parameters.thickness / 100, 0), 1
-        )  # Normalized between 0 and 1
+        thickness_score = min(max(parameters.thickness / 100, 0), 1)  # Normalized between 0 and 1
         insulation_score = 1 if parameters.insulation != "none" else 0
         acoustic_score = {"low": 0.2, "medium": 0.6, "high": 1}.get(
             parameters.acoustic_insulation, 0
@@ -341,9 +323,7 @@ class Composition(db.Model):
         base_quantities = [random.uniform(0.8, 1.2) for _ in materials]
 
         # Adjust quantities based on total score
-        adjusted_quantities = [
-            round(base * (1 + total_score), 2) for base in base_quantities
-        ]
+        adjusted_quantities = [round(base * (1 + total_score), 2) for base in base_quantities]
 
         # Normalize quantities so their sum is 100%
         total = sum(adjusted_quantities)
@@ -399,17 +379,11 @@ class Parameters(db.Model):
     acoustic_insulation: Mapped[str] = mapped_column(String(50), nullable=True)
     texture: Mapped[str] = mapped_column(String(50), nullable=True)
     color: Mapped[str] = mapped_column(String(50), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow, nullable=False
-    )
-    video_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("videos.id"), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    video_id: Mapped[int] = mapped_column(Integer, ForeignKey("videos.id"), nullable=False)
     video: Mapped["Video"] = relationship("Video", back_populates="parameters")
 
-    compositions: Mapped["Composition"] = relationship(
-        "Composition", back_populates="parameters"
-    )
+    compositions: Mapped["Composition"] = relationship("Composition", back_populates="parameters")
 
 
 class FAQ(db.Model):
@@ -432,6 +406,4 @@ class FAQ(db.Model):
     status: Mapped[str] = mapped_column(
         String(50), nullable=False, default="pending"
     )  # "pending" or "answered"
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, default=datetime.utcnow
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
