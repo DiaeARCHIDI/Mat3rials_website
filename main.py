@@ -197,7 +197,7 @@ def user_questions():
         flash("Accès refusé : vous n'êtes pas SuperAdmin.")
         return redirect(url_for("index"))
 
-    return render_template("questions_utilisateurs.html")
+    return render_template("users_questions.html")
 
 
 @app.context_processor
