@@ -14,7 +14,7 @@ import cv2
 import random
 import uuid
 from datetime import datetime
-from typing import Optional 
+from typing import Optional
 
 
 # SQLAlchemy Initialization
@@ -412,8 +412,6 @@ class Parameters(db.Model):
     )
 
 
-
-
 class FAQ(db.Model):
     """
     Model representing a question-answer in the FAQ.
@@ -425,11 +423,15 @@ class FAQ(db.Model):
     status (str): The status of the question ("pending", "answered").
     created_at (datetime): The timestamp of when the question was added.
     """
-    
+
     __tablename__ = "faq"
-    
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     question: Mapped[str] = mapped_column(String(255), nullable=False)
-    answer: Mapped[Optional[str]] = mapped_column(String(255), nullable=True) 
-    status: Mapped[str] = mapped_column(String(50), nullable=False, default="pending")  # "pending" or "answered"
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    answer: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(50), nullable=False, default="pending"
+    )  # "pending" or "answered"
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, default=datetime.utcnow
+    )
