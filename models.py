@@ -56,12 +56,10 @@ class User(UserMixin, db.Model):
     __tablename__ = "Users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    username: Mapped[str] = mapped_column(
-        String(120), unique=True, nullable=False)
+    username: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
     cell: Mapped[str] = mapped_column(String(120), nullable=False)
-    type: Mapped[str] = mapped_column(
-        String(50), nullable=False, default="user")
+    type: Mapped[str] = mapped_column(String(50), nullable=False, default="user")
     user_review: Mapped[int] = mapped_column(Integer, nullable=True)
 
     # Define relationships
@@ -173,8 +171,7 @@ class Video(db.Model):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     filepath: Mapped[str] = mapped_column(String(500), nullable=False)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
-    video_hash: Mapped[str] = mapped_column(
-        String(64), nullable=False)  # SHA-256 hash
+    video_hash: Mapped[str] = mapped_column(String(64), nullable=False)  # SHA-256 hash
     uploaded_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=datetime.utcnow()
     )
@@ -197,10 +194,7 @@ class Video(db.Model):
 
     __table_args__ = (
         db.UniqueConstraint("title", "user_id", name="unique_title_per_user"),
-        db.UniqueConstraint(
-            "video_hash",
-            "user_id",
-            name="unique_video_per_user"),
+        db.UniqueConstraint("video_hash", "user_id", name="unique_video_per_user"),
     )
 
     def generate_video_hash(self):
@@ -222,8 +216,7 @@ class Video(db.Model):
             if not ret:
                 break
             if frame_count % frame_interval == 0:
-                frame_filename = os.path.join(
-                    output_folder, f"frame_{frame_count}.jpg")
+                frame_filename = os.path.join(output_folder, f"frame_{frame_count}.jpg")
                 cv2.imwrite(frame_filename, frame)
                 saved_frames.append(frame_filename)
             frame_count += 1
@@ -297,8 +290,7 @@ class Composition(db.Model):
         Integer, ForeignKey("parameters.id"), nullable=False
     )
 
-    video: Mapped["Video"] = relationship(
-        "Video", back_populates="compositions")
+    video: Mapped["Video"] = relationship("Video", back_populates="compositions")
     material: Mapped["Material"] = relationship(
         "Material", back_populates="compositions"
     )
@@ -354,8 +346,7 @@ class Composition(db.Model):
 
         # Normalize quantities so their sum is 100%
         total = sum(adjusted_quantities)
-        normalized_quantities = [round(q / total * 100, 2)
-                                 for q in adjusted_quantities]
+        normalized_quantities = [round(q / total * 100, 2) for q in adjusted_quantities]
 
         # Create or update compositions
         compositions = []

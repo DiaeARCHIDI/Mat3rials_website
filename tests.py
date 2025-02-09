@@ -350,7 +350,7 @@ def test_login_success(test_client):
     - Verifies that the login redirects to the home page.
     """
     with app.app_context():
-        user = User.create_user("testuser", "password123")
+        User.create_user("testuser", "password123")
 
     response = test_client.post(
         "/login",

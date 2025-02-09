@@ -258,7 +258,7 @@ def signup():
             flash("Le mot de passe doit contenir au moins 8 caractères.")
         else:
             # Use the create_user method to create a new user.
-            new_user = User.create_user(username=username, password=password)
+            User.create_user(username=username, password=password)
 
             flash("Inscription réussie. Veuillez vous connecter.")
             return redirect(url_for("login"))
@@ -306,7 +306,7 @@ def add_superadmin():
         flash("Un utilisateur avec ce nom existe déjà.", "danger")
         return redirect(url_for("admin_panel"))
 
-    new_admin = Admin.create_admin(username=username, password=password)
+    Admin.create_admin(username=username, password=password)
     flash("SuperAdmin ajouté avec succès.")
     return redirect(url_for("admin_panel"))
 
@@ -529,7 +529,7 @@ def upload():
         output_folder = os.path.join(
             app.config["UPLOAD_FOLDER"], f"frames_video_{new_video.id}"
         )
-        extracted_frames = new_video.extract_frames(output_folder)
+        new_video.extract_frames(output_folder)
 
         flash("Vidéo téléchargée et images extraites avec succès.")
         return render_template(
@@ -827,7 +827,7 @@ def calcul_composition(video_id):
 
     try:
         # Generate composition using Composition method
-        composition = Composition.generate_compositions(video, parameters)
+        Composition.generate_compositions(video, parameters)
         flash(
             "La composition a été calculée et enregistrée avec succès.",
             "success",

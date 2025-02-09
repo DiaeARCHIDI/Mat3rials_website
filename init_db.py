@@ -70,9 +70,7 @@ def initialize_database():
         print(f"SuperAdmin 'meryem' created with role: {admin2.role}")
 
     if not User.query.filter_by(username="fatima-zahrae").first():
-        admin3 = Admin.create_admin(
-            username="fatima-zahrae",
-            password="12345678")
+        admin3 = Admin.create_admin(username="fatima-zahrae", password="12345678")
         print(f"SuperAdmin 'fatima-zahrae' created with role: {admin3.role}")
 
     db.session.commit()
