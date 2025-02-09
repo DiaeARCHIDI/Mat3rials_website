@@ -1,9 +1,6 @@
 from bs4 import BeautifulSoup
 import pytest
 from flask import url_for
-import math
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 from main import app
 from models import (
     db,
@@ -15,7 +12,6 @@ from models import (
     Material,
 )
 import hashlib
-from flask import url_for
 import os
 import cv2
 import numpy as np
