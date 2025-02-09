@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Voir mes vidéos</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <!-- Linking external stylesheets -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
 </head>
 
@@ -31,15 +32,18 @@
     padding: 18px 0;
   }
 </style>
+
 <body>
+  <!-- Navigation bar with links to different pages -->
   <nav class="navbar">
     <div class="logo">Mat3rials</div>
+
     <div class="nav-buttons">
       <a href="{{ url_for('home') }}" class="button">Accueil</a>
-      {% if current_user.is_authenticated %}
-        <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
-      {% endif %}
+      <a href="{{ url_for('upload') }}" class="button">Uploader une Vidéo</a>
     </div>
+
+    <!-- Profile menu with authentication options -->
     <div class="profile-menu">
       <button id="profile-btn"><i class="fas fa-user"></i></button>
       <div id="dropdown" class="dropdown-content">
@@ -59,9 +63,12 @@
 
 
   <main>
+
+    <!-- Search and sort section -->
     <div class="search-sort">
       <input type="text" id="search-video" placeholder="Rechercher une vidéo par nom..." class="search-bar">
       <select id="sort-videos" class="sort-dropdown">
+        <!-- Sorting options -->
         <option value="date_asc">Trier par date croissante</option>
         <option value="date_desc">Trier par date décroissante</option>
         <option value="name_asc">Trier par nom croissant</option>
@@ -69,15 +76,19 @@
       </select>
     </div>
 
+    <!-- Display the list of videos if available -->
     {% if videos %}
       <ul class="video-list" id="video-list">
         {% for video in videos %}
           <li class="video-item">
             <h3>{{ video.title }}</h3>
+
+            <!-- Embed video player -->
             <video width="320" height="240" controls>
               <source src="{{ url_for('static', filename='uploads/' + video.filename) }}" type="video/mp4">
               Votre navigateur ne supporte pas la lecture de vidéos.
             </video>
+
             <p><strong>Date de téléchargement :</strong> {{ video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</p>
 
             <div class="video-actions">
@@ -87,19 +98,26 @@
                 <button type="submit" class="button delete">Supprimer</button>
               </form>
             </div>
+
           </li>
         {% endfor %}
       </ul>
     {% else %}
+      <!-- Message if no videos are available -->
       <p>Aucune vidéo téléchargée.</p>
     {% endif %}
   </main>
 
+  <!-- Footer section -->
   <footer>
     <p>&copy; 2024 Mat3rials - Tous droits réservés</p>
   </footer>
 
   <script>
+    /**
+     *Event listener for sorting the videos based on selected option.
+     * Triggers the sortVideos function when the user changes the sorting option.
+     * */
     const sortSelect = document.getElementById('sort-videos');
     const searchInput = document.getElementById('search-video');
     const videoList = document.getElementById('video-list');
@@ -109,11 +127,21 @@
       sortVideos(sortBy);
     });
 
+    /**
+     * Event listener for filtering videos based on the search input.
+     * Filters the videos by comparing the search query with the video titles.
+     */
     searchInput.addEventListener('input', function() {
       const query = this.value.toLowerCase();
       filterVideos(query);
     });
 
+    /**
+     * Sorts the list of videos based on the selected sorting criteria.
+     * It sorts the videos either by title or by upload date (ascending or descending).
+     * 
+     * @param {string} sortBy - The sorting criteria, one of 'name_asc', 'name_desc', 'date_asc', or 'date_desc'.
+     */
     function sortVideos(sortBy) {
       const videos = Array.from(videoList.children);
 
@@ -137,6 +165,7 @@
             .join('-')
         );
 
+        // Sorting logic based on the selected option
         if (sortBy === 'name_asc') {
           return titleA.localeCompare(titleB);
         } else if (sortBy === 'name_desc') {
@@ -148,9 +177,16 @@
         }
       });
 
+      // Reattaching sorted videos to the list
       videos.forEach(video => videoList.appendChild(video));
     }
 
+    /**
+     * Filters the videos based on the search query.
+     * It hides videos whose titles do not match the search input.
+     * 
+     * @param {string} query - The search query entered by the user.
+     */
     function filterVideos(query) {
       const videos = Array.from(videoList.children);
       videos.forEach(video => {
@@ -163,17 +199,21 @@
       });
     }
 
-
+    /**
+     *Toggles the profile menu on click.
+     */
     document.getElementById('profile-btn').addEventListener('click', function(event) {
       event.stopPropagation();
       document.querySelector('.profile-menu').classList.toggle('active');
     });
         
+    /**
+     * Closes the profile menu when clicking outside.
+     */  
     document.addEventListener('click', function() {
       document.querySelector('.profile-menu').classList.remove('active');
     });
   </script>
-
 
 </body>
 </html>
