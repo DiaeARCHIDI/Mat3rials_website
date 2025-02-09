@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
+    <title>S'inscrire</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style_login.css') }}">
     <style>
@@ -70,8 +70,8 @@
     </a>
 
     <header class="navbar">
-        <h1>Sign Up</h1>
-        <p>Create an account to access your space</p>
+        <h1>Inscription</h1>
+        <p>Créez un compte pour accéder à votre espace</p>
     </header>
     
     <main class="header-container">
@@ -90,30 +90,30 @@
             <!-- Sign-up form -->
             <form method="POST">
                 <div class="form-group">
-                    <label for="username">Username:</label>
-                    <input type="text" name="username" id="username" required placeholder="Enter your username">
+                    <label for="username">Identifiant :</label>
+                    <input type="text" name="username" id="username" required placeholder="Entrez votre identifiant" aria-label="Identifiant">
                 </div>
                 
                 <div class="form-group">
-                    <label for="password">Password:</label>
-                    <input type="password" name="password" id="password" required placeholder="Enter your password" onclick="showPasswordHint()">
-                    <span id="password-hint" class="password-hint">Password must be at least 8 characters long.</span>
+                    <label for="password">Mot de passe :</label>
+                    <input type="password" name="password" id="password" required placeholder="Entrez votre mot de passe" aria-label="Mot de passe" onclick="showPasswordHint()">
+                    <span id="password-hint" class="password-hint">Le mot de passe doit contenir au moins 8 caractères.</span>
                 </div>
                 
                 <div class="form-group">
-                    <label for="confirm_password">Confirm Password:</label>
-                    <input type="password" name="confirm_password" id="confirm_password" required placeholder="Confirm your password">
+                    <label for="confirm_password">Confirmer le mot de passe :</label>
+                    <input type="password" name="confirm_password" id="confirm_password" required placeholder="Confirmez votre mot de passe" aria-label="Confirmer le mot de passe">
                 </div>
                 
-                <button type="submit">Sign Up</button>
+                <button type="submit">S'inscrire</button>
             </form>
 
-            <p>Already have an account? <a href="{{ url_for('login') }}">Log In</a></p>
+            <p>Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a></p>
         </div>
     </main>
 
     <footer>
-        <p>&copy; 2024 Mat3rials. All rights reserved.</p>
+        <p>&copy; 2024 Mat3rials. Tous droits réservés.</p>
     </footer>
 
     <script>
